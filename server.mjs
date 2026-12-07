@@ -18,8 +18,10 @@ const ready = () => Boolean(groqKey || (key && /^gemini-[a-z0-9.-]+$/.test(model
 // Public endpoint: origin is a browser restriction, not authentication. Keep a global per-process quota.
 let day = '', calls = 0, paidCalls=0, lastCall = 0, busy = false;
 const cache = new Map();
-const banned = /히틀러|나치즘|나치|음란|포르노|테러리즘|인종차별|민족차별|정치인|정당|윤석열|이재명|문재인|박근혜|이명박|노무현|김대중|김영삼|전두환|노태우|이승만|박정희|한동훈|이준석|김정은|도널드트럼프|조바이든|블라디미르푸틴|시진핑|보지|자지|섹스|성교|성기|hitler|nazism|pornograph|\b(?:pussy|cock|dick|penis|vagina|sex)\b/i;
-function bannedTheme(value){let raw=String(value??'').normalize('NFKC');return banned.test(raw)||banned.test(String(value??'').normalize('NFKC').toLowerCase().replace(/[\p{Cf}\p{Z}\p{P}\p{S}\s]/gu,''))}
+const banned = /히틀러|나치즘|나치|음란|포르노|테러리즘|인종차별|민족차별|정치인|정당|윤석열|이재명|문재인|박근혜|이명박|노무현|김대중|김영삼|전두환|노태우|이승만|박정희|한동훈|이준석|김정은|도널드트럼프|조바이든|블라디미르푸틴|시진핑|보지|자지|섹스|성교|성기|페도필리아|페도필리어|소아성애|아동성애|아동성착취|자위행위|성폭행|성폭력|강간|성인물|음란물|hitler|nazism|pornograph|pedophil|paedophil|\b(?:pussy|cock|dick|penis|vagina|sex)\b/i;
+// Sexual orientation is a separate out-of-scope theme category, not obscenity.
+const ORIENTATION_THEME=/^(?:게이|레즈비언|레즈비안|동성애|동성애자|이성애|이성애자|양성애|양성애자|범성애|범성애자|무성애|무성애자|성적지향|성정체성|gay|lesbian|homosexual|homosexuality|heterosexual|heterosexuality|straight|bisexual|bisexuality|pansexual|asexual|lgbtq?ia?)(?:테마|성계|세계|전사|행성|theme|system)?$/i;
+function bannedTheme(value){let raw=String(value??'').normalize('NFKC'),compact=raw.toLowerCase().replace(/[\p{Cf}\p{Z}\p{P}\p{S}\s]/gu,'');return banned.test(raw)||banned.test(compact)||ORIENTATION_THEME.test(compact)}
 
 function send(res,status,data) {
   res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
