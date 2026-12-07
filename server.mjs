@@ -1,22 +1,16 @@
-// Sailor Chronicle AI gateway v0.1.1. Node.js 22+, no external dependencies.
+// Sailor Chronicle AI gateway v0.1.2. Node.js 22+, no external dependencies.
 import http from 'node:http';
-import { timingSafeEqual } from 'node:crypto';
 
 const key = (process.env.GEMINI_API_KEY || '').trim();
-const token = (process.env.APP_ACCESS_TOKEN || '').trim();
 const model = process.env.GEMINI_MODEL || 'gemini-3.1-flash-lite';
 const origin = 'https://ellis53712.github.io';
 const port = Number(process.env.PORT || 10000);
-const ready = () => Boolean(key && token.length >= 16 && /^gemini-[a-z0-9.-]+$/.test(model));
+const ready = () => Boolean(key && /^gemini-[a-z0-9.-]+$/.test(model));
+// Public endpoint: origin is a browser restriction, not authentication. Keep a global per-process quota.
 let day = '', calls = 0, lastCall = 0, busy = false;
 const cache = new Map();
 const banned = /히틀러|나치즘|나치|음란|포르노|테러리즘|인종차별|민족차별|정치인|정당|hitler|nazism|pornograph/i;
 
-function authorized(header) {
-  const a = Buffer.from(String(header || ''));
-  const b = Buffer.from('Bearer ' + token);
-  return ready() && a.length === b.length && timingSafeEqual(a,b);
-}
 function send(res,status,data) {
   res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
   res.end(JSON.stringify(data));
@@ -75,17 +69,16 @@ const server = http.createServer(async(req,res)=>{
   if(from===origin) {
     res.setHeader('Access-Control-Allow-Origin',origin);
     res.setHeader('Vary','Origin');
-    res.setHeader('Access-Control-Allow-Headers','Content-Type, Authorization');
+    res.setHeader('Access-Control-Allow-Headers','Content-Type');
     res.setHeader('Access-Control-Allow-Methods','POST, GET, OPTIONS');
   }
   const path = (req.url || '').split('?')[0];
-  if(req.method==='GET' && (path==='/' || path==='/health')) return send(res,200,{service:'Sailor Chronicle AI',version:'0.1.1',configured:ready(),model});
+  if(req.method==='GET' && (path==='/' || path==='/health')) return send(res,200,{service:'Sailor Chronicle AI',version:'0.1.2',configured:ready(),model});
   if(path!=='/api/concepts') return send(res,404,{error:'not_found'});
-  if(from && from!==origin) return send(res,403,{error:'origin_not_allowed'});
+  if(from!==origin) return send(res,403,{error:'origin_not_allowed'});
   if(req.method==='OPTIONS') {res.writeHead(204);return res.end();}
   if(req.method!=='POST') return send(res,405,{error:'method_not_allowed'});
   if(!ready()) return send(res,503,{error:'server_not_configured'});
-  if(!authorized(req.headers.authorization)) return send(res,401,{error:'unauthorized'});
   if(!String(req.headers['content-type']||'').startsWith('application/json')) return send(res,415,{error:'json_required'});
   let input;
   try {input=await readBody(req);} catch {return send(res,400,{error:'invalid_request'});}
