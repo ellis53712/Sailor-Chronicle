@@ -19,12 +19,12 @@
 @media(max-width:380px){#planetDialog.birth-dialog{padding:16px}#planetDialog .birth-grid{gap:6px 8px}#planetDialog.birth-dialog #planetText{font-size:14px}}
 #allies .diplomacy-relation{display:block;margin-top:1.5em;line-height:1.5}
 #battleFormation{margin:12px 0 16px}.formation-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;align-items:stretch}.formation-slot{min-width:0;padding:8px 4px;border:1px solid var(--line);border-radius:9px;background:var(--bg);text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;overflow-wrap:anywhere}.formation-slot.leader{border-color:var(--gold)}.formation-slot .emblem{width:36px;height:36px;margin:0;flex:none}.formation-slot .slot-empty{display:grid;place-items:center;width:36px;height:36px;color:var(--muted)}.formation-slot strong,.formation-slot small{font-size:11px;line-height:1.4}.formation-slot select{width:100%;min-width:0;max-width:100%;padding:5px 2px;font-size:11px}.formation-tip{margin:10px 0 0;font-size:13px;line-height:1.6}.formation-tip p{margin:5px 0}.formation-slot.ko{opacity:.55}@media(max-width:380px){.formation-grid{gap:3px}.formation-slot{padding:6px 2px}.formation-slot strong,.formation-slot small,.formation-slot select{font-size:10px}.formation-slot .emblem{width:28px;height:28px}}
-</style></head><body><main><header><div><h1>Sailor Chronicle</h1><small>독립 실행형 프로토타입 0.4.6 · 규칙서 v4.4 및 일반 자질 기반</small></div><div class="row"><button id="save">저장</button><button id="export">세이브 내보내기</button><button id="import">불러오기</button><input type="file" id="file" accept="application/json,.json" hidden></div></header>
+</style></head><body><main><header><div><h1>Sailor Chronicle</h1><small>독립 실행형 프로토타입 0.4.7 · 규칙서 v4.4 및 일반 자질 기반</small></div><div class="row"><button id="save">저장</button><button id="export">세이브 내보내기</button><button id="import">불러오기</button><input type="file" id="file" accept="application/json,.json" hidden></div></header>
 <section class="panel"><form id="setup" class="setup"><label>성계 테마<input id="theme" value="보석" maxlength="60" required></label><label>난이도<select id="difficulty"><option>쉬움</option><option selected>보통</option><option>어려움</option><option>극한</option></select></label><label>난수 시드 (재현용 · 선택)<input id="seed" placeholder="비워 두면 매번 새 난수" maxlength="40" autocomplete="off"></label><label>생명 후보 행성 보장<select id="life"><option value="yes">켜기</option><option value="no">끄기</option></select></label><button id="generateSystem" class="primary" type="submit">새 성계 생성</button></form><div id="message" class="notice" aria-live="polite"></div></section>
 <div id="game" hidden><section class="panel"><div class="row between"><div><div id="system" class="eyebrow"></div><div class="age" id="age"></div><small id="era"></small></div><div id="status" class="status" aria-live="polite"></div></div><div class="controls" style="margin-top:14px"><button id="play" class="primary">▶ 진행</button><button id="pause">Ⅱ 일시정지</button><select id="speed" aria-label="배속"><option value="1">1배속</option><option value="2">2배속</option><option value="5">5배속</option><option value="10">10배속</option><option value="100">100배속</option></select><button id="next">다음 사건</button><button id="nextChoice">다음 선택지</button><input id="target" type="number" min="0" step="1" placeholder="목표 연령 (년)" style="width:150px"><button id="until">지정 시점까지</button></div><small id="rate"></small></section>
 <section id="choice" class="panel choice" hidden aria-live="polite"><div class="eyebrow">자동 일시정지 · DECISION</div><h2 id="choiceTitle"></h2><p id="choiceText"></p><div id="battleFormation" hidden></div><div id="options"></div></section>
 <div class="layout"><div><section class="panel"><h2>행성계 관측</h2><svg id="sky" viewBox="0 0 560 310" role="img" aria-label="성계 궤도 개념도"></svg><div id="stars" class="scroll"></div><div id="planets" class="scroll"></div><details open><summary>위성·왜행성·소행성·혜성</summary><div id="minorBodies" class="scroll"></div></details><details><summary>소실 천체 기록</summary><div id="lostBodies" class="scroll"></div></details></section><section class="panel"><h2>성계 현황</h2><div id="stats" class="stats"></div><p class="muted">공용 에너지 비용은 성계 에너지에서 먼저 차감하고 부족분은 크리스탈 에너지에서 차감<br>인공 전사 및 외교 유지비는 성계 에너지만 사용</p><div id="details" class="notice"></div><div id="crystalNames"></div></section></div><div><section class="panel"><div class="row between"><h2>세일러 전사</h2><small id="counts"></small></div><div id="warriors" class="scroll"></div></section><section class="panel"><h2>외교 및 보조 성계</h2><div id="allies"></div></section><section class="panel"><h2>외부 세력 및 인공 전사</h2><div id="foreign" class="scroll"></div><details><summary>접촉 세력 기록</summary><div id="factionCatalog" class="scroll"></div></details></section><section class="panel"><h2>연구 및 시공간 관리</h2><div class="controls"><button id="migration">행성 이주</button><button id="research">인공 전사 연구</button><button id="culture">문화 교류</button><button id="time">시간 여행</button><button id="rebuild">세계 복원</button><button id="purify">정화</button></div><div id="operations" class="notice"></div><div id="branches" class="scroll"></div></section><details class="panel namebook"><summary>세계관 용어 사전</summary><p class="muted">세계관 개념과 게임 규칙을 설명합니다<br>천체·인물의 명칭 유래는 각 기록에서 확인할 수 있습니다</p><input id="nameSearch" type="search" placeholder="용어, 영문, 개념, 분류 검색" aria-label="세계관 용어 검색"><div id="namebook" class="scroll"></div></details><section class="panel"><h2>전투 기록</h2><div id="wars" class="scroll"></div></section><section class="panel"><div class="row between"><h2>우주 연대기</h2><small>최근 80개 표시</small></div><div id="history" class="scroll"></div></section></div></div></div>
-<dialog id="planetDialog" aria-labelledby="planetTitle" aria-describedby="planetText"><div class="eyebrow">천체 사건 · CELESTIAL EVENT</div><h2 id="planetTitle"></h2><div id="birthSeed" hidden></div><div id="planetText"></div><button id="planetConfirm" class="primary" autofocus>확인</button></dialog><footer>비공식 팬 프로젝트 · 외부 이미지 미사용 · 성계 생성 시 Groq, Gemini 또는 선택적 OpenAI API 이용 · 브라우저 저장은 기기별로 유지됩니다<br>규칙 기반 시뮬레이션 v0.4.6 · Groq / Gemini / 선택적 OpenAI 콘셉트 생성 · 세부 확률 및 비용은 게임용 모형입니다</footer></main>
+<dialog id="planetDialog" aria-labelledby="planetTitle" aria-describedby="planetText"><div class="eyebrow">천체 사건 · CELESTIAL EVENT</div><h2 id="planetTitle"></h2><div id="birthSeed" hidden></div><div id="planetText"></div><button id="planetConfirm" class="primary" autofocus>확인</button></dialog><footer>비공식 팬 프로젝트 · 외부 이미지 미사용 · 성계 생성 시 Groq, Gemini 또는 선택적 OpenAI API 이용 · 브라우저 저장은 기기별로 유지됩니다<br>규칙 기반 시뮬레이션 v0.4.7 · Groq / Gemini / 선택적 OpenAI 콘셉트 생성 · 세부 확률 및 비용은 게임용 모형입니다</footer></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), esc=x=>displayGreek(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), fmt=n=>Math.round(n).toLocaleString('ko-KR'), agefmt=n=>{n=Math.round(n);if(n<1e8)return fmt(n)+'년';let a=Math.floor(n/1e8),b=Math.floor(n%1e8/1e4),d=n%1e4;return fmt(a)+'억'+(b?' '+fmt(b)+'만':'')+(d?' '+fmt(d):'')+' 년'};
@@ -708,18 +708,33 @@ function generatedCombatStats(w){
  return {attack:stat('attack'),accuracy:stat('accuracy'),rate:stat('rate'),suppression:stat('suppression'),speed:stat('speed'),melee:stat('melee')}
 }
 function combatSkillDamage(v){return 3*v.attack+v.accuracy+v.rate/2+v.suppression/4+v.speed/4}
-function combatScore(w){
- const ref=solarCombatReference(w),cap=combatScoreCap(w.g);
- const birthGrade=w.artificial?Math.round(Math.log(Math.max(100,w.basePower||w.power||100)/100)/Math.log(2.5)):Number.isFinite(w.base)?w.base:w.g;
- const initialCap=combatScoreCap(birthGrade);
- const stats=ref?null:generatedCombatStats(w);
- const initial=ref?ref[0]:Math.round((Math.round(combatSkillDamage(stats))+stats.melee)*initialCap/60);
- const growth=Math.pow(Math.max(.01,(w.power||0)/Math.max(1,w.basePower||w.power||1)),.2);
- return Math.max(1,Math.min(cap,Math.round(initial*growth)))
+// v0.4.7: role-ordered base combat scores with stable individual variation.
+function combatRoleTier(w){
+ switch(w.role){
+  case '메인 딜러':return 4;
+  case '딜탱':return 3;
+  case '서브 딜러':return 2;
+  case '화력형 딜포터':case '생존형 딜포터':case '올라운더':return 1;
+  default:return 0
+ }
 }
-function combatScoreLabel(w){return String(combatScore(w))+(solarCombatReference(w)?.[1]?'+@':'')}
+function combatRoleRange(w){
+ const cap=combatScoreCap(w.g),span=Math.min(cap,Math.max(10,Math.ceil(cap*.5))),tier=combatRoleTier(w),base=cap-span+1;
+ return [base+Math.floor(span*tier/5),base+Math.floor(span*(tier+1)/5)-1]
+}
+function combatScore(w){
+ const ref=solarCombatReference(w),[lo,hi]=combatRoleRange(w);
+ const stats=generatedCombatStats(w),raw=ref?ref[0]:Math.round(combatSkillDamage(stats))+stats.melee;
+ const affinity=Math.max(0,Math.min(1,raw/60));
+ const personal=smallHash(w.id+'|'+w.name,'combat-role-variation-v2');
+ const growth=Math.pow(Math.max(.01,(w.power||0)/Math.max(1,w.basePower||w.power||1)),.2);
+ const position=Math.max(0,Math.min(1,.45*affinity+.55*personal+.22*(growth-1)));
+ return lo+Math.round((hi-lo)*position)
+}
+function exceptionalCombat(w){return !!(solarCombatReference(w)?.[1]||w.rare==='파멸'||(w.special&&w.special!=='없음'))}
+function combatScoreLabel(w){return String(combatScore(w))+(exceptionalCombat(w)?'+@':'')}
 function combatForce(w){
- // EX's numeric portion cannot quantify its exceptional power; retain existing grade-based force.
+ // Existing canonical EX exceptions retain their grade-based force; other conditional bonuses remain target-specific.
  const factor=solarCombatReference(w)?.[1]?1:combatScore(w)/combatScoreCap(w.g);
  return w.power*factor
 }
