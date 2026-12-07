@@ -17,12 +17,12 @@
 #planetDialog .birth-value{margin:0;min-width:0;text-align:right;overflow-wrap:anywhere;white-space:normal}
 #planetDialog .birth-note{margin:12px 0 0;text-align:center;font-size:12px;color:var(--muted)}
 @media(max-width:380px){#planetDialog.birth-dialog{padding:16px}#planetDialog .birth-grid{gap:6px 8px}#planetDialog.birth-dialog #planetText{font-size:14px}}
-#allies .diplomacy-relation{display:block;margin-top:1.5em;line-height:1.5}</style></head><body><main><header><div><h1>Sailor Chronicle</h1><small>독립 실행형 프로토타입 0.3.94 · 규칙서 v4.4 및 일반 자질 기반</small></div><div class="row"><button id="save">저장</button><button id="export">세이브 내보내기</button><button id="import">불러오기</button><input type="file" id="file" accept="application/json,.json" hidden></div></header>
+#allies .diplomacy-relation{display:block;margin-top:1.5em;line-height:1.5}</style></head><body><main><header><div><h1>Sailor Chronicle</h1><small>독립 실행형 프로토타입 0.3.95 · 규칙서 v4.4 및 일반 자질 기반</small></div><div class="row"><button id="save">저장</button><button id="export">세이브 내보내기</button><button id="import">불러오기</button><input type="file" id="file" accept="application/json,.json" hidden></div></header>
 <section class="panel"><form id="setup" class="setup"><label>성계 테마<input id="theme" value="보석" maxlength="60" required></label><label>난이도<select id="difficulty"><option>쉬움</option><option selected>보통</option><option>어려움</option><option>극한</option></select></label><label>난수 시드 (재현용 · 선택)<input id="seed" placeholder="비워 두면 매번 새 난수" maxlength="40" autocomplete="off"></label><label>생명 후보 행성 보장<select id="life"><option value="yes">켜기</option><option value="no">끄기</option></select></label><button id="generateSystem" class="primary" type="submit">새 성계 생성</button></form><div id="message" class="notice" aria-live="polite"></div></section>
 <div id="game" hidden><section class="panel"><div class="row between"><div><div id="system" class="eyebrow"></div><div class="age" id="age"></div><small id="era"></small></div><div id="status" class="status" aria-live="polite"></div></div><div class="controls" style="margin-top:14px"><button id="play" class="primary">▶ 진행</button><button id="pause">Ⅱ 일시정지</button><select id="speed" aria-label="배속"><option value="1">1배속</option><option value="2">2배속</option><option value="5">5배속</option><option value="10">10배속</option><option value="100">100배속</option></select><button id="next">다음 사건</button><button id="nextChoice">다음 선택지</button><input id="target" type="number" min="0" step="1" placeholder="목표 연령 (년)" style="width:150px"><button id="until">지정 시점까지</button></div><small id="rate"></small></section>
 <section id="choice" class="panel choice" hidden aria-live="polite"><div class="eyebrow">자동 일시정지 · DECISION</div><h2 id="choiceTitle"></h2><p id="choiceText"></p><div id="options"></div></section>
 <div class="layout"><div><section class="panel"><h2>행성계 관측</h2><svg id="sky" viewBox="0 0 560 310" role="img" aria-label="성계 궤도 개념도"></svg><div id="stars" class="scroll"></div><div id="planets" class="scroll"></div><details open><summary>위성·왜행성·소행성·혜성</summary><div id="minorBodies" class="scroll"></div></details><details><summary>소실 천체 기록</summary><div id="lostBodies" class="scroll"></div></details></section><section class="panel"><h2>성계 현황</h2><div id="stats" class="stats"></div><p class="muted">공용 에너지 비용은 성계 에너지에서 먼저 차감하고 부족분은 크리스탈 에너지에서 차감<br>인공 전사 및 외교 유지비는 성계 에너지만 사용</p><div id="details" class="notice"></div><div id="crystalNames"></div></section></div><div><section class="panel"><div class="row between"><h2>세일러 전사</h2><small id="counts"></small></div><div id="warriors" class="scroll"></div></section><section class="panel"><h2>외교 및 보조 성계</h2><div id="allies"></div></section><section class="panel"><h2>외부 세력 및 인공 전사</h2><div id="foreign" class="scroll"></div><details><summary>접촉 세력 기록</summary><div id="factionCatalog" class="scroll"></div></details></section><section class="panel"><h2>연구 및 시공간 관리</h2><div class="controls"><button id="research">인공 전사 연구</button><button id="culture">문화 교류</button><button id="time">시간 여행</button><button id="rebuild">세계 복원</button><button id="purify">정화</button></div><div id="operations" class="notice"></div><div id="branches" class="scroll"></div></section><details class="panel namebook"><summary>세계관 용어 사전</summary><p class="muted">세계관 개념과 게임 규칙을 설명합니다<br>천체·인물의 명칭 유래는 각 기록에서 확인할 수 있습니다</p><input id="nameSearch" type="search" placeholder="용어, 영문, 개념, 분류 검색" aria-label="세계관 용어 검색"><div id="namebook" class="scroll"></div></details><section class="panel"><h2>전투 기록</h2><div id="wars" class="scroll"></div></section><section class="panel"><div class="row between"><h2>우주 연대기</h2><small>최근 80개 표시</small></div><div id="history" class="scroll"></div></section></div></div></div>
-<dialog id="planetDialog" aria-labelledby="planetTitle" aria-describedby="planetText"><div class="eyebrow">천체 사건 · CELESTIAL EVENT</div><h2 id="planetTitle"></h2><div id="birthSeed" hidden></div><div id="planetText"></div><button id="planetConfirm" class="primary" autofocus>확인</button></dialog><footer>비공식 팬 프로젝트 · 외부 이미지 미사용 · 성계 생성 시 Groq, Gemini 또는 선택적 OpenAI API 이용 · 브라우저 저장은 기기별로 유지됩니다<br>규칙 기반 시뮬레이션 v0.3.94 · Groq / Gemini / 선택적 OpenAI 콘셉트 생성 · 세부 확률 및 비용은 게임용 모형입니다</footer></main>
+<dialog id="planetDialog" aria-labelledby="planetTitle" aria-describedby="planetText"><div class="eyebrow">천체 사건 · CELESTIAL EVENT</div><h2 id="planetTitle"></h2><div id="birthSeed" hidden></div><div id="planetText"></div><button id="planetConfirm" class="primary" autofocus>확인</button></dialog><footer>비공식 팬 프로젝트 · 외부 이미지 미사용 · 성계 생성 시 Groq, Gemini 또는 선택적 OpenAI API 이용 · 브라우저 저장은 기기별로 유지됩니다<br>규칙 기반 시뮬레이션 v0.3.95 · Groq / Gemini / 선택적 OpenAI 콘셉트 생성 · 세부 확률 및 비용은 게임용 모형입니다</footer></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), esc=x=>displayGreek(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), fmt=n=>Math.round(n).toLocaleString('ko-KR'), agefmt=n=>{n=Math.round(n);if(n<1e8)return fmt(n)+'년';let a=Math.floor(n/1e8),b=Math.floor(n%1e8/1e4),d=n%1e4;return fmt(a)+'억'+(b?' '+fmt(b)+'만':'')+(d?' '+fmt(d):'')+' 년'};
@@ -753,7 +753,7 @@ function externalContact(){
 function offerAlliance(ally){offer('alliance','외부 성계 접촉',(factionEncounterText(ally,'diplomatic')||ally+' 성계가 협력을 제안했다')+'\n유지비는 일반 사건마다 성계 에너지에서만 차감됩니다. 크리스탈 에너지는 차감하지 않습니다',[['condition','문화 협정 — 성계 에너지 1/사건'],['tech','기술 협정 — 성계 에너지 2/사건'],['yes','상호 방위 동맹 — 성계 에너지 3/사건'],['full','완전 동맹 — 성계 에너지 5/사건'],['no','독립 유지']],{ally})}
 
 function rare(name,min=0){return active().find(w=>w.rare===name&&w.g>=min)}
-function sourcePower(w){return combatForce(w)*clamp(w.hp??100,0,100)/100*(w.supplyLost?.5:1)}
+function sourcePower(w){return (w.hp??100)>0?combatForce(w)*(w.supplyLost?.5:1):0}
 function checkpoint(){if(s.checkpoints.at(-1)?.age===s.age)return;const {history,branches,checkpoints,pending,warRecords,...state}=s; s.checkpoints.push({age:s.age,hist:history.length,wars:warRecords.length,state:clone(state)});if(s.checkpoints.length>18)s.checkpoints.shift()}
 function canTime(){return s.timeline>=15&&(rare('시간')||s.crystals>0&&rare('시간',-1))&&s.checkpoints.some(c=>c.age<s.age)&&s.energy+s.crystalEnergy>=300}
 // v0.3.14: expose existing energy sources and exact spending priority.
@@ -830,7 +830,8 @@ function markChaosRaid(){s.nextChaosEvent=(s.events||0)+CHAOS_RAID.minEvents;s.n
 function unprotectedChaos(kind){return kind==='카오스'&&!active().some(w=>w.id!==s.rebelId)}
 function combatOdds(d,a,kind){let p=d<=0?0:1/(1+(a/d)**3);return unprotectedChaos(kind)?Math.min(p,CHAOS_RAID.unprotectedWin):p}
 function passiveEnergy(n){let scale=live().length||s.crystals>0?1:.02;let total=Math.max(0,n)*scale+(s.energyFraction||0),whole=Math.floor(total);s.energyFraction=total-whole;s.energy+=whole;return whole}
-function battleOffer(title,enemy,faction,kind,foreignId=null,special=null,motive=null){if(shadowBattleBlocked({faction,foreignId,special},title))return false;if(kind==='카오스'&&special!=='shadowRescue'&&!solarFixedRaid(special)){if(!chaosCooldownReady()||!chaosMotiveAllowed(motive))return false;markChaosRaid();}let opts=[['fight',battleCombatants().some(w=>!w.artificial&&!w.nonSailor)?'세일러 전사 출전 — 전투 개시':'정면 방어'],['shield','결계 중심 방어 — 공용 에너지 60']];if(defenseAllies().length)opts.push(['aid','동맹 지원 요청 — 신뢰·공유 에너지 반영']);if(rare('공간'))opts.push(['evacuate','공간 대피 — 인명 보호, 점령 위험']);if(!special&&faction==='인드로마그나 제국')special='empireBlockade';let detail=motive?'\n침공 목적: '+(motive==='resource'?'자원·에너지 강탈':'행성계 복속'):'';if(unprotectedChaos(kind))detail+='\n활동 가능한 수호 전사 없음 — 승률 최대 0.5%';if(!special&&!foreignId){let situation=factionEncounterText(faction,kind==='카오스'?'enemy':'rival');if(situation)detail+='\n'+situation;}if(special==='shadowRaid'||special==='solarShadowRaid'){detail='\n최상위 위협 · 패전 시 정규 전사의 스타 시드를 빼앗길 수 있다';opts.push(['seedguard','스타 시드 보호 결계 — 공용 에너지 120 · 약탈 위험 감소'])}if(special==='shadowRescue'){detail='\n탈환 대상: '+shadowCaptives().map(w=>w.name).join(', ')+'\n승리하면 빼앗긴 스타 시드를 회수한다';opts.push(['withdraw','작전 보류 — 전력 보존'])}if(special==='empireBlockade'){detail='\n제국의 에너지 봉쇄 작전 · 패전 시 추가 에너지 상실'}offer('battle',title,`${faction} · 예상 적 전투력 ${fmt(enemy)} · 자체 방어력 ${fmt(defend(kind))}${detail}`,opts,{enemy,faction,kind,foreignId,special,motive});return true}
+function enemyStrengthMultiplier(){return [2,2.4,2.7,3][s.diff]||2.4}
+function battleOffer(title,enemy,faction,kind,foreignId=null,special=null,motive=null){if(shadowBattleBlocked({faction,foreignId,special},title))return false;enemy=Math.min(1e18,Math.max(1,Math.round(enemy*enemyStrengthMultiplier())));if(kind==='카오스'&&special!=='shadowRescue'&&!solarFixedRaid(special)){if(!chaosCooldownReady()||!chaosMotiveAllowed(motive))return false;markChaosRaid();}let opts=[['fight',battleCombatants().some(w=>!w.artificial&&!w.nonSailor)?'세일러 전사 출전 — 전투 개시':'정면 방어'],['shield','결계 중심 방어 — 공용 에너지 60']];if(defenseAllies().length)opts.push(['aid','동맹 지원 요청 — 신뢰·공유 에너지 반영']);if(rare('공간'))opts.push(['evacuate','공간 대피 — 인명 보호, 점령 위험']);if(!special&&faction==='인드로마그나 제국')special='empireBlockade';let detail=motive?'\n침공 목적: '+(motive==='resource'?'자원·에너지 강탈':'행성계 복속'):'';if(unprotectedChaos(kind))detail+='\n활동 가능한 수호 전사 없음 — 승률 최대 0.5%';if(!special&&!foreignId){let situation=factionEncounterText(faction,kind==='카오스'?'enemy':'rival');if(situation)detail+='\n'+situation;}if(special==='shadowRaid'||special==='solarShadowRaid'){detail='\n최상위 위협 · 패전 시 정규 전사의 스타 시드를 빼앗길 수 있다';opts.push(['seedguard','스타 시드 보호 결계 — 공용 에너지 120 · 약탈 위험 감소'])}if(special==='shadowRescue'){detail='\n탈환 대상: '+shadowCaptives().map(w=>w.name).join(', ')+'\n승리하면 빼앗긴 스타 시드를 회수한다';opts.push(['withdraw','작전 보류 — 전력 보존'])}if(special==='empireBlockade'){detail='\n제국의 에너지 봉쇄 작전 · 패전 시 추가 에너지 상실'}offer('battle',title,`${faction} · 예상 적 전투력 ${fmt(enemy)} · 자체 방어력 ${fmt(defend(kind))}${detail}`,opts,{enemy,faction,kind,foreignId,special,motive});return true}
 function defend(kind='카오스'){let ws=active().filter(w=>w.id!==s.rebelId),direct=0,fire=0,life=0;for(let w of ws){let r=ROLES.find(r=>r[0]===w.role)||ROLES[0],v=sourcePower(w);let mult=w.special===kind?2.5:1;direct+=v*(.15+.85*r[2]/100)*mult;fire+=v*r[3]/100;life+=v*r[4]/100;}return (direct+fire*.35+life*.4)*(1+Math.min(.25,ws.length*.025)) + s.civ*80*(1-s.damage/100)*(unprotectedChaos(kind)?.05:1)+s.crystals*150}
 // v0.3.43: civilization-specific consequences of annihilation without local warriors.
 const CIVILIAN_DEFEAT_WEIGHTS=[30,35,35];
@@ -870,16 +871,24 @@ function catastropheRecovery(){
 }
 // Persistent turn-based combat. Civilian-only defense retains the original odds model.
 function battleCombatants(){return active().filter(w=>w.id!==s.rebelId&&w.hp>0)}
+// Princess lineage is independent of role and numerical power.
+function princessLineage(w){return !w.artificial&&!w.nonSailor&&!w.foreign&&(!!solarThemeRow(w)||w.princess===true)}
+function princessUnionReady(b){
+ if(b.balanceVersion!==2||b.unionUsed||b.units.filter(u=>u.princess&&u.hp>0).length<2||b.round<1)return false;
+ const health=b.units.reduce((n,u)=>n+Math.max(0,u.hp),0)/Math.max(1,b.units.length);
+ return health<=60||b.enemyHP<=35||b.round>=5||b.ctx.d/Math.max(1,b.ctx.a)<=.65
+}
 function showBattleTurn(x,b){
  let roster=b.units.map(u=>u.name+' · '+u.role+' · HP '+Math.round(u.hp)+'%').join('\n');
- s.pending={type:'battleTurn',title:x.faction+' — 전투 '+(b.round+1)+'턴',text:'적 HP: '+Math.round(b.enemyHP)+'%\n\n'+roster+(b.last.length?'\n\n직전 턴\n'+b.last.join('\n'):''),options:[['attack','공격 집중'],['balanced','역할별 연계 전투'],['guard','방어 및 회복 집중'],['auto','남은 전투 자동 진행']],extra:{...x,battle:b}};running=false;job=null
+ s.pending={type:'battleTurn',title:x.faction+' — 전투 '+(b.round+1)+'턴',text:'적 HP: '+Math.round(b.enemyHP)+'%\n\n'+roster+(b.unionTurns>0?'\n\n프린세스 연합 활성 · 남은 '+b.unionTurns+'턴':'')+(b.last.length?'\n\n직전 턴\n'+b.last.join('\n'):''),options:[['attack','공격 집중'],['balanced','역할별 연계 전투'],['guard','방어 및 회복 집중'],...(princessUnionReady(b)?[['union','프린세스 연합 — 위기 극복 및 최종 공격']]:[]),['auto','남은 전투 자동 진행']],extra:{...x,battle:b}};running=false;job=null
 }
 function startBattleSimulation(key,x,ctx){
- let units=battleCombatants().map(w=>({id:w.id,name:w.name,role:w.role,attack:w.attack||w.concept||'에너지',special:w.special||null,hp:w.hp,power:sourcePower(w)/Math.max(.01,w.hp/100)}));
- let b={round:0,enemyHP:100,units,ctx,key,last:[],turns:[],initialPower:units.reduce((sum,u)=>sum+u.power*u.hp/100,0)};
+ let units=battleCombatants().map(w=>({id:w.id,name:w.name,role:w.role,attack:w.attack||w.concept||'에너지',special:w.special||null,hp:w.hp,power:sourcePower(w),princess:princessLineage(w)}));
+ let b={balanceVersion:2,round:0,enemyHP:100,units,ctx,key,last:[],turns:[],unionUsed:false,unionTurns:0,initialPower:units.reduce((sum,u)=>sum+u.power,0)};
  log(x.faction+' 전투 개시 — '+units.map(u=>u.name).join(', '));showBattleTurn(x,b)
 }
-function runBattleTurn(x,b,tactic){
+function runBattleTurn(x,b,tactic){if(b.balanceVersion===2)return runPrincessBattleTurn(x,b,tactic);return runLegacyBattleTurn(x,b,tactic)}
+function runLegacyBattleTurn(x,b,tactic){
  let attack=tactic==='attack'?1.3:tactic==='guard'?.7:1,protection=tactic==='attack'?1.25:tactic==='guard'?.65:1;
  let units=b.units.filter(u=>u.hp>0),entries=[],sum=0,fire=0,barrier=0,healers=[],totalPower=units.reduce((v,u)=>v+u.power*u.hp/100,0);
  for(let u of units){let role=ROLES.find(r=>r[0]===u.role)||ROLES[0],v=u.power*u.hp/100;sum+=v*(.15+.85*role[2]/100)*(u.special===x.kind?2.5:1);
@@ -899,9 +908,33 @@ function runBattleTurn(x,b,tactic){
  b.round++;b.last=entries;b.turns.push({round:b.round,tactic,enemyHP:b.enemyHP,actions:entries});log(x.faction+' '+b.round+'턴\n'+entries.join('\n'));
  return b.enemyHP<=0||!b.units.some(u=>u.hp>0)||b.round>=8
 }
+function runPrincessBattleTurn(x,b,tactic){
+ const activate=tactic==='union'&&princessUnionReady(b);
+ if(tactic==='union')tactic='balanced';
+ let attack=tactic==='attack'?1.3:tactic==='guard'?.7:1,protection=tactic==='attack'?1.25:tactic==='guard'?.65:1;
+ let units=b.units.filter(u=>u.hp>0),entries=[],sum=0,fire=0,barrier=0,healers=[],totalPower=units.reduce((v,u)=>v+u.power,0);
+ if(activate){const members=units.filter(u=>u.princess);b.unionUsed=true;b.unionTurns=3;b.unionMultiplier=Math.min(5,3+.25*(members.length-2));entries.push('프린세스 연합 — '+members.map(u=>u.name).join(', ')+' · 3턴 연합 전력 강화')}
+ if(b.unionTurns>0&&units.filter(u=>u.princess).length>=2){attack*=b.unionMultiplier;protection*=.4}else if(b.unionTurns>0){b.unionTurns=0;entries.push('프린세스 연합 해제 — 참가 전사 부족')}
+ for(let u of units){let role=ROLES.find(r=>r[0]===u.role)||ROLES[0],v=u.power;sum+=v*(.15+.85*role[2]/100)*(u.special===x.kind?2.5:1);
+  fire+=v*role[3]/100;barrier+=v*role[4]/100*(u.role==='방어막 서포터'?1.25:.65);
+  if(role[4]>=85&&u.role!=='방어막 서포터')healers.push({u,v});
+  entries.push(u.name+' — '+(role[2]>=70?u.attack+' 공격':role[3]>=85?'화력 지원':u.role==='방어막 서포터'?'방어 결계':role[4]>=85?'회복 지원':u.attack+' 견제'))
+ }
+ let ratio=b.ctx.d/Math.max(1,b.ctx.a),relative=(sum+.35*fire+.4*barrier)/Math.max(1,b.initialPower);
+ let strike=Math.min(b.enemyHP,Math.max(sum>0?1:0,Math.round(18*Math.pow(Math.max(0,ratio),.72)*relative*attack*(.8+rnd()*.4))));
+ b.enemyHP=Math.max(0,b.enemyHP-strike);entries.push('아군 공격 — 적 HP -'+strike+'%p (잔여 '+b.enemyHP+'%)');
+ if(b.enemyHP>0&&units.length){
+  let counter=22*Math.pow(1/Math.max(.01,ratio),.72)*(.4+.6*b.enemyHP/100)*protection/(1+Math.min(1.5,barrier/Math.max(1,totalPower)));
+  let weights=units.map(u=>u.role==='딜탱'?2.2:u.role==='방어막 서포터'?1.25:1),weightSum=weights.reduce((a,v)=>a+v,0);
+  for(let i=0;i<units.length;i++){let u=units[i],role=ROLES.find(r=>r[0]===u.role)||ROLES[0],dmg=Math.max(1,Math.round(counter*weights[i]*units.length/weightSum*(1-role[5]/150)*(.75+rnd()*.5))),old=u.hp;u.hp=Math.max(0,u.hp-dmg);entries.push(x.faction+' 반격 — '+u.name+' HP '+Math.round(old)+' → '+Math.round(u.hp)+(u.hp===0?' · 전투 불능':''))}
+  for(let {u,v} of healers){if(u.hp<=0)continue;let target=b.units.filter(t=>t.hp>0&&t.hp<100).sort((a,b)=>a.hp-b.hp)[0];if(!target)continue;let old=target.hp;target.hp=Math.min(100,target.hp+Math.max(1,Math.round(14*v/Math.max(1,totalPower)*units.length*(tactic==='guard'?1.4:1))));entries.push(u.name+' 회복 — '+target.name+' HP '+Math.round(old)+' → '+Math.round(target.hp))}
+ }
+ if(b.unionTurns>0)b.unionTurns--;b.round++;b.last=entries;b.turns.push({round:b.round,tactic:activate?'union':tactic,enemyHP:b.enemyHP,actions:entries});log(x.faction+' '+b.round+'턴\n'+entries.join('\n'));
+ return b.enemyHP<=0||!b.units.some(u=>u.hp>0)||b.round>=10
+}
 function resolveBattleTurn(key,x){
  let b=x.battle;if(!b)return;let done=false;
- do{done=runBattleTurn(x,b,key==='auto'?'balanced':key)}while(key==='auto'&&!done);
+ do{done=runBattleTurn(x,b,key==='auto'?(princessUnionReady(b)?'union':'balanced'):key)}while(key==='auto'&&!done);
  if(!done){showBattleTurn(x,b);return}
  let remaining=b.units.reduce((sum,u)=>sum+u.power*u.hp/100,0)/Math.max(1,b.initialPower),win=b.enemyHP<=0;
  let outcome=win?(remaining>.8?'완승':remaining>.4?'승리':'신승'):remaining<=0?'전멸':b.enemyHP>=75?'대패':b.enemyHP>=35?'패배':'교착';
