@@ -1,16 +1,22 @@
-// Sailor Chronicle AI gateway v0.1.5. Node.js 22+, no external dependencies.
+// Sailor Chronicle AI gateway v0.1.6. Node.js 22+, no external dependencies.
 import http from 'node:http';
+import {timingSafeEqual,createHash} from 'node:crypto';
 
 const key = (process.env.GEMINI_API_KEY || '').trim();
 const groqKey = (process.env.GROQ_API_KEY || '').trim();
 const groqModel = 'openai/gpt-oss-120b';
+const openaiKey=(process.env.OPENAI_API_KEY||'').trim();
+const openaiToken=(process.env.OPENAI_ACCESS_TOKEN||'').trim();
+const openaiModel='gpt-5-mini';
+const openaiReady=()=>Boolean(openaiKey&&openaiToken.length>=16);
+const tokenMatches=value=>openaiReady()&&typeof value==='string'&&timingSafeEqual(createHash('sha256').update(value).digest(),createHash('sha256').update(openaiToken).digest());
 const model = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 const fallbackModel = model==='gemini-3.5-flash-lite'?'gemini-3.1-flash-lite':'gemini-3.5-flash-lite';
 const origin = 'https://ellis53712.github.io';
 const port = Number(process.env.PORT || 10000);
 const ready = () => Boolean(groqKey || (key && /^gemini-[a-z0-9.-]+$/.test(model)));
 // Public endpoint: origin is a browser restriction, not authentication. Keep a global per-process quota.
-let day = '', calls = 0, lastCall = 0, busy = false;
+let day = '', calls = 0, paidCalls=0, lastCall = 0, busy = false;
 const cache = new Map();
 const banned = /히틀러|나치즘|나치|음란|포르노|테러리즘|인종차별|민족차별|정치인|정당|hitler|nazism|pornograph/i;
 
@@ -81,6 +87,17 @@ async function generateGroq(theme) {
   const result=await response.json();
   return validate(JSON.parse(result.choices?.[0]?.message?.content||''));
 }
+async function generateOpenAI(theme) {
+ const response=await fetch('https://api.openai.com/v1/responses',{
+  method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+openaiKey},signal:AbortSignal.timeout(30000),
+  body:JSON.stringify({model:openaiModel,store:false,instructions:conceptInstruction,input:JSON.stringify({theme}),reasoning:{effort:'minimal'},max_output_tokens:2500,text:{format:{type:'json_schema',name:'stellar_concepts',strict:true,schema:{type:'object',properties:{concepts:{type:'array',items:{type:'string'}}},required:['concepts'],additionalProperties:false}}}})
+ });
+ if(!response.ok){const e=new Error('openai upstream');e.status=response.status;e.code=response.status===429?'openai_quota':response.status===401||response.status===403?'openai_permission':response.status===404?'openai_model_unavailable':'openai_upstream_error';throw e;}
+ const data=await response.json();
+ if(data.status!=='completed')throw Object.assign(new Error('incomplete response'),{code:'openai_incomplete'});
+ const parts=(data.output||[]).filter(x=>x.type==='message').flatMap(x=>x.content||[]);
+ return {concepts:validate(JSON.parse(parts.filter(x=>x.type==='output_text').map(x=>x.text).join(''))),provider:'OpenAI'};
+}
 async function generate(theme) {
   const attempts=[];
   if(groqKey)attempts.push({provider:'Groq',model:groqModel,run:()=>generateGroq(theme)});
@@ -107,25 +124,30 @@ const server = http.createServer(async(req,res)=>{
     res.setHeader('Access-Control-Allow-Methods','POST, GET, OPTIONS');
   }
   const path = (req.url || '').split('?')[0];
-  if(req.method==='GET' && (path==='/' || path==='/health')) return send(res,200,{service:'Sailor Chronicle AI',version:'0.1.5',configured:ready(),model,groqModel,groqConfigured:Boolean(groqKey),geminiConfigured:Boolean(key),primaryProvider:groqKey?'Groq':'Gemini'});
+  if(req.method==='GET' && (path==='/' || path==='/health')) return send(res,200,{service:'Sailor Chronicle AI',version:'0.1.6',configured:ready(),model,groqModel,groqConfigured:Boolean(groqKey),geminiConfigured:Boolean(key),openaiConfigured:openaiReady(),openaiModel,primaryProvider:groqKey?'Groq':'Gemini'});
   if(path!=='/api/concepts') return send(res,404,{error:'not_found'});
   if(from!==origin) return send(res,403,{error:'origin_not_allowed'});
   if(req.method==='OPTIONS') {res.writeHead(204);return res.end();}
   if(req.method!=='POST') return send(res,405,{error:'method_not_allowed'});
-  if(!ready()) return send(res,503,{error:'server_not_configured'});
   if(!String(req.headers['content-type']||'').startsWith('application/json')) return send(res,415,{error:'json_required'});
   let input;
   try {input=await readBody(req);} catch {return send(res,400,{error:'invalid_request'});}
   const theme=typeof input?.theme==='string'?input.theme.normalize('NFKC').trim():'';
   if(!theme||theme.length>60||/[\x00-\x1f\x7f]/.test(theme)||banned.test(theme)) return send(res,400,{error:'invalid_theme'});
-  const id=theme.toLowerCase();
+  const paid=input?.provider==='openai';
+  if(input?.provider!==undefined&&input.provider!=='auto'&&!paid)return send(res,400,{error:'invalid_request'});
+  if(paid&&!openaiReady())return send(res,503,{error:'openai_not_configured'});
+  if(paid&&!tokenMatches(input.accessToken))return send(res,403,{error:'openai_access_denied'});
+  if(!paid&&!ready())return send(res,503,{error:'server_not_configured'});
+  const id=(paid?'openai:':'free:')+theme.toLowerCase();
   if(cache.has(id)) return send(res,200,{...cache.get(id),cached:true});
   const today=new Date().toISOString().slice(0,10);
-  if(day!==today){day=today;calls=0;}
-  if(busy||Date.now()-lastCall<5000||calls>=10) return send(res,429,{error:'local_rate_limit'});
+  if(day!==today){day=today;calls=0;paidCalls=0;}
+  if(busy||Date.now()-lastCall<5000||(paid?paidCalls>=3:calls>=10)) return send(res,429,{error:'local_rate_limit'});
   busy=true;lastCall=Date.now();
   try {
-    const generated=await generate(theme);
+    if(paid)paidCalls++;
+    const generated=paid?await generateOpenAI(theme):await generate(theme);
     if(cache.size>=100)cache.delete(cache.keys().next().value);
     cache.set(id,generated);
     return send(res,200,{...generated,cached:false});
