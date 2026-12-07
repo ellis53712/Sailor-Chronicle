@@ -21,7 +21,7 @@ function migrateCivTiming(){
  if(s.civTimingVersion===1)return;
  s.civTimingVersion=1;
  // Keep past history and warrior identities. Existing active eras receive a fresh minimum wait.
- if(s.stage>=4&&s.civ>0){s.stage=Math.min(11,s.civ+3);enterCivEra()}else{s.eraEnteredAt=s.age;s.civAttemptAt=null}
+ if(s.stage>=4&&s.civ>0){s.stage=Math.min(11,s.civ+3);enterCivEra();let entry=[...s.history].reverse().find(e=>Number.isFinite(e.age)&&e.age<=s.age&&e.text===stage()[0]+'에 진입했다');s.eraEnteredAt=entry?.age??Math.min(s.age,STAGES[s.stage][1])}else{s.eraEnteredAt=s.age;s.civAttemptAt=null}
  if(!s.dead&&!s.starLost&&s.stage>=4){let oldNext=s.next;s.next=Math.min(Math.max(s.age,oldNext),eraBoundary(),s.starLife)}
 }
 function attemptCivAdvance(){let target=STAGES[s.stage+1][0],p=civChance();if(roll(p))return true;s.civAttemptAt=s.age+CIV_ADVANCE[s.stage][0];log(target+' 진입 실패 — 현재 '+stage()[0]+' 유지 · 성공률 '+(p*100).toFixed(2)+'% · 다음 판정 '+agefmt(s.civAttemptAt));return false}
