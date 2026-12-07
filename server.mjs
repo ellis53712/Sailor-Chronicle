@@ -18,7 +18,7 @@ const ready = () => Boolean(groqKey || (key && /^gemini-[a-z0-9.-]+$/.test(model
 // Public endpoint: origin is a browser restriction, not authentication. Keep a global per-process quota.
 let day = '', calls = 0, paidCalls=0, lastCall = 0, busy = false;
 const cache = new Map();
-const banned = /히틀러|나치즘|나치|음란|포르노|테러리즘|인종차별|민족차별|정치인|정당|보지|자지|섹스|성교|성기|hitler|nazism|pornograph|\b(?:pussy|cock|dick|penis|vagina|sex)\b/i;
+const banned = /히틀러|나치즘|나치|음란|포르노|테러리즘|인종차별|민족차별|정치인|정당|윤석열|이재명|문재인|박근혜|이명박|노무현|김대중|김영삼|전두환|노태우|이승만|박정희|한동훈|이준석|김정은|도널드트럼프|조바이든|블라디미르푸틴|시진핑|보지|자지|섹스|성교|성기|hitler|nazism|pornograph|\b(?:pussy|cock|dick|penis|vagina|sex)\b/i;
 function bannedTheme(value){let raw=String(value??'').normalize('NFKC');return banned.test(raw)||banned.test(String(value??'').normalize('NFKC').toLowerCase().replace(/[\p{Cf}\p{Z}\p{P}\p{S}\s]/gu,''))}
 
 function send(res,status,data) {
