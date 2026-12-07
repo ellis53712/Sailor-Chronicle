@@ -5,12 +5,12 @@
 #stars .entry,#planets .entry,#minorBodies .entry,#lostBodies .entry{font-size:15px;line-height:1.65}
 #stars .entry strong,#planets .entry strong,#minorBodies .entry strong,#lostBodies .entry strong{font-size:inherit;font-weight:700}
 #stars .celestial-detail,#planets .celestial-detail,#minorBodies .entry>.muted,#lostBodies .entry>.muted{font-size:15px;line-height:1.65;overflow-wrap:anywhere;word-break:keep-all}
-#planetDialog #planetText{font-size:15px;line-height:1.65}#allies .diplomacy-relation{display:block;margin-top:1.5em;line-height:1.5}</style></head><body><main><header><div><h1>Sailor Chronicle</h1><small>독립 실행형 프로토타입 0.3.88 · 규칙서 v4.4 및 일반 자질 기반</small></div><div class="row"><button id="save">저장</button><button id="export">세이브 내보내기</button><button id="import">불러오기</button><input type="file" id="file" accept="application/json,.json" hidden></div></header>
+#planetDialog #planetText{font-size:15px;line-height:1.65}#allies .diplomacy-relation{display:block;margin-top:1.5em;line-height:1.5}</style></head><body><main><header><div><h1>Sailor Chronicle</h1><small>독립 실행형 프로토타입 0.3.89 · 규칙서 v4.4 및 일반 자질 기반</small></div><div class="row"><button id="save">저장</button><button id="export">세이브 내보내기</button><button id="import">불러오기</button><input type="file" id="file" accept="application/json,.json" hidden></div></header>
 <section class="panel"><form id="setup" class="setup"><label>성계 테마<input id="theme" value="보석" maxlength="60" required></label><label>난이도<select id="difficulty"><option>쉬움</option><option selected>보통</option><option>어려움</option><option>극한</option></select></label><label>난수 시드 (재현용 · 선택)<input id="seed" placeholder="비워 두면 매번 새 난수" maxlength="40" autocomplete="off"></label><label>생명 후보 행성 보장<select id="life"><option value="yes">켜기</option><option value="no">끄기</option></select></label><button id="generateSystem" class="primary" type="submit">새 성계 생성</button></form><div id="message" class="notice" aria-live="polite"></div></section>
 <div id="game" hidden><section class="panel"><div class="row between"><div><div id="system" class="eyebrow"></div><div class="age" id="age"></div><small id="era"></small></div><div id="status" class="status" aria-live="polite"></div></div><div class="controls" style="margin-top:14px"><button id="play" class="primary">▶ 진행</button><button id="pause">Ⅱ 일시정지</button><select id="speed" aria-label="배속"><option value="1">1배속</option><option value="2">2배속</option><option value="5">5배속</option><option value="10">10배속</option><option value="100">100배속</option></select><button id="next">다음 사건</button><button id="nextChoice">다음 선택지</button><input id="target" type="number" min="0" step="1" placeholder="목표 연령 (년)" style="width:150px"><button id="until">지정 시점까지</button></div><small id="rate"></small></section>
 <section id="choice" class="panel choice" hidden aria-live="polite"><div class="eyebrow">자동 일시정지 · DECISION</div><h2 id="choiceTitle"></h2><p id="choiceText"></p><div id="options"></div></section>
 <div class="layout"><div><section class="panel"><h2>행성계 관측</h2><svg id="sky" viewBox="0 0 560 310" role="img" aria-label="성계 궤도 개념도"></svg><div id="stars" class="scroll"></div><div id="planets" class="scroll"></div><details open><summary>위성·왜행성·소행성·혜성</summary><div id="minorBodies" class="scroll"></div></details><details><summary>소실 천체 기록</summary><div id="lostBodies" class="scroll"></div></details></section><section class="panel"><h2>성계 현황</h2><div id="stats" class="stats"></div><p class="muted">공용 에너지 비용은 성계 에너지에서 먼저 차감하고 부족분은 크리스탈 에너지에서 차감<br>인공 전사 및 외교 유지비는 성계 에너지만 사용</p><div id="details" class="notice"></div><div id="crystalNames"></div></section></div><div><section class="panel"><div class="row between"><h2>세일러 전사</h2><small id="counts"></small></div><div id="warriors" class="scroll"></div></section><section class="panel"><h2>외교 및 보조 성계</h2><div id="allies"></div></section><section class="panel"><h2>외부 세력 및 인공 전사</h2><div id="foreign" class="scroll"></div><details><summary>접촉 세력 기록</summary><div id="factionCatalog" class="scroll"></div></details></section><section class="panel"><h2>연구 및 시공간 관리</h2><div class="controls"><button id="research">인공 전사 연구</button><button id="culture">문화 교류</button><button id="time">시간 여행</button><button id="rebuild">세계 복원</button><button id="purify">정화</button></div><div id="operations" class="notice"></div><div id="branches" class="scroll"></div></section><details class="panel namebook"><summary>세계관 용어 사전</summary><p class="muted">세계관 개념과 게임 규칙을 설명합니다<br>천체·인물의 명칭 유래는 각 기록에서 확인할 수 있습니다</p><input id="nameSearch" type="search" placeholder="용어, 영문, 개념, 분류 검색" aria-label="세계관 용어 검색"><div id="namebook" class="scroll"></div></details><section class="panel"><h2>전투 기록</h2><div id="wars" class="scroll"></div></section><section class="panel"><div class="row between"><h2>우주 연대기</h2><small>최근 80개 표시</small></div><div id="history" class="scroll"></div></section></div></div></div>
-<dialog id="planetDialog" aria-labelledby="planetTitle" aria-describedby="planetText"><div class="eyebrow">천체 사건 · CELESTIAL EVENT</div><h2 id="planetTitle"></h2><div id="birthSeed" hidden></div><p id="planetText"></p><button id="planetConfirm" class="primary" autofocus>확인</button></dialog><footer>비공식 팬 프로젝트 · 외부 이미지 미사용 · 성계 생성 시 Groq, Gemini 또는 선택적 OpenAI API 이용 · 브라우저 저장은 기기별로 유지됩니다<br>규칙 기반 시뮬레이션 v0.3.88 · Groq / Gemini / 선택적 OpenAI 콘셉트 생성 · 세부 확률 및 비용은 게임용 모형입니다</footer></main>
+<dialog id="planetDialog" aria-labelledby="planetTitle" aria-describedby="planetText"><div class="eyebrow">천체 사건 · CELESTIAL EVENT</div><h2 id="planetTitle"></h2><div id="birthSeed" hidden></div><p id="planetText"></p><button id="planetConfirm" class="primary" autofocus>확인</button></dialog><footer>비공식 팬 프로젝트 · 외부 이미지 미사용 · 성계 생성 시 Groq, Gemini 또는 선택적 OpenAI API 이용 · 브라우저 저장은 기기별로 유지됩니다<br>규칙 기반 시뮬레이션 v0.3.89 · Groq / Gemini / 선택적 OpenAI 콘셉트 생성 · 세부 확률 및 비용은 게임용 모형입니다</footer></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), esc=x=>displayGreek(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), fmt=n=>Math.round(n).toLocaleString('ko-KR'), agefmt=n=>{n=Math.round(n);if(n<1e8)return fmt(n)+'년';let a=Math.floor(n/1e8),b=Math.floor(n%1e8/1e4),d=n%1e4;return fmt(a)+'억'+(b?' '+fmt(b)+'만':'')+(d?' '+fmt(d):'')+' 년'};
@@ -185,7 +185,7 @@ function hash(x){let h=2166136261;for(const c of String(x))h=Math.imul(h^c.charC
 // v0.3.7: normalize displayed prose without modifying historical save records or decimal numbers.
 function displayProse(x){return displayGreek(x).replace(/\s*\(게임 내 창작 설정\)/g,'').replaceAll('성계 정신 에너지','성계 에너지').replaceAll('특수 크리스탈 저장 에너지','크리스탈 에너지').replaceAll('동맹 성계의 정신 에너지 사용','동맹 성계의 성계 에너지 사용').replaceAll('이후 정신 에너지로 상환','이후 성계 에너지로 상환').replaceAll('공명 연구 — 정신 에너지 증가','공명 연구 — 성계 에너지 증가').replaceAll('문명 및 정신 에너지 성장','문명 및 성계 에너지 성장').replace(/(?<!정신 |공용 |성계 |크리스탈 )에너지 (60|80|100|120|150|200|300|500|900)(?![0-9])/g,'공용 에너지 $1').replaceAll('카오스 침공','카오스 진영 침공').replaceAll('카오스 인공 전사 침공','카오스 진영 인공 전사 침공').replaceAll('보조성계','보조 성계').replaceAll('정신에너지','정신 에너지').replace(/([가-힣%])\.\s+/g,'$1\n').replace(/\.(?=\s*$|\n)/g,'')}
 function log(t){s.history.push({age:s.age,text:displayProse(t)})}function persist(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){$('message').textContent='자동 저장 실패: 세이브 파일을 내보내 주세요'}}
-function stage(){return STAGES[s.stage]}function live(){return s.warriors.filter(w=>w.alive&&!w.detached)}function normal(){return live().filter(w=>!w.artificial&&!w.nonSailor)}function rate(){if(solarScriptActive()){if(s.solarOriginVersion===1&&s.solarChapter===0)return s.stage===0?1e6:s.solarFormationStep<SOLAR_FORMATION_AGES.length?1e7:s.solarAncientPhase<2?1e7:1e8;return s.solarAncientPhase===1?1e8:s.solarChapter===1?1000:s.solarChapter===4?50:10;}if(!s.civ&&s.civilizationCatastrophe&&!live().length)return 1e6;if(s.stage>=4&&s.everWarrior&&!normal().length&&s.civ===0)return 1e6;return normal().length?10:stage()[2]}
+function stage(){return STAGES[s.stage]}function live(){return s.warriors.filter(w=>w.alive&&!w.detached)}function normal(){return live().filter(w=>!w.artificial&&!w.nonSailor)}function rate(){if(solarScriptActive()){if(s.solarOriginVersion===1&&s.solarChapter===0)return s.stage===0?1e6:s.solarFormationStep<SOLAR_FORMATION_AGES.length?1e7:s.solarAncientPhase<2?1e7:solarPlanetGuardiansDue()&&s.age>=SOLAR_PLANET_GUARDIANS-1000||s.solarLateGuardiansAwakened&&s.age>=SOLAR_PLANET_GUARDIANS?10:1e8;return s.solarAncientPhase===1?1e8:s.solarChapter===1?1000:s.solarChapter===4?50:10;}if(!s.civ&&s.civilizationCatastrophe&&!live().length)return 1e6;if(s.stage>=4&&s.everWarrior&&!normal().length&&s.civ===0)return 1e6;return normal().length?10:stage()[2]}
 // v0.3.15: Greek-letter fallback planet names, with existing concept and color sequence preserved.
 const LEGACY_GREEK_PLANET_NAMES=['알파','베타','감마','델타','엡실론','제타','에타','세타','이오타','카파','람다','뮤','뉴','크시','오미크론','파이','로','시그마','타우','입실론','피','카이','프시','오메가'];
 const GREEK_PLANET_NAMES=['α','β','γ','δ','ε','ζ','η','θ','ι','κ','λ','μ','ν','ξ','ο','π','ρ','σ','τ','υ','φ','χ','ψ','Ω'];
@@ -246,7 +246,7 @@ function rebuildStar(){let a=s.stars[0];a.type='K';a.color=STAR_COLORS.K;delete 
 const SOLAR_PRESENT=4570000000,SOLAR_MILESTONES=[SOLAR_PRESENT-10000,SOLAR_PRESENT,SOLAR_PRESENT+1,SOLAR_PRESENT+2,SOLAR_PRESENT+958];
 const SOLAR_ANCIENT=SOLAR_PRESENT-4500000000,SOLAR_LATE_SILVER=SOLAR_PRESENT-10100;
 // User-defined early solar history; legacy saves retain their original milestones.
-const SOLAR_MOON_CIV=6e7,SOLAR_MOON_GUARDIAN=65e6,SOLAR_EARLY_SILVER=1e8;
+const SOLAR_MOON_CIV=6e7,SOLAR_MOON_GUARDIAN=65e6,SOLAR_EARLY_SILVER=1e8,SOLAR_PLANET_GUARDIANS=SOLAR_MILESTONES[0]-150;
 const SOLAR_FORMATION_AGES=[1e7,...Array.from({length:8},(_,i)=>[12e6+i*4e6,15e6+i*4e6]).flat(),5e7,55e6,SOLAR_MOON_CIV,SOLAR_MOON_GUARDIAN];
 // Chronological modern Solar System campaign; probabilities below are game balance.
 const SOLAR_ARCS=[
@@ -302,7 +302,7 @@ const SOLAR_CRYSTALS=[
  {id:'solar-earth-golden',name:'골든 크리스탈',owner:'턱시도 가면',color:'#ffdf00',concept:'지구의 생명력'},
  {id:'solar-chibi-silver',name:'은수정',owner:'세일러 치비 문',color:'#ffb7c5',concept:'꿈·희망'}
 ];
-function solarCrystalSpecs(){if(!s.solarEasterEgg||s.solarChapter===1)return [];if(s.solarOriginVersion===1&&s.solarFormationStep<SOLAR_FORMATION_AGES.length)return [];if(s.solarAncientPhase===0||s.solarAncientPhase===1)return s.solarOriginVersion===1?[SOLAR_CRYSTALS[0]]:[{...SOLAR_CRYSTALS[0],owner:'퀸 세레니티'}];return SOLAR_CRYSTALS.slice(0,s.solarChapter>=5?3:2)}
+function solarCrystalSpecs(){if(!s.solarEasterEgg||s.solarChapter===1)return [];if(s.solarOriginVersion===1&&s.solarFormationStep<SOLAR_FORMATION_AGES.length)return [];if(s.solarAncientPhase===0||s.solarAncientPhase===1)return s.solarOriginVersion===1?[SOLAR_CRYSTALS[0]]:[{...SOLAR_CRYSTALS[0],owner:'퀸 세레니티'}];if(solarPlanetGuardiansDue())return [SOLAR_CRYSTALS[0]];return SOLAR_CRYSTALS.slice(0,s.solarChapter>=5?3:2)}
 function migrateSolarCrystals(){
  if(!s.solarEasterEgg||s.solarCrystalVersion===1)return;
  s.solarCrystalVersion=1;let w=s.warriors.find(w=>w.name===SOLAR_ENDYMION[0]);
@@ -330,7 +330,8 @@ function migrateSolarGuardianRoles(){
 }
 function isSolarTheme(t){return /^(태양계|solar\s*system)$/i.test(String(t).normalize('NFKC').trim())}
 function solarScriptActive(){return s.solarEasterEgg===true&&Number.isInteger(s.solarChapter)&&s.solarChapter<SOLAR_MILESTONES.length}
-function solarNextAge(){if(!solarScriptActive())return Infinity;if(s.solarOriginVersion===1&&s.solarFormationStep<SOLAR_FORMATION_AGES.length)return SOLAR_FORMATION_AGES[s.solarFormationStep];if(s.solarAncientPhase===0)return SOLAR_ANCIENT;if(s.solarAncientPhase===1)return s.solarOriginVersion===1?SOLAR_EARLY_SILVER:SOLAR_LATE_SILVER;return Math.min(SOLAR_MILESTONES[s.solarChapter],solarArcAge())}
+function solarPlanetGuardiansDue(){return s.solarOriginVersion===1&&s.solarChapter===0&&s.solarAncientPhase===2&&!s.solarLateGuardiansAwakened&&!SOLAR_GUARDIANS.slice(1,9).every(row=>s.warriors.some(w=>w.name===row[0]&&!w.artificial))}
+function solarNextAge(){if(!solarScriptActive())return Infinity;if(s.solarOriginVersion===1&&s.solarFormationStep<SOLAR_FORMATION_AGES.length)return SOLAR_FORMATION_AGES[s.solarFormationStep];if(s.solarAncientPhase===0)return SOLAR_ANCIENT;if(s.solarAncientPhase===1)return s.solarOriginVersion===1?SOLAR_EARLY_SILVER:SOLAR_LATE_SILVER;if(solarPlanetGuardiansDue())return Math.max(s.age,SOLAR_PLANET_GUARDIANS);return Math.min(SOLAR_MILESTONES[s.solarChapter],solarArcAge())}
 function solarGuardian(row,ancient=false){
  let [name,body,concept,color,g,roleName,rare,attack,civilianName]=row,b=[...s.planets,...smallBodies()].find(x=>x.name===body);if(!b)return null;
  let w=s.warriors.find(w=>w.name===name&&!w.artificial);if(w){w.alive=true;w.hp=100;w.seedIntact=true;w.power=w.basePower;w.reincarnations=(w.reincarnations||0)+1;w.born=s.age}
@@ -338,7 +339,7 @@ function solarGuardian(row,ancient=false){
  w.color=color;w.role=roleName;w.family=ROLES.find(v=>v[0]===roleName)[1];w.nonSailor=name==='턱시도 가면';b.guarded=true;s.everWarrior=true;if(!ancient){s.birthQueue.push(w.id);log(name+' ('+civilianName+') '+(w.reincarnations?'재각성':'각성')+' — '+concept)}return w
 }
 function initSolarSystem(){
- Object.assign(s,{solarEasterEgg:true,solarOriginVersion:1,solarFormationStep:0,solarChapter:0,solarAncientPhase:0,solarAncientVersion:1,solarArcVersion:1,solarArcIndex:0,solarCrystalVersion:1,solarThemeColorVersion:1,name:'태양계',age:0,stage:0,civ:0,hasLife:true,habitable:false,systemLayout:'single',starSeparation:0,eraEnteredAt:0,civAttemptAt:null,civTimingVersion:1,themeConceptVersion:2,culturalConceptVersion:1,lifeOutcomeVersion:1,energy:0,crystals:0,crystalEnergy:0,bodyNameLore:{},birthQueue:[],minorBodies:[],planetPlan:[],natureNext:SOLAR_PRESENT+100000000});
+ Object.assign(s,{solarEasterEgg:true,solarOriginVersion:1,solarFormationStep:0,solarLateGuardiansAwakened:false,solarChapter:0,solarAncientPhase:0,solarAncientVersion:1,solarArcVersion:1,solarArcIndex:0,solarCrystalVersion:1,solarThemeColorVersion:1,name:'태양계',age:0,stage:0,civ:0,hasLife:true,habitable:false,systemLayout:'single',starSeparation:0,eraEnteredAt:0,civAttemptAt:null,civTimingVersion:1,themeConceptVersion:2,culturalConceptVersion:1,lifeOutcomeVersion:1,energy:0,crystals:0,crystalEnergy:0,bodyNameLore:{},birthQueue:[],minorBodies:[],planetPlan:[],natureNext:SOLAR_PRESENT+100000000});
  s.stars=[{id:'S-001',name:'S-001',type:'G',life:1e10,formed:false,lost:false,seedIntact:false,concept:'',color:'#ffdf00',diameterKm:1392700}];
  s.planets=[];syncStars();s.next=solarNextAge();initExtended();log('성운이 형성되었다 — 태양계의 기원\n원시 항성과 원반이 응집하기 시작한다\n아직 스타 시드는 없다');schedule()
 }
@@ -389,9 +390,23 @@ function solarHistoryEvent(){
   celestialNotice('프린세스 스노우 카구야의 침략','현대로부터 45억 년 전\n프린세스 스노우 카구야가 혜성을 타고 접근해 지구를 얼음으로 뒤덮으려 했다\n달의 고대 문명이 은수정의 힘으로 지구를 지켰다','solarHistory');schedule();return true
  }
  if(s.solarAncientPhase===1){
-  s.solarAncientPhase=2;s.events++;s.eraEnteredAt=s.age;if(s.solarOriginVersion===1)s.silverMillenniumSince=s.age;s.crystals=2;s.crystalEnergy+=500;let earth=s.planets.find(p=>p.name==='지구');if(earth){earth.lifeOutcome='civilization';earth.moonCivilization='실버 밀레니엄'}
-  for(let row of SOLAR_GUARDIANS.slice(0,9)){if(s.solarOriginVersion===1&&s.warriors.some(w=>w.name===row[0]&&!w.artificial&&w.alive))continue;solarGuardian(row,true)}solarGuardian(SOLAR_ENDYMION,true);s.rep=s.warriors[0].id;
-  log('달의 왕국 실버 밀레니엄 — 퀸 세레니티와 태양계 수호 전사들');if(s.solarOriginVersion===1)log('현대로부터 44억 7천만 년 전 — 행성 수호 전사들과 명왕성 수호 전사가 이미 존재한다');log('지구의 왕자 엔디미온 — 골든 크리스탈 소지');celestialNotice('실버 밀레니엄','달의 왕국과 지구의 왕국이 존재하며 태양계 수호 전사들이 활약한다','solarHistory');chooseRep();schedule();return true
+  s.solarAncientPhase=2;s.events++;s.eraEnteredAt=s.age;let earth=s.planets.find(p=>p.name==='지구');
+  if(s.solarOriginVersion===1){
+   s.silverMillenniumSince=s.age;if(earth)earth.moonCivilization='실버 밀레니엄';
+   log('현대로부터 44억 7천만 년 전 — 달의 왕국 실버 밀레니엄 성립');
+   celestialNotice('실버 밀레니엄 성립','달의 고대 문명이 실버 밀레니엄으로 이어졌다\n달의 수호 전사와 은수정은 이미 존재한다\n다른 태양계 수호 전사들의 각성은 먼 훗날 이루어진다','solarHistory');chooseRep();schedule();return true
+  }
+  s.crystals=2;s.crystalEnergy+=500;if(earth){earth.lifeOutcome='civilization';earth.moonCivilization='실버 밀레니엄'}
+  for(let row of SOLAR_GUARDIANS.slice(0,9))solarGuardian(row,true);solarGuardian(SOLAR_ENDYMION,true);s.rep=s.warriors[0].id;
+  log('달의 왕국 실버 밀레니엄 — 퀸 세레니티와 태양계 수호 전사들');log('지구의 왕자 엔디미온 — 골든 크리스탈 소지');celestialNotice('실버 밀레니엄','달의 왕국과 지구의 왕국이 존재하며 태양계 수호 전사들이 활약한다','solarHistory');chooseRep();schedule();return true
+ }
+ if(solarPlanetGuardiansDue()&&s.age>=SOLAR_PLANET_GUARDIANS){
+  s.solarLateGuardiansAwakened=true;s.events++;const earth=s.planets.find(p=>p.name==='지구');if(earth)earth.lifeOutcome='civilization';
+  for(const row of SOLAR_GUARDIANS.slice(1,9))if(!s.warriors.some(w=>w.name===row[0]&&!w.artificial))solarGuardian(row,true);
+  if(!s.warriors.some(w=>w.name===SOLAR_ENDYMION[0]&&!w.artificial))solarGuardian(SOLAR_ENDYMION,true);
+  if(s.crystals<2){s.crystals++;s.crystalEnergy+=500}
+  log('실버 밀레니엄 멸망 '+(SOLAR_MILESTONES[0]-s.age)+'년 전 — 내·외부 태양계 수호 전사 각성');log('지구의 왕자 엔디미온 — 골든 크리스탈 소지');
+  celestialNotice('태양계 수호 전사 각성','행성 수호 전사들과 명왕성의 수호 전사가 각성했다\n지구의 수호자 엔디미온과 골든 크리스탈이 등장했다','solarHistory');chooseRep();schedule();return true
  }
  if(solarArcAge()<=s.age&&SOLAR_MILESTONES[s.solarChapter]>s.age)return solarArcEvent();
  let chapter=s.solarChapter++;s.events++;
