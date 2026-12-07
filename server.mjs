@@ -18,7 +18,8 @@ const ready = () => Boolean(groqKey || (key && /^gemini-[a-z0-9.-]+$/.test(model
 // Public endpoint: origin is a browser restriction, not authentication. Keep a global per-process quota.
 let day = '', calls = 0, paidCalls=0, lastCall = 0, busy = false;
 const cache = new Map();
-const banned = /히틀러|나치즘|나치|음란|포르노|테러리즘|인종차별|민족차별|정치인|정당|hitler|nazism|pornograph/i;
+const banned = /히틀러|나치즘|나치|음란|포르노|테러리즘|인종차별|민족차별|정치인|정당|보지|자지|섹스|성교|성기|hitler|nazism|pornograph|\b(?:pussy|cock|dick|penis|vagina|sex)\b/i;
+function bannedTheme(value){let raw=String(value??'').normalize('NFKC');return banned.test(raw)||banned.test(String(value??'').normalize('NFKC').toLowerCase().replace(/[\p{Cf}\p{Z}\p{P}\p{S}\s]/gu,''))}
 
 function send(res,status,data) {
   res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
@@ -38,7 +39,7 @@ function validate(data) {
   const concepts = data.concepts.map(x => {
     if(typeof x !== 'string') throw new Error('invalid-output');
     const value = x.normalize('NFKC').trim();
-    if(!value || value.length > 24 || !/^[\p{L}\p{M}][\p{L}\p{M} ·-]*$/u.test(value) || banned.test(value)) throw new Error('invalid-output');
+    if(!value || value.length > 24 || !/^[\p{L}\p{M}][\p{L}\p{M} ·-]*$/u.test(value) || bannedTheme(value)) throw new Error('invalid-output');
     return value;
   });
   if(new Set(concepts.map(x=>x.toLowerCase().replace(/[\s·-]/g,''))).size !== 24) throw new Error('duplicate-concepts');
@@ -133,7 +134,7 @@ const server = http.createServer(async(req,res)=>{
   let input;
   try {input=await readBody(req);} catch {return send(res,400,{error:'invalid_request'});}
   const theme=typeof input?.theme==='string'?input.theme.normalize('NFKC').trim():'';
-  if(!theme||theme.length>60||/[\x00-\x1f\x7f]/.test(theme)||banned.test(theme)) return send(res,400,{error:'invalid_theme'});
+  if(!theme||theme.length>60||/[\x00-\x1f\x7f]/.test(theme)||bannedTheme(theme)) return send(res,400,{error:'invalid_theme'});
   const paid=input?.provider==='openai';
   if(input?.provider!==undefined&&input.provider!=='auto'&&!paid)return send(res,400,{error:'invalid_request'});
   if(paid&&!openaiReady())return send(res,503,{error:'openai_not_configured'});
