@@ -118,7 +118,7 @@
 <div id="game" hidden><section class="panel"><div class="row between"><div><div id="system" class="eyebrow"></div><div class="age" id="age"></div><small id="era"></small></div><div id="status" class="status" aria-live="polite"></div></div><div class="controls" style="margin-top:14px"><button id="play" class="primary">▶ 진행</button><button id="pause">Ⅱ 일시정지</button><select id="speed" aria-label="배속"><option value="1">1배속</option><option value="2">2배속</option><option value="5">5배속</option><option value="10">10배속</option><option value="100">100배속</option></select><button id="next">다음 사건</button><button id="nextChoice">다음 선택지</button><input id="target" type="number" min="0" step="1" placeholder="목표 연령 (년)" style="width:150px"><button id="until">지정 시점까지</button></div><small id="rate"></small></section>
 <section id="choice" class="panel choice" hidden aria-live="polite"><div class="eyebrow">자동 일시정지 · DECISION</div><h2 id="choiceTitle"></h2><p id="choiceText"></p><div id="battleFormation" hidden></div><div id="options"></div></section>
 <div class="layout"><div><section class="panel"><div class="row between"><h2>행성계 관측</h2><div class="row sky-controls"><button id="skyMinus" type="button" aria-label="축소">−</button><button id="skyReset" type="button" aria-label="확대 초기화">100%</button><button id="skyPlus" type="button" aria-label="확대">+</button></div></div><small class="sky-hint">목록 이름과 관측 천체를 눌러 서로 이동 · 확대 후 드래그 · 관측 전 회색</small><svg id="sky" viewBox="0 0 560 310" role="img" aria-label="성계 궤도 개념도"></svg><div id="skyTooltip" role="tooltip" hidden></div><small class="sky-hint">● 행성　◇ 왜행성　● 위성　▪ 소행성　☄ 혜성 · 궤도 개념도</small><div id="stars" class="scroll"></div><div id="planets" class="scroll"></div><div id="minorBodies"><details class="celestial-count-section" id="minor-section-dwarf"><summary id="minor-summary-dwarf">왜행성</summary><div id="minor-list-dwarf" class="scroll"></div></details><details class="celestial-count-section" id="minor-section-moon"><summary id="minor-summary-moon">위성</summary><div id="minor-list-moon" class="scroll"></div></details><details class="celestial-count-section" id="minor-section-asteroid"><summary id="minor-summary-asteroid">소행성</summary><div id="minor-list-asteroid" class="scroll"></div></details><details class="celestial-count-section" id="minor-section-comet"><summary id="minor-summary-comet">혜성</summary><div id="minor-list-comet" class="scroll"></div></details></div><details class="celestial-count-section"><summary id="lostBodySummary">소실 천체 기록</summary><small id="lostBodyCount" class="celestial-count-line"></small><div id="lostBodies" class="scroll"></div></details></section><section class="panel"><h2>성계 현황</h2><div id="stats" class="stats"></div><p class="muted">공용 에너지 비용은 성계 에너지에서 먼저 차감하고 부족분은 크리스탈 에너지에서 차감<br>인공 전사 및 외교 유지비는 성계 에너지만 사용</p><div id="details" class="notice"></div><section id="kingdomSection" hidden><h3>독자 왕국</h3><div id="kingdoms"></div></section><div id="crystalNames"></div><details class="equipment-record"><summary>전용 무기 및 도구</summary><div id="equipmentNames"></div></details></section></div><div><section class="panel"><div class="row between"><h2>세일러 전사</h2><small id="counts"></small></div><div id="warriors" class="scroll"></div></section><section class="panel"><h2>외교 및 보조 성계</h2><div id="allies"></div></section><section class="panel" id="localPoliticsSection" hidden><h2>성계 내 국가 관계</h2><div id="localPolitics" class="scroll"></div><details><summary>행성 간 전쟁 기록</summary><div id="localWarRecords" class="scroll"></div></details></section><section class="panel"><h2>외부 세력</h2><div id="foreign" class="scroll"></div><details><summary>접촉 세력 기록</summary><div id="factionCatalog" class="scroll"></div></details></section><section class="panel"><h2>연구 및 관리</h2><div class="controls"><button id="warriorTraining" hidden>전사 육성</button><button id="culture" hidden>문화 교류</button><button id="research" hidden>인공 전사 연구</button><button id="migration" hidden>행성 이주</button><button id="purify" hidden>정화</button><button id="time" hidden>시간 여행</button><button id="rebuild" hidden>세계 복원</button></div><div id="operations" class="notice"></div><div id="branches" class="scroll"></div></section><details class="panel namebook"><summary>세계관 용어 사전</summary><p class="muted">세계관 개념과 게임 규칙을 설명합니다<br>천체·인물의 명칭 유래는 각 기록에서 확인할 수 있습니다</p><input id="nameSearch" type="search" placeholder="용어, 영문, 키워드, 분류 검색" aria-label="세계관 용어 검색"><div id="namebook" class="scroll"></div></details><section class="panel"><h2>전투 기록</h2><div id="wars" class="scroll"></div></section><section class="panel"><div class="row between"><h2>우주 연대기</h2><small>최근 80개 표시</small></div><div id="history" class="scroll"></div></section></div></div></div>
-<dialog id="planetDialog" aria-labelledby="planetTitle" aria-describedby="planetText"><div class="eyebrow">천체 사건 · CELESTIAL EVENT</div><h2 id="planetTitle"></h2><div id="birthSeed" hidden></div><svg id="lossPreview" viewBox="0 0 560 310" role="img" aria-label="천체 소실 과정" hidden></svg><div id="planetText"></div><button id="planetConfirm" class="primary" autofocus>확인</button></dialog><dialog id="debugEventDialog" class="birth-dialog" aria-labelledby="debugEventTitle"><div class="eyebrow" id="debugEventEyebrow"></div><h2 id="debugEventTitle"></h2><div id="debugBirthSeed" hidden></div><div id="debugEventText"></div><div id="debugEventChoices"></div><button id="debugConfirm" class="primary" type="button">확인</button></dialog><footer>비공식 팬 프로젝트 · 외부 이미지 미사용 · 성계 생성 시 Groq, Gemini 또는 선택적 OpenAI API 이용 · 브라우저 저장은 기기별로 유지됩니다<br>규칙 기반 시뮬레이션 v0.6.23 · Groq / Gemini / 선택적 OpenAI 키워드 생성 · 세부 확률 및 비용은 게임용 모형입니다</footer></main>
+<dialog id="planetDialog" aria-labelledby="planetTitle" aria-describedby="planetText"><div class="eyebrow">천체 사건 · CELESTIAL EVENT</div><h2 id="planetTitle"></h2><div id="birthSeed" hidden></div><svg id="lossPreview" viewBox="0 0 560 310" role="img" aria-label="천체 소실 과정" hidden></svg><div id="planetText"></div><button id="planetConfirm" class="primary" autofocus>확인</button></dialog><dialog id="debugEventDialog" class="birth-dialog" aria-labelledby="debugEventTitle"><div class="eyebrow" id="debugEventEyebrow"></div><h2 id="debugEventTitle"></h2><div id="debugBirthSeed" hidden></div><div id="debugEventText"></div><div id="debugEventChoices"></div><button id="debugConfirm" class="primary" type="button">확인</button></dialog><footer>비공식 팬 프로젝트 · 외부 이미지 미사용 · 성계 생성 시 Groq, Gemini 또는 선택적 OpenAI API 이용 · 브라우저 저장은 기기별로 유지됩니다<br>규칙 기반 시뮬레이션 v0.6.24 · Groq / Gemini / 선택적 OpenAI 키워드 생성 · 세부 확률 및 비용은 게임용 모형입니다</footer></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), esc=x=>displayGreek(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), fmt=n=>Math.round(n).toLocaleString('ko-KR'), agefmt=n=>{n=Math.round(n);if(n<1e8)return fmt(n)+'년';let a=Math.floor(n/1e8),b=Math.floor(n%1e8/1e4),d=n%1e4;return fmt(a)+'억'+(b?' '+fmt(b)+'만':'')+(d?' '+fmt(d):'')+' 년'};
@@ -1689,12 +1689,31 @@ const ATTACK_ATTRIBUTE_PATTERNS=[["이공간","이공간|아공간|평행차원|
 const ATTACK_EQUIPMENT_FALLBACK={"대지":"결정·물질","모래":"결정·물질","용암":"화염","금속":"결정·물질","식물":"생명","암석":"결정·물질","수정":"결정·물질","얼음":"빙결","번개":"전격","물":"수류","안개":"수류","연기":"암흑","증기":"수류","독":"붕괴","산성":"붕괴","방사선":"에너지","자력":"전격","전파":"전격","빛":"빛·색채","어둠":"암흑","그림자":"암흑","소리":"음파","폭발":"충격","진동":"음파","압력":"충격","이공간":"공간","에테르":"에너지","저주":"암흑","부식":"붕괴"};
 function canonicalAttackAttribute(value){const t=String(value??'').normalize('NFKC').trim();return ATTACK_ATTRIBUTE_ALIASES[t]||t}
 function attackEquipmentKey(attr){const primary=attackAttributeParts(attr)[0]||attr;return ATTACK_EQUIPMENT_FALLBACK[primary]||primary}
-function attackAttribute(concept,chaos=false,theme=undefined){
+function rawAttackAttribute(concept,chaos=false,theme=undefined){
  const character=characterCombatProfile(concept,theme);if(character){const a=canonicalAttackAttribute(character.attack);return character.genericEnergy&&chaos?'어둠':a}
  const t=String(concept??'').normalize('NFKC').trim(),canonical=canonicalAttackAttribute(t);
  if(ATTACK_ATTRIBUTES.has(canonical))return t==='에너지'&&chaos?'어둠':canonical;
  const key=t.replace(/\s+/g,'');
  return ATTACK_ATTRIBUTE_PATTERNS.find(([a,p])=>p.test(key))?.[0]||(chaos?'어둠':'에테르')
+}
+function attackAttribute(concept,chaos=false,theme=undefined){
+ if(chaos)return '어둠';
+ const a=rawAttackAttribute(concept,false,theme);
+ return a==='어둠'?'에테르':a
+}
+function alignedAttackLabel(attribute,value){
+ if(attribute==='카오스')return '어둠';
+ const parts=attackAttributeParts(value).filter(a=>attribute!=='코스모스'||a!=='어둠');
+ return parts.join('·')||'에테르'
+}
+function alignWarriorAttack(w,value=w.attack){
+ if(w.attribute==='카오스'){w.attack='어둠';delete w.attackSecondary;return w.attack}
+ if(w.attribute==='코스모스'){
+  w.attack=alignedAttackLabel(w.attribute,value);
+  const parts=attackAttributeParts(w.attack);
+  if(parts.length>1)w.attackSecondary=parts[1];else delete w.attackSecondary;
+ }
+ return w.attack
 }
 // v0.5.42: rare dual attacks; no extra grade or damage multiplier.
 const COMPOUND_ATTACK_CHANCE=.20;
@@ -1726,8 +1745,8 @@ function secondaryAttackChoices(concept,primary,theme=undefined){
 function rollCompoundAttack(concept,primary,id,theme=undefined,sample=undefined){
  const fraction=sample||((k)=>hash(s.seed+'|compound-attack-v1|'+id+'|'+k)/4294967296);
  if(fraction('chance')>=COMPOUND_ATTACK_CHANCE)return null;
- if(attackAttributeParts(primary).length!==1)return null;
- const choices=secondaryAttackChoices(concept,primary,theme);if(!choices.length)return null;
+ if(attackAttributeParts(primary).length!==1||primary==='어둠')return null;
+ const choices=secondaryAttackChoices(concept,primary,theme).filter(a=>a!=='어둠');if(!choices.length)return null;
  return choices[Math.min(choices.length-1,Math.floor(fraction('choice')*choices.length))]
 }
 // v0.4.64: describe the expression of a keyword, not the keyword alone.
@@ -1739,8 +1758,10 @@ function warriorCoreAbility(w){
  return source+'로 '+(roles[w.role]||roles['올라운더']);
 }
 function warriorAttackLabel(w){
- if(s.solarEasterEgg&&(solarThemeRow(w)||w.nonSailor))return canonicalAttackAttribute(w.attack||attackAttribute(w.concept));
- const primary=attackAttribute(w.concept,w.attribute==='카오스');return w.attackSecondary?combinedAttackLabel(primary,w.attackSecondary):primary
+ if(w.attribute==='카오스')return '어둠';
+ if(s.solarEasterEgg&&(solarThemeRow(w)||w.nonSailor))return alignedAttackLabel(w.attribute,w.attack||attackAttribute(w.concept));
+ const primary=rawAttackAttribute(w.concept,false);
+ return alignedAttackLabel(w.attribute,w.attackSecondary?combinedAttackLabel(primary,w.attackSecondary):primary)
 }
 
 function warriorAttribute(w){return w.attribute||(w.artificial?'인공':'미분류')}
@@ -1753,7 +1774,7 @@ function warriorBirthGrade(body,artificial=false){
  const g=Math.max(stellar?7:-1,Math.min(17,base+delta));
  return {base,g,moonGradeBranch:split?(stellar?'항성급 이상':'위성급'):null}
 }
-function makeWarrior(body,artificial=false,foreign=false,constellation=null){if(!artificial&&!namedGuardian(body))return null;if(!artificial&&!foreign){const existing=s.warriors.filter(w=>sharedSeedMatch(w,body)).sort((a,b)=>Number(!!b.alive)-Number(!!a.alive)||(b.born||0)-(a.born||0))[0];if(existing){if(!solarScriptActive()&&!existing.alive){planSailorRebirth(existing);if(!naturalRebirthEligible(existing)||s.age<existing.naturalRebirthAt)return null}if(existing.alive||existing.exiled||existing.detached||existing.seedStolenBy||existing.seedIntact===false||Number.isFinite(existing.naturalRebirthAt)&&s.age<existing.naturalRebirthAt)return null;existing.alive=true;existing.hp=100;existing.power=Math.round(existing.basePower*.7);existing.reincarnations=(existing.reincarnations||0)+1;existing.born=s.age;delete existing.diedAt;delete existing.naturalRebirthAt;delete existing.deathCause;clearMission(existing);setSharedWarriorSeed(existing,true);scheduleWarriorAwakening(existing);body.guarded=true;s.birthQueue=s.birthQueue||[];s.birthQueue.push(existing.id);log(existing.name+' 스타 시드 환생 — 제 '+(existing.reincarnations+1)+'생');return existing}}let {base,g,moonGradeBranch}=constellation?{base:10,g:10,moonGradeBranch:null}:warriorBirthGrade(body,artificial);let multiplier=[2,1,.5,.2][s.diff];let rare=artificial?'없음':pickWeighted(['없음','시공','파멸','창생'],[100-.35*multiplier,.1*multiplier,.05*multiplier,.2*multiplier]);if(live().some(w=>canonicalRare(w.rare)===rare))rare='없음';const character=artificial?null:characterCombatProfile(body.concept);let role=pickWeighted(ROLES,[11,11,10,12,12,12,10,10,12,2]);let tags=role[0]==='올라운더'?['공명','기동','회복']:role[1]==='딜러'?[pick(['관통','광역','집중','반격'])]:role[1]==='화력 서포터'?[pick(['공명','교란','지휘'])]:[pick(['회복','봉인','보호'])];if(character){role=ROLES.find(r=>r[0]===character.role)||role;tags=character.tags.slice()}let name='세일러 '+body.name;let attribute=artificial?'인공':roll(CHAOS_ATTRIBUTE_CHANCE)?'카오스':'코스모스';const w={attribute,attack:attackAttribute(body.concept,attribute==='카오스'),bodyId:body.id,id:'W-'+(s.warriors.length+1),name,body:body.name,concept:body.concept,color:warriorThemeColor(body),base,g,...(constellation?{constellation:true,constellationLinks:constellation.links}:{}),...(moonGradeBranch?{moonGradeBranch}:{}),role:role[0],family:role[1],tags,rare,artificial,foreign,alive:true,power:Math.round(100*2.5**Math.max(0,g)),born:s.age,seedIntact:!artificial,maxGrade:g,basePower:Math.round(100*2.5**Math.max(0,g)),hp:100,transform:'기본',special:rare==='창생'?'카오스':null};if(!artificial&&!s.solarEasterEgg){const secondary=rollCompoundAttack(w.concept,w.attack,w.id+'|'+body.id);if(secondary){w.attackSecondary=secondary;w.attack=combinedAttackLabel(w.attack,secondary)}}const inherited=!artificial&&!foreign?s.cultureAccumulation?.[body.id]?.inheritedSymbol:null;if(inherited)w.inheritedSymbolBirth={...inherited};s.warriors.push(w);if(!artificial){setSharedWarriorSeed(w,true);s.everWarrior=true;body.guarded=true;scheduleWarriorAwakening(w);assignPersonalEquipment(w,!normal().some(v=>v!==w))}log(name+' '+(artificial?'인공 창조':awakeningPending(w)?'탄생 · 각성 대기':'각성')+' — '+grade(g)+' / '+role[0]+' / '+attribute+' 속성');if(!artificial){s.birthQueue=s.birthQueue||[];s.birthQueue.push(w.id)}return w}
+function makeWarrior(body,artificial=false,foreign=false,constellation=null){if(!artificial&&!namedGuardian(body))return null;if(!artificial&&!foreign){const existing=s.warriors.filter(w=>sharedSeedMatch(w,body)).sort((a,b)=>Number(!!b.alive)-Number(!!a.alive)||(b.born||0)-(a.born||0))[0];if(existing){if(!solarScriptActive()&&!existing.alive){planSailorRebirth(existing);if(!naturalRebirthEligible(existing)||s.age<existing.naturalRebirthAt)return null}if(existing.alive||existing.exiled||existing.detached||existing.seedStolenBy||existing.seedIntact===false||Number.isFinite(existing.naturalRebirthAt)&&s.age<existing.naturalRebirthAt)return null;existing.alive=true;existing.hp=100;existing.power=Math.round(existing.basePower*.7);existing.reincarnations=(existing.reincarnations||0)+1;existing.born=s.age;delete existing.diedAt;delete existing.naturalRebirthAt;delete existing.deathCause;clearMission(existing);setSharedWarriorSeed(existing,true);scheduleWarriorAwakening(existing);body.guarded=true;s.birthQueue=s.birthQueue||[];s.birthQueue.push(existing.id);log(existing.name+' 스타 시드 환생 — 제 '+(existing.reincarnations+1)+'생');return existing}}let {base,g,moonGradeBranch}=constellation?{base:10,g:10,moonGradeBranch:null}:warriorBirthGrade(body,artificial);let multiplier=[2,1,.5,.2][s.diff];let rare=artificial?'없음':pickWeighted(['없음','시공','파멸','창생'],[100-.35*multiplier,.1*multiplier,.05*multiplier,.2*multiplier]);if(live().some(w=>canonicalRare(w.rare)===rare))rare='없음';const character=artificial?null:characterCombatProfile(body.concept);let role=pickWeighted(ROLES,[11,11,10,12,12,12,10,10,12,2]);let tags=role[0]==='올라운더'?['공명','기동','회복']:role[1]==='딜러'?[pick(['관통','광역','집중','반격'])]:role[1]==='화력 서포터'?[pick(['공명','교란','지휘'])]:[pick(['회복','봉인','보호'])];if(character){role=ROLES.find(r=>r[0]===character.role)||role;tags=character.tags.slice()}let name='세일러 '+body.name;let attribute=artificial?'인공':roll(CHAOS_ATTRIBUTE_CHANCE)?'카오스':'코스모스';if(attribute==='카오스'&&rare==='창생')rare='없음';const w={attribute,attack:attackAttribute(body.concept,attribute==='카오스'),bodyId:body.id,id:'W-'+(s.warriors.length+1),name,body:body.name,concept:body.concept,color:warriorThemeColor(body),base,g,...(constellation?{constellation:true,constellationLinks:constellation.links}:{}),...(moonGradeBranch?{moonGradeBranch}:{}),role:role[0],family:role[1],tags,rare,artificial,foreign,alive:true,power:Math.round(100*2.5**Math.max(0,g)),born:s.age,seedIntact:!artificial,maxGrade:g,basePower:Math.round(100*2.5**Math.max(0,g)),hp:100,transform:'기본',special:rare==='창생'?'카오스':null};if(!artificial&&!s.solarEasterEgg&&attribute!=='카오스'){const secondary=rollCompoundAttack(w.concept,w.attack,w.id+'|'+body.id);if(secondary){w.attackSecondary=secondary;w.attack=combinedAttackLabel(w.attack,secondary)}}alignWarriorAttack(w);const inherited=!artificial&&!foreign?s.cultureAccumulation?.[body.id]?.inheritedSymbol:null;if(inherited)w.inheritedSymbolBirth={...inherited};s.warriors.push(w);if(!artificial){setSharedWarriorSeed(w,true);s.everWarrior=true;body.guarded=true;scheduleWarriorAwakening(w);assignPersonalEquipment(w,!normal().some(v=>v!==w))}log(name+' '+(artificial?'인공 창조':awakeningPending(w)?'탄생 · 각성 대기':'각성')+' — '+grade(g)+' / '+role[0]+' / '+attribute+' 속성');if(!artificial){s.birthQueue=s.birthQueue||[];s.birthQueue.push(w.id)}return w}
 function grade(g){return GRADES[g]||'위성급 미만'}
 // v0.3.93: encyclopedia-inspired score scale; keep existing force units for historical compatibility.
 // Solar values: user's supplied 1–5 season aggregate (Dec 7, 2026), numeric EX part only.
@@ -2111,7 +2132,7 @@ function migrateDirectThemeKeywords(){
 }
 function migrateKeywordPresentation(){
  if(!s.solarEasterEgg){for(const b of [...s.stars,...s.planets,...s.planetPlan,...s.minorBodies]){if(b.concept)b.concept=symbolicKeyword(b.concept,s.theme);if(b.moonConcept)b.moonConcept=symbolicKeyword(b.moonConcept,s.theme)}for(const w of s.warriors)if(!w.artificial&&w.concept)w.concept=symbolicKeyword(w.concept,s.theme);const normalize=n=>{if(n?.text)n.text=n.text.replace(/(→ [^\n]+? \()([^\n()]*)\)/g,(_,prefix,k)=>prefix+symbolicKeyword(k,s.theme)+')')};for(const n of s.namingNotices||[])normalize(n);if(s.pending?.type==='namingEvent')normalize(s.pending)}
- for(const w of s.warriors)w.attack=warriorAttackLabel(w);
+ for(const w of s.warriors){w.attack=warriorAttackLabel(w);alignWarriorAttack(w)}
  for(const u of s.pending?.extra?.battle?.units||[]){const w=s.warriors.find(v=>v.id===u.id);u.attack=w?warriorAttackLabel(w):(attackAttributeParts(u.attack).join('·')||canonicalAttackAttribute(u.attack))}
 }
 function migrateThemeConcepts(){
@@ -2997,7 +3018,7 @@ function birthNoticeMarkup(w,reveal='legacy'){
  return '<div class="birth-intro">'+esc(intro)+'</div>'+(reveal==='seed'||reveal==='reborn'||awakeningPending(w)?details:reveal==='glyph'?birthGlyphRevealMarkup(w)+'<div class="birth-reveal-details">'+details+'</div>':warriorGlyphMarkup(w,true)+details)
 }
 function birthSubject(name){const last=String(name).charCodeAt(String(name).length-1);return last>=0xac00&&last<=0xd7a3?((last-0xac00)%28?'이':'가'):'이(가)'}
-function birthNoticeText(w){if(awakeningPending(w))return [w.name+birthSubject(w.name)+' '+(w.reincarnations?'새로운 생으로 환생했습니다.':'새로운 생명으로 태어났습니다.'),'성계 연령: '+agefmt(w.born),sailorAgeLabel(w),'수호성: '+w.body,'상태: 미각성',(warriorPersonalCrystal(w)?'특수 크리스탈':'스타 시드')+'의 힘은 아직 잠들어 있습니다. 14~18세 사이에 각성합니다.'].join('\n');return ['축하합니다! '+w.name+birthSubject(w.name)+' '+(w.artificial?'창조되었습니다.':Number.isFinite(w.awakenedAt)?(w.reincarnations?'다시 각성했습니다.':'각성했습니다.'):w.reincarnations?'새로운 생으로 환생했습니다.':'탄생했습니다.'),'성계 연령: '+agefmt(w.born),...(!w.artificial&&!w.foreign&&!w.nonSailor?[sailorAgeLabel(w)]:[]),...(w.civilianName?['이름: '+w.civilianName]:[]),'수호성: '+(w.artificial?'없음 · 인공 전사':w.body),...exceptionalBirthNotes(w),...inheritedSymbolBirthNote(w),'전사 유형: '+(w.nonSailor?'지구의 수호자 · 세일러 전사 아님':w.artificial?'인공 전사 · '+(w.artType||'기술형'):w.constellation?'성좌 전사':'정규 세일러 전사'),...(w.constellation?['연결 항성: '+(w.constellationLinks||[]).map(a=>a.name).join(', '),'수호성의 상징을 매개로 다른 항성들과 유기적으로 연결되었습니다. 별들을 하나의 성좌로 묶는 매트릭스 컬처의 힘이 깨어나 성좌 전사가 탄생했습니다.','이 성계에는 다른 정규 세일러 전사가 탄생하지 않습니다.']:[]),...(royalTitle(w)?['왕족 지위: '+royalTitle(w)]:[]),'전사 속성: '+warriorAttribute(w),'공격 속성: '+(warriorAttackLabel(w)),'핵심 키워드: '+w.concept,'핵심 능력: '+warriorCoreAbility(w),'테마 컬러: '+themeColorLabel(w.color,w),...(w.equipment?['전용 장비: '+w.equipment.name,'장비 효과: '+w.equipment.effect]:[]),...crystalList().filter(c=>c.holderId===w.id).map(c=>'특수 크리스탈: '+c.name),...(s.solarEasterEgg&&w.name==='턱시도 가면'&&s.solarChapter>=2&&!goldenCrystalBloomed()?['골든 크리스탈: 미개화']:[]),'전력 등급: '+grade(w.g),'역할: '+w.family+' / '+w.role,'일반 자질: '+w.tags.join(', '),'희귀 자질: '+w.rare,'전투력: '+combatScoreLabel(w),...(w.attribute==='카오스'?['극희귀 속성 · 카오스 진영 소속을 의미하지 않음']:[])].join('\n')}
+function birthNoticeText(w){if(awakeningPending(w))return [w.name+birthSubject(w.name)+' '+(w.reincarnations?'새로운 생으로 환생했습니다.':'새로운 생명으로 태어났습니다.'),'성계 연령: '+agefmt(w.born),sailorAgeLabel(w),'수호성: '+w.body,'상태: 미각성',(warriorPersonalCrystal(w)?'특수 크리스탈':'스타 시드')+'의 힘은 아직 잠들어 있습니다. 14~18세 사이에 각성합니다.'].join('\n');return ['축하합니다! '+w.name+birthSubject(w.name)+' '+(w.artificial?'창조되었습니다.':Number.isFinite(w.awakenedAt)?(w.reincarnations?'다시 각성했습니다.':'각성했습니다.'):w.reincarnations?'새로운 생으로 환생했습니다.':'탄생했습니다.'),'성계 연령: '+agefmt(w.born),...(!w.artificial&&!w.foreign&&!w.nonSailor?[sailorAgeLabel(w)]:[]),...(w.civilianName?['이름: '+w.civilianName]:[]),'수호성: '+(w.artificial?'없음 · 인공 전사':w.body),...exceptionalBirthNotes(w),...inheritedSymbolBirthNote(w),'전사 유형: '+(w.nonSailor?'지구의 수호자 · 세일러 전사 아님':w.artificial?'인공 전사 · '+(w.artType||'기술형'):w.constellation?'성좌 전사':'정규 세일러 전사'),...(w.constellation?['연결 항성: '+(w.constellationLinks||[]).map(a=>a.name).join(', '),'수호성의 상징을 매개로 다른 항성들과 유기적으로 연결되었습니다. 별들을 하나의 성좌로 묶는 매트릭스 컬처의 힘이 깨어나 성좌 전사가 탄생했습니다.','이 성계에는 다른 정규 세일러 전사가 탄생하지 않습니다.']:[]),...(royalTitle(w)?['왕족 지위: '+royalTitle(w)]:[]),'전사 속성: '+warriorAttribute(w),'공격 속성: '+(warriorAttackLabel(w)),'핵심 키워드: '+w.concept,'핵심 능력: '+warriorCoreAbility(w),'테마 컬러: '+themeColorLabel(w.color,w),...(w.equipment?['전용 장비: '+w.equipment.name,'장비 효과: '+w.equipment.effect]:[]),...crystalList().filter(c=>c.holderId===w.id).map(c=>'특수 크리스탈: '+c.name),...(s.solarEasterEgg&&w.name==='턱시도 가면'&&s.solarChapter>=2&&!goldenCrystalBloomed()?['골든 크리스탈: 미개화']:[]),'전력 등급: '+grade(w.g),'역할: '+w.family+' / '+w.role,'일반 자질: '+w.tags.join(', '),'희귀 자질: '+w.rare,...(chaosSpecialAttack(w)?['특공: 카오스 ×2.5']:[]),'전투력: '+combatScoreLabel(w),...(w.attribute==='카오스'?['극희귀 속성 · 카오스 진영 소속을 의미하지 않음']:[])].join('\n')}
 let birthRevealPending=null,birthRevealState=null;
 function clearBirthReveal(){birthRevealPending=null;birthRevealState=null}
 // A hexagonal bipyramid: twelve actual triangular faces, projected from 3D each frame.
@@ -3366,7 +3387,7 @@ function enrichExternalGuardians(f,used){
   if(!w.concept||!p.preserveEstablishedKeywords&&!pool.includes(w.concept)){const free=pool.filter(k=>!keywords.has(k)),choices=free.length?free:pool;w.concept=choices[hash(s.seed+'|external-keyword|'+f.name+'|'+w.id)%choices.length]||theme}
   w.concept=symbolicKeyword(w.concept,theme);if(newlyGenerated){const character=characterCombatProfile(w.concept,theme);if(character){w.role=character.role;w.tags=character.tags.slice()}}keywords.add(w.concept);let body=String(w.name||'').replace(/^세일러\s+/,'');
   if(!body||used.has(body)){body=creativeBodyName({id:'external|'+f.name+'|'+w.id,concept:w.concept},used);w.name='세일러 '+body}else used.add(body);
-  if(!w.attribute)w.attribute=hash(s.seed+'|external-attribute|'+f.name+'|'+w.id)/4294967296<CHAOS_ATTRIBUTE_CHANCE?'카오스':'코스모스';const primary=attackAttribute(w.concept,w.attribute==='카오스',theme);if(newlyGenerated){const secondary=rollCompoundAttack(w.concept,primary,'external|'+f.name+'|'+w.id,theme);if(secondary)w.attackSecondary=secondary}w.attack=w.attackSecondary?combinedAttackLabel(primary,w.attackSecondary):primary;
+  if(!w.attribute)w.attribute=hash(s.seed+'|external-attribute|'+f.name+'|'+w.id)/4294967296<CHAOS_ATTRIBUTE_CHANCE?'카오스':'코스모스';const primary=attackAttribute(w.concept,w.attribute==='카오스',theme);if(newlyGenerated&&w.attribute!=='카오스'){const secondary=rollCompoundAttack(w.concept,primary,'external|'+f.name+'|'+w.id,theme);if(secondary)w.attackSecondary=secondary}w.attack=w.attackSecondary?combinedAttackLabel(primary,w.attackSecondary):primary;alignWarriorAttack(w);normalizeCreationTrait(w);
  }p.version=2;return p
 }
 function externalGuardianProfile(name,type='diplomatic'){
@@ -3593,14 +3614,22 @@ function externalContact(){
 function offerAlliance(ally,route='ordinary'){const profile=externalGuardianProfile(ally,'diplomatic'),lead=route==='visit'?ally+' 성계의 사절단이 직접 방문했습니다.\n'+(factionEncounterText(ally,'diplomatic')||'사절단이 협력을 제안했습니다.'):route==='signal'?'문명이 '+ally+' 성계에서 전송한 통신 신호를 수신했습니다. 외부 문명이 교류를 제안했습니다.':factionEncounterText(ally,'diplomatic')||ally+' 성계가 협력을 제안했다';offer('alliance','외부 성계 접촉',lead+'\n'+externalGuardianText(profile)+'\n유지비는 일반 사건마다 성계 에너지에서만 차감됩니다. 크리스탈 에너지는 차감하지 않습니다',[['condition','문화 협정 — 성계 에너지 1/사건'],['tech','기술 협정 — 성계 에너지 2/사건'],['yes','상호 방위 동맹 — 성계 에너지 3/사건'],['full','완전 동맹 — 성계 에너지 5/사건'],['no','독립 유지']],{ally,contactRoute:route})}
 
 function canonicalRare(name){return ({'정화':'창생','창조':'창생','시간':'시공','공간':'시공'})[name]||name}
+function normalizeCreationTrait(w){
+ if(!w||typeof w.rare!=='string')return;
+ w.rare=canonicalRare(w.rare);
+ if(w.attribute==='카오스'&&w.rare==='창생'){w.rare='없음';if(w.special==='카오스')w.special=null}
+ else if(w.rare==='창생'&&w.attribute!=='카오스')w.special='카오스'
+}
+function chaosSpecialAttack(w){return !!w&&w.attribute!=='카오스'&&canonicalRare(w.rare)==='창생'}
+function chaosSpecialMultiplier(w,kind){return kind==='카오스'&&chaosSpecialAttack(w)?2.5:1}
 function migrateUnifiedRareTraits(){
- const normalize=w=>{if(!w||typeof w.rare!=='string')return;w.rare=canonicalRare(w.rare);if(w.rare==='창생'&&Object.hasOwn(w,'special'))w.special='카오스'};
+ const normalize=w=>{if(!w)return;normalizeCreationTrait(w);alignWarriorAttack(w)};
  for(const w of s.warriors||[])normalize(w);
  for(const f of s.factionCatalog||[])for(const w of f.externalGuardians?.units||[])normalize(w);
  for(const f of s.foreign||[])for(const w of f.units||[])normalize(w);
  const p=s.pending,x=p?.extra;
  for(const w of x?.externalRoster||[])normalize(w);
- for(const w of x?.battle?.units||[])normalize(w);
+ for(const w of x?.battle?.units||[]){const owner=s.warriors.find(v=>v.id===w.id);if(owner){w.attribute=owner.attribute;w.rare=owner.rare;w.special=chaosSpecialAttack(owner)?'카오스':owner.special||null;w.attack=warriorAttackLabel(owner)}normalize(w)}
  if(p&&typeof p.text==='string'){
   p.text=p.text.replace(/(희귀 자질: )(정화|창조|시간|공간)(?=\n|$)/g,(_,prefix,v)=>prefix+canonicalRare(v)).replace(/(^• [^\n]* · )(정화|창조|시간|공간)(?= · 카오스 속성|\n|$)/gm,(_,prefix,v)=>prefix+canonicalRare(v));
  }
@@ -3649,7 +3678,7 @@ function choiceEnergy(p,key){if(p.type==='warriorTrainingCourse'&&Object.hasOwn(
 
 function recoveryCreator(){
  const holders=new Set(crystalAssignments().filter(c=>!c.archived&&!c.stolenBy&&c.holderId).map(c=>c.holderId));
- return active().find(w=>!w.nonSailor&&crystalLivingOwner(w)&&canonicalRare(w.rare)==='창생'&&holders.has(w.id))||null
+ return active().find(w=>!w.nonSailor&&crystalLivingOwner(w)&&chaosSpecialAttack(w)&&holders.has(w.id))||null
 }
 function recoveryPlan(){if(s.ending?.type==='destructiveRevolt')return {creator:null,space:null,aid:null,info:false,possible:false};let creator=recoveryCreator(),space=rare('시공'),aid=creator?alliesReady().find(a=>a.aux&&a.trust>=80&&a.energy>=350):null;let info=s.planets.some(p=>p.formed&&p.seedIntact)||s.warriors.some(w=>w.seedIntact)||s.crystals>0;return {creator,space,aid,info,possible:!!(info&&creator&&s.energy+s.crystalEnergy+(aid?.energy||0)>=500)}}
 function artMethod(){let top=normal().sort((a,b)=>b.g-a.g)[0];let g=top?.g??-1;let methods=[];if(s.stage>=10&&s.civ>=7)methods.push(['고도 성간 문명',.0001]);if(s.stage===11&&s.civ>=8)methods.push(['초월 문명',.0005]);if(g>=9)methods.push(['성좌급 전사',.0001]);if(g>=12)methods.push(['은하급 전사',.001]);if(g>=15)methods.push(['우주급 전사',.005]);if(g>=15&&s.stage===11&&s.civ>=8)methods.push(['초월 문명·우주급 전사 공동 연구',.01]);if(!methods.length)return null;let m=methods.sort((a,b)=>b[1]-a[1])[0];let bonus=(rare('창생')?1.5:1)*(activeCrystalCount()?1.15:1);return {method:m[0],prob:Math.min(.02,m[1]*bonus),master:top,stamp:[s.stage,g,s.crystals,!!rare('창생'),Math.floor(s.artResearch/3)].join(':')}}
@@ -3877,7 +3906,7 @@ function boundedChaosIncrease(power,factor,stage,diff){
 function enemyStrengthMultiplier(){return [8,9.6,10.8,12][s.diff]||9.6}
 function migratedEnemyStrength(enemy,version){return Math.min(1e18,Math.max(1,Math.round(enemy*(version===2?2:version===3?1:.4))))}
 function battleOffer(title,enemy,faction,kind,foreignId=null,special=null,motive=null){if(!localInvasionAllowed(kind,special))return false;if(shadowBattleBlocked({faction,foreignId,special},title))return false;if(kind==='카오스'&&!special&&!foreignId&&!motive&&awakenedHistory()&&s.factionCatalog.some(f=>f.name===faction&&f.type==='enemy'&&f.profile?.pattern===18))motive='descent';const externalProfile=externalBattleProfile(faction,kind);if(externalProfile)enemy=externalCivilizationBase(enemy,externalProfile);enemy=Math.min(1e18,Math.max(1,Math.round(enemy*enemyStrengthMultiplier())));if(kind==='카오스'&&special!=='shadowRescue'&&!solarFixedRaid(special)){if(!chaosCooldownReady()||!chaosMotiveAllowed(motive))return false;markChaosRaid();}let opts=[['fight',battleCombatants().some(w=>!w.artificial&&!w.nonSailor)?'세일러 전사 출전 — 전투 개시':'정면 방어'],['shield',barrierDefenseLabel()]];if(defenseAllies().length)opts.push(['aid','동맹 지원 요청 — 신뢰·공유 에너지 반영']);if(rare('시공'))opts.push(['evacuate','공간 대피 — 인명 보호, 점령 위험']);if(!special&&faction==='인드로마그나 제국')special='empireBlockade';let detail=motive?'\n침공 목적: '+(motive==='resource'?'자원·에너지 강탈':motive==='descent'?'초월적 존재의 강림 — 성계를 그릇으로 전환':'행성계 복속'):'';if(descentEntity({kind,faction,special,motive}))detail+='\n강림이 완료되면 즉시 그릇화 엔딩에 도달한다. 강림 전에 저지해야 한다';if(unprotectedChaos(kind))detail+='\n활동 가능한 수호 전사 없음 — 승률 최대 0.5%';if(!special&&!foreignId){let situation=factionEncounterText(faction,kind==='카오스'?'enemy':'rival');if(situation)detail+='\n'+situation;}if(special==='shadowRaid'||special==='solarShadowRaid'){detail='\n최상위 위협 · 패전 시 정규 전사의 스타 시드를 빼앗길 수 있다';opts.push(['seedguard','스타 시드 보호 결계 — 공용 에너지 120 · 약탈 위험 감소'])}if(special==='shadowRescue'){detail='\n탈환 대상: '+shadowCaptives().map(w=>w.name).join(', ')+'\n승리하면 빼앗긴 스타 시드를 회수한다';opts.push(['withdraw','작전 보류 — 전력 보존'])}if(special==='empireBlockade'){detail='\n제국의 에너지 봉쇄 작전 · 패전 시 추가 에너지 상실'}if(externalProfile)detail+='\n\n'+externalGuardianText(externalProfile);offer('battle',title,`${faction} · 예상 전투력 ${fmt(enemy)} · 성계 전체 방위력 ${fmt(defend(kind))}${detail}`,opts,{enemy,faction,kind,foreignId,special,motive,hostileInvasion:kind==='카오스'&&special!=='shadowRescue'&&title!=='동맹 전쟁 연루'||kind==='외부 문명'||kind==='외부 독립 전사'&&title==='외부 세일러 전사 침략',enemyBalanceVersion:3,...(externalProfile?{externalRosterVersion:2,externalRoster:externalProfile.units.map(w=>({...w}))}:{})});return true}
-function defend(kind='카오스',ws=active().filter(w=>battleSlotEligible(w)&&w.id!==s.rebelId)){let direct=0,fire=0,life=0;for(let w of ws){let r=trainedRoleStats(w.role,trainingLevel(w,'role')),v=sourcePower(w);let mult=1;direct+=v*(.15+.85*r[2]/100)*mult;fire+=v*r[3]/100;life+=v*r[4]/100;}return (direct+fire*.35+life*.4)*(1+Math.min(.25,ws.length*.025))*trainingTeamMultiplier(ws) + s.civ*80*(1-s.damage/100)*(kind==='카오스'&&!ws.length?.05:1)+activeCrystalCount()*150}
+function defend(kind='카오스',ws=active().filter(w=>battleSlotEligible(w)&&w.id!==s.rebelId)){let direct=0,fire=0,life=0;for(let w of ws){let r=trainedRoleStats(w.role,trainingLevel(w,'role')),v=sourcePower(w);let mult=chaosSpecialMultiplier(w,kind);direct+=v*(.15+.85*r[2]/100)*mult;fire+=v*r[3]/100;life+=v*r[4]/100;}return (direct+fire*.35+life*.4)*(1+Math.min(.25,ws.length*.025))*trainingTeamMultiplier(ws) + s.civ*80*(1-s.damage/100)*(kind==='카오스'&&!ws.length?.05:1)+activeCrystalCount()*150}
 // v0.3.43: civilization-specific consequences of annihilation without local warriors.
 const CIVILIAN_DEFEAT_WEIGHTS=[30,35,35];
 function civilianDefeat(x,beforeCiv){
@@ -4012,7 +4041,7 @@ function migratePendingBattleBalance(){
  if(b.ctx){b.ctx.d=Math.max(0,b.ctx.d-Math.max(0,oldDefense-newDefense));b.ctx.noLocalWarriors=!b.units.length;b.ctx.combatantIds=(b.ctx.combatantIds||[]).filter(id=>!ids.has(id));b.ctx.participantIds=(b.ctx.participantIds||[]).filter(id=>!ids.has(id));b.ctx.prob=combatOdds(b.ctx.d,b.ctx.a,x.kind)}
 }
 function startBattleSimulation(key,x,ctx){
- let units=formationWarriors(x).filter(w=>ctx.combatantIds.includes(w.id)).map(w=>({id:w.id,name:w.name,role:w.role,attack:warriorAttackLabel(w),special:w.special||null,hp:w.hp,power:sourcePower(w),equipment:equippedForBattle(w)?.name||null,princess:princessLineage(w),trainingRole:trainingLevel(w,'role'),trainingDefense:trainingLevel(w,'defense')}));
+ let units=formationWarriors(x).filter(w=>ctx.combatantIds.includes(w.id)).map(w=>({id:w.id,name:w.name,role:w.role,attack:warriorAttackLabel(w),attribute:w.attribute,rare:canonicalRare(w.rare),special:chaosSpecialAttack(w)?'카오스':null,hp:w.hp,power:sourcePower(w),equipment:equippedForBattle(w)?.name||null,princess:princessLineage(w),trainingRole:trainingLevel(w,'role'),trainingDefense:trainingLevel(w,'defense')}));
  let b={balanceVersion:2,rareBalanceVersion:1,formation:x.formation.slice(),round:0,enemyHP:100,units,ctx,key,last:(ctx.purification||[]).slice(),turns:[],unionUsed:false,unionTurns:0,initialPower:units.reduce((sum,u)=>sum+u.power,0)};
  log(x.faction+' 전투 개시 — '+units.map(u=>u.name).join(', '));showBattleTurn(x,b)
 }
@@ -4020,10 +4049,10 @@ function runBattleTurn(x,b,tactic){if(b.balanceVersion===2)return runPrincessBat
 function runLegacyBattleTurn(x,b,tactic){
  let attack=tactic==='attack'?1.3:tactic==='guard'?.7:1,protection=tactic==='attack'?1.25:tactic==='guard'?.65:1;
  let units=b.units.filter(u=>u.hp>0),entries=[],sum=0,fire=0,barrier=0,healers=[],totalPower=units.reduce((v,u)=>v+u.power*u.hp/100,0);
- for(let u of units){let role=trainedRoleStats(u.role,u.trainingRole),v=u.power*u.hp/100;sum+=v*(.15+.85*role[2]/100)*(b.rareBalanceVersion===1?1:u.special===x.kind?2.5:1);
+ for(let u of units){let role=trainedRoleStats(u.role,u.trainingRole),v=u.power*u.hp/100;sum+=v*(.15+.85*role[2]/100)*chaosSpecialMultiplier(u,x.kind);
   fire+=v*role[3]/100;barrier+=v*role[4]/100*(u.role==='방어막 서포터'?1.25:.65);
   if(role[4]>=85&&u.role!=='방어막 서포터')healers.push({u,v});
-  entries.push(u.name+' — '+(u.equipment?u.equipment+' · ':'')+(role[2]>=70?u.attack+' 공격':role[3]>=85?'화력 지원':u.role==='방어막 서포터'?'방어 결계':role[4]>=85?'회복 지원':u.attack+' 견제'))
+  entries.push(u.name+' — '+(u.equipment?u.equipment+' · ':'')+(role[2]>=70?u.attack+' 공격':role[3]>=85?'화력 지원':u.role==='방어막 서포터'?'방어 결계':role[4]>=85?'회복 지원':u.attack+' 견제')+(chaosSpecialMultiplier(u,x.kind)>1?' · 카오스 특공 ×2.5':''))
  }
  let ratio=b.ctx.d/Math.max(1,b.ctx.a),relative=(sum+.35*fire+.4*barrier)/Math.max(1,b.initialPower);
  let strike=Math.min(b.enemyHP,Math.max(sum>0?1:0,Math.round(18*Math.pow(Math.max(0,ratio),.72)*relative*attack*(.8+rnd()*.4))));
@@ -4044,10 +4073,10 @@ function runPrincessBattleTurn(x,b,tactic){
  let units=b.units.filter(u=>u.hp>0),entries=[],sum=0,fire=0,barrier=0,healers=[],totalPower=units.reduce((v,u)=>v+u.power,0);
  if(activate){const members=units.filter(u=>u.princess);b.unionUsed=true;b.unionTurns=3;b.unionMultiplier=Math.min(5,3+.25*(members.length-2));entries.push('프린세스 연합 — '+members.map(u=>u.name).join(', ')+' · 3턴 연합 전력 강화')}
  if(b.unionTurns>0&&units.filter(u=>u.princess).length>=2){attack*=b.unionMultiplier;protection*=.4}else if(b.unionTurns>0){b.unionTurns=0;entries.push('프린세스 연합 해제 — 참가 전사 부족')}
- for(let u of units){let role=trainedRoleStats(u.role,u.trainingRole),v=u.power;sum+=v*(.15+.85*role[2]/100)*(b.rareBalanceVersion===1?1:u.special===x.kind?2.5:1);
+ for(let u of units){let role=trainedRoleStats(u.role,u.trainingRole),v=u.power;sum+=v*(.15+.85*role[2]/100)*chaosSpecialMultiplier(u,x.kind);
   fire+=v*role[3]/100;barrier+=v*role[4]/100*(u.role==='방어막 서포터'?1.25:.65);
   if(role[4]>=85&&u.role!=='방어막 서포터')healers.push({u,v});
-  entries.push(u.name+' — '+(u.equipment?u.equipment+' · ':'')+(role[2]>=70?u.attack+' 공격':role[3]>=85?'화력 지원':u.role==='방어막 서포터'?'방어 결계':role[4]>=85?'회복 지원':u.attack+' 견제'))
+  entries.push(u.name+' — '+(u.equipment?u.equipment+' · ':'')+(role[2]>=70?u.attack+' 공격':role[3]>=85?'화력 지원':u.role==='방어막 서포터'?'방어 결계':role[4]>=85?'회복 지원':u.attack+' 견제')+(chaosSpecialMultiplier(u,x.kind)>1?' · 카오스 특공 ×2.5':''))
  }
  let ratio=b.ctx.d/Math.max(1,b.ctx.a),relative=(sum+.35*fire+.4*barrier)/Math.max(1,b.initialPower);
  let strike=Math.min(b.enemyHP,Math.max(sum>0?1:0,Math.round(18*Math.pow(Math.max(0,ratio),.72)*relative*attack*(.8+rnd()*.4))));
@@ -4091,7 +4120,7 @@ function resolveBattleTurn(key,x){
  finishWar(b.key,x,b.ctx,{win,outcome,turns:b.turns,enemyHP:b.enemyHP,units:b.units.map(u=>({name:u.name,hp:u.hp}))});
 }
 function purificationExchange(local,external){
- const eligible=ws=>ws.filter(w=>canonicalRare(w.rare)==='창생'&&w.attribute!=='카오스');
+ const eligible=ws=>ws.filter(chaosSpecialAttack);
  const targets=(ws,n)=>ws.filter(w=>w.attribute==='카오스').slice().sort((a,b)=>b.power-a.power).slice(0,n);
  const localDisabled=targets(local,eligible(external).length),externalDisabled=targets(external,eligible(local).length);
  return {localDisabled,externalDisabled,notes:[...localDisabled,...externalDisabled].map(w=>w.name+' — 정화에 의한 전투 무력화 (스타 시드 보존)')}
@@ -5245,7 +5274,7 @@ function warriorSummaryMarkup(w){
 function warriorTraitsMarkup(w){
  if(w.alive&&awakeningPending(w))return '';
  const tags=(w.tags||[]).map(t=>'<span class="tag">자질: '+esc(ICONS[t]||'◇')+' '+esc(t)+'</span>').join(''),rare=w.rare&&w.rare!=='없음'?'<span class="tag rare">자질: '+esc(ICONS[w.rare]||'✧')+' '+esc(w.rare)+'</span>':'';
- return tags+rare
+ return tags+rare+(chaosSpecialAttack(w)?'<span class="tag rare">카오스 특공 ×2.5</span>':'')
 }
 // Scroll once per newly displayed decision, after the full layout has been rendered.
 let lastScrolledDecision=null;
