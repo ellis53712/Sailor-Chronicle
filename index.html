@@ -3809,7 +3809,7 @@ function applySkyCamera(){
  el.setAttribute('viewBox',[skyCamera.x-w/2,skyCamera.y-h/2,w,h].join(' '));el.classList.toggle('zoomed',skyCamera.zoom>1);$('skyReset').textContent=Math.round(skyCamera.zoom*100)+'%';$('skyMinus').disabled=skyCamera.zoom<=1;$('skyPlus').disabled=skyCamera.zoom>=4;
 }
 function skyZoom(delta){clearSkyTooltip();skyCamera.zoom=Math.max(1,Math.min(4,skyCamera.zoom+delta));applySkyCamera()}
-function resetSkyCamera(){clearSkyTooltip();skyFocusId=null;skyCamera={zoom:1,x:280,y:155};skyDrag=null;applySkyCamera()}
+function resetSkyCamera(){clearSkyTooltip();skyFocusId=null;$('sky').querySelector('.sky-focus-mark')?.remove();skyCamera={zoom:1,x:280,y:155};skyDrag=null;applySkyCamera()}
 // v0.5.50: hit-test the latest positions rather than replacing hover targets every animation frame.
 function nearestSkyMinor(positions,point,matrix,threshold=10){
  let best=null,distance=threshold;
