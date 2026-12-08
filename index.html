@@ -1967,7 +1967,15 @@ function flowerColorFamily(hex){
  if(h<250)return 'blue';
  return 'purple'
 }
-function flowerColorMatches(value,hex){const hues=flowerHues(value);return !hues||hues.includes(flowerColorFamily(hex))}
+function flowerColorMatches(value,hex){
+ const hues=flowerHues(value);if(!hues)return true;
+ const family=flowerColorFamily(hex);if(!hues.includes(family))return false;
+ if(String(value).trim()==='벚꽃'&&family==='pink'){
+  const rgb=[1,3,5].map(i=>parseInt(warriorHex(hex).slice(i,i+2),16));
+  return (Math.max(...rgb)+Math.min(...rgb))/510>=.65
+ }
+ return true
+}
 function alignFlowerConcept(b){
  if(s.solarEasterEgg||!flowerTheme(s.theme)||!Number.isFinite(b.namedAt)||!flowerHues(b.concept))return false;
  const old=warriorHex(b.color),used=occupiedCelestialColors(b.id);
