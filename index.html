@@ -49,12 +49,12 @@
 .battle-record-stats{font-size:12px;line-height:1.5}.battle-record-civilian{font-size:13px;line-height:1.5}.battle-record-seed{font-size:14px;line-height:1.5}.stolen-seed-status{font-size:13px}
 .sky-controls button{font-size:12px;padding:3px 9px;min-width:32px}.sky-hint{display:block;margin:4px 0;color:var(--muted);font-size:11px}#sky.zoomed{touch-action:none;cursor:grab}#sky.zoomed:active{cursor:grabbing}#sky:not(.zoomed) .minor-map-label{display:none}
 #lossPreview{width:100%;aspect-ratio:560/310;background:#0e1220;border:1px solid var(--line);border-radius:10px;margin:6px 0 12px}#lossPreview[hidden]{display:none}
-</style></head><body><main><header><div><h1>Sailor Chronicle</h1><small>독립 실행형 프로토타입 0.5.14 · 규칙서 v4.4 및 일반 자질 기반</small></div><div class="row"><button id="save">저장</button><button id="export">세이브 내보내기</button><button id="import">불러오기</button><input type="file" id="file" accept="application/json,.json" hidden></div></header>
+</style></head><body><main><header><div><h1>Sailor Chronicle</h1><small>독립 실행형 프로토타입 0.5.15 · 규칙서 v4.4 및 일반 자질 기반</small></div><div class="row"><button id="save">저장</button><button id="export">세이브 내보내기</button><button id="import">불러오기</button><input type="file" id="file" accept="application/json,.json" hidden></div></header>
 <section class="panel"><form id="setup" class="setup"><label>성계 테마<input id="theme" placeholder="만들고 싶은 성계의 테마 키워드를 입력하세요" maxlength="60" required autocomplete="off"></label><label>난이도<select id="difficulty"><option>쉬움</option><option selected>보통</option><option>어려움</option><option>극한</option></select></label><label>난수 시드 (재현용 · 선택)<input id="seed" placeholder="비워 두면 매번 새 난수" maxlength="40" autocomplete="off"></label><label>생명 후보 행성 보장<select id="life"><option value="yes">켜기</option><option value="no">끄기</option></select></label><button id="generateSystem" class="primary" type="submit">새 성계 생성</button></form><div id="message" class="notice" aria-live="polite"></div></section>
 <div id="game" hidden><section class="panel"><div class="row between"><div><div id="system" class="eyebrow"></div><div class="age" id="age"></div><small id="era"></small></div><div id="status" class="status" aria-live="polite"></div></div><div class="controls" style="margin-top:14px"><button id="play" class="primary">▶ 진행</button><button id="pause">Ⅱ 일시정지</button><select id="speed" aria-label="배속"><option value="1">1배속</option><option value="2">2배속</option><option value="5">5배속</option><option value="10">10배속</option><option value="100">100배속</option></select><button id="next">다음 사건</button><button id="nextChoice">다음 선택지</button><input id="target" type="number" min="0" step="1" placeholder="목표 연령 (년)" style="width:150px"><button id="until">지정 시점까지</button></div><small id="rate"></small></section>
 <section id="choice" class="panel choice" hidden aria-live="polite"><div class="eyebrow">자동 일시정지 · DECISION</div><h2 id="choiceTitle"></h2><p id="choiceText"></p><div id="battleFormation" hidden></div><div id="options"></div></section>
 <div class="layout"><div><section class="panel"><div class="row between"><h2>행성계 관측</h2><div class="row sky-controls"><button id="skyMinus" type="button" aria-label="축소">−</button><button id="skyReset" type="button" aria-label="확대 초기화">100%</button><button id="skyPlus" type="button" aria-label="확대">+</button></div></div><small class="sky-hint">확대 후 드래그하여 이동 · 관측 전 소형 천체는 회색</small><svg id="sky" viewBox="0 0 560 310" role="img" aria-label="성계 궤도 개념도"></svg><small class="sky-hint">● 행성·위성　◇ 왜행성　▪ 소행성　☄ 혜성 · 궤도 개념도</small><div id="stars" class="scroll"></div><div id="planets" class="scroll"></div><details class="celestial-count-section"><summary id="minorBodySummary">위성·왜행성·소행성·혜성</summary><small id="minorBodyCount" class="celestial-count-line"></small><div id="minorBodies" class="scroll"></div></details><details class="celestial-count-section"><summary id="lostBodySummary">소실 천체 기록</summary><small id="lostBodyCount" class="celestial-count-line"></small><div id="lostBodies" class="scroll"></div></details></section><section class="panel"><h2>성계 현황</h2><div id="stats" class="stats"></div><p class="muted">공용 에너지 비용은 성계 에너지에서 먼저 차감하고 부족분은 크리스탈 에너지에서 차감<br>인공 전사 및 외교 유지비는 성계 에너지만 사용</p><div id="details" class="notice"></div><section id="kingdomSection" hidden><h3>독자 왕국</h3><div id="kingdoms"></div></section><div id="crystalNames"></div><details class="equipment-record"><summary>전용 무기 및 도구</summary><div id="equipmentNames"></div></details></section></div><div><section class="panel"><div class="row between"><h2>세일러 전사</h2><small id="counts"></small></div><div id="warriors" class="scroll"></div></section><section class="panel"><h2>외교 및 보조 성계</h2><div id="allies"></div></section><section class="panel"><h2>외부 세력</h2><div id="foreign" class="scroll"></div><details><summary>접촉 세력 기록</summary><div id="factionCatalog" class="scroll"></div></details></section><section class="panel"><h2>연구 및 관리</h2><div class="controls"><button id="migration" hidden>행성 이주</button><button id="research" hidden>인공 전사 연구</button><button id="culture" hidden>문화 교류</button><button id="time" hidden>시간 여행</button><button id="rebuild" hidden>세계 복원</button><button id="purify" hidden>정화</button></div><div id="operations" class="notice"></div><div id="branches" class="scroll"></div></section><details class="panel namebook"><summary>세계관 용어 사전</summary><p class="muted">세계관 개념과 게임 규칙을 설명합니다<br>천체·인물의 명칭 유래는 각 기록에서 확인할 수 있습니다</p><input id="nameSearch" type="search" placeholder="용어, 영문, 키워드, 분류 검색" aria-label="세계관 용어 검색"><div id="namebook" class="scroll"></div></details><section class="panel"><h2>전투 기록</h2><div id="wars" class="scroll"></div></section><section class="panel"><div class="row between"><h2>우주 연대기</h2><small>최근 80개 표시</small></div><div id="history" class="scroll"></div></section></div></div></div>
-<dialog id="planetDialog" aria-labelledby="planetTitle" aria-describedby="planetText"><div class="eyebrow">천체 사건 · CELESTIAL EVENT</div><h2 id="planetTitle"></h2><div id="birthSeed" hidden></div><svg id="lossPreview" viewBox="0 0 560 310" role="img" aria-label="천체 소실 과정" hidden></svg><div id="planetText"></div><button id="planetConfirm" class="primary" autofocus>확인</button></dialog><footer>비공식 팬 프로젝트 · 외부 이미지 미사용 · 성계 생성 시 Groq, Gemini 또는 선택적 OpenAI API 이용 · 브라우저 저장은 기기별로 유지됩니다<br>규칙 기반 시뮬레이션 v0.5.14 · Groq / Gemini / 선택적 OpenAI 키워드 생성 · 세부 확률 및 비용은 게임용 모형입니다</footer></main>
+<dialog id="planetDialog" aria-labelledby="planetTitle" aria-describedby="planetText"><div class="eyebrow">천체 사건 · CELESTIAL EVENT</div><h2 id="planetTitle"></h2><div id="birthSeed" hidden></div><svg id="lossPreview" viewBox="0 0 560 310" role="img" aria-label="천체 소실 과정" hidden></svg><div id="planetText"></div><button id="planetConfirm" class="primary" autofocus>확인</button></dialog><footer>비공식 팬 프로젝트 · 외부 이미지 미사용 · 성계 생성 시 Groq, Gemini 또는 선택적 OpenAI API 이용 · 브라우저 저장은 기기별로 유지됩니다<br>규칙 기반 시뮬레이션 v0.5.15 · Groq / Gemini / 선택적 OpenAI 키워드 생성 · 세부 확률 및 비용은 게임용 모형입니다</footer></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), esc=x=>displayGreek(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), fmt=n=>Math.round(n).toLocaleString('ko-KR'), agefmt=n=>{n=Math.round(n);if(n<1e8)return fmt(n)+'년';let a=Math.floor(n/1e8),b=Math.floor(n%1e8/1e4),d=n%1e4;return fmt(a)+'억'+(b?' '+fmt(b)+'만':'')+(d?' '+fmt(d):'')+' 년'};
@@ -505,18 +505,37 @@ function settlementTargets(){
 function localCivStage(p){return settlementActive(p)?Math.min(s.stage,p.settlement.stage||7):s.stage}
 function migrationCost(p){return /거대/.test(p.kind)?900:450}
 function migrationAvailable(){return settlementSources().length>0&&settlementTargets().length>0}
+// v0.5.15: ordinary settlement and terraforming are distinct intrastellar migration options.
+const LOCAL_TERRAFORM_COST=1200;
+function localTerraformEligible(p,source){
+ return !!(source&&source!==p&&localCivStage(source)>=TERRAFORM_MIN_STAGE&&settlementTargets().includes(p)&&externalTerraformTargets().includes(p))
+}
+function migrationSource(){
+ const sources=settlementSources(),targets=settlementTargets();
+ const advanced=sources.filter(a=>targets.some(p=>localTerraformEligible(p,a)));
+ return (advanced.length?advanced:sources).slice().sort((a,b)=>(s.royalDomains?.[b.id]?.prosperity||0)-(s.royalDomains?.[a.id]?.prosperity||0)||a.id.localeCompare(b.id))[0]
+}
 function requestMigration(){
- if(!settlementSources().length||!managementAffordableMigrationTargets().length){log('행성 이주 불가 — 우주 문명, 안정된 출발 문명, 이주 후보 및 에너지 필요');return}
- const source=settlementSources().sort((a,b)=>(s.royalDomains?.[b.id]?.prosperity||0)-(s.royalDomains?.[a.id]?.prosperity||0)||a.id.localeCompare(b.id))[0];
- const targets=managementAffordableMigrationTargets();
- offer('migration','행성 이주 계획',source.name+' 문명에서 이주단을 파견한다.\\n원래 문명은 존속하며 신규 정착지는 독자적으로 발전한다.\\n거대 행성은 성간 문명 이상에서 궤도 거주지를 건설할 수 있다.',[...targets.map(p=>['settle:'+p.id,p.name+' · '+settlementMode(p)+' — 공용 에너지 '+fmt(migrationCost(p))]),['no','이주 보류']],{sourceId:source.id})
+ const source=migrationSource(),targets=managementAffordableMigrationTargets();
+ if(!source||!targets.length){log('행성 이주 불가: 우주 문명, 안정된 출발 문명, 이주 후보 및 에너지 필요');return}
+ const options=targets.flatMap(p=>[
+ ['settle:'+p.id,p.name+' · '+settlementMode(p)+' : 공용 에너지 '+fmt(migrationCost(p))],
+ ...(localTerraformEligible(p,source)&&energyParts(LOCAL_TERRAFORM_COST).short===0?[['terraform:'+p.id,p.name+' · 테라포밍 및 지표 정착 : 공용 에너지 '+fmt(LOCAL_TERRAFORM_COST)]]:[])
+ ]);
+ offer('migration','행성 이주 계획',source.name+' 문명에서 이주단을 파견한다.\n원래 문명은 존속하며 신규 정착지는 독자적으로 발전한다.\n거대 행성은 성간 문명 이상에서 궤도 거주지를 건설할 수 있다.\n성간 문명 이상은 적합한 무생명 행성의 대기와 기후를 개조할 수 있다.',[...options,['no','이주 보류']],{sourceId:source.id})
 }
 function resolveMigration(key,x){
  if(key==='no'){log('행성 이주 보류');return false}
- const source=settlementSources().find(p=>p.id===x.sourceId),p=settlementTargets().find(p=>'settle:'+p.id===key);
- if(!source||!p){log('이주 조건 변경 — 계획 취소');return false}
- if(!spend(migrationCost(p)))return false;
- p.settlement={sourceId:source.id,sourceName:source.name,foundedAt:s.age,stage:7,status:'개척 정착지',mode:settlementMode(p),nextAt:s.age+500,name:p.name+' 개척지'};
+ const terraform=key.startsWith('terraform:'),prefix=terraform?'terraform:':'settle:';
+ const source=settlementSources().find(p=>p.id===x.sourceId),p=settlementTargets().find(p=>prefix+p.id===key);
+ if(!source||!p||source===p||terraform&&!localTerraformEligible(p,source)){log('이주 조건 변경: 계획 취소');return false}
+ if(!spend(terraform?LOCAL_TERRAFORM_COST:migrationCost(p)))return false;
+ p.settlement={sourceId:source.id,sourceName:source.name,foundedAt:s.age,stage:7,status:'개척 정착지',mode:terraform?'테라포밍 지표 정착지':settlementMode(p),nextAt:s.age+500,name:p.name+' 개척지'};
+ if(terraform){
+  p.terraforming={sourceName:source.name,sourceId:source.id,age:s.age,stage:localCivStage(source),status:'완료',method:'대기 조성 및 기후 조절'};
+  p.lifeOutcome='settled';delete p.lifeRebirthAt;delete p.orbitalClimateBlocked;
+  queueEvolutionNotice('성계 내 이주 및 테라포밍 완료',source.name+' 문명의 개척단이 '+p.name+' 행성의 대기와 기후를 조절해 생명체가 거주할 수 있는 환경을 조성했습니다. 새로운 지표 정착지가 건립되었습니다.',[p])
+ }
  log(source.name+' → '+p.name+' 행성 이주 성공 · '+p.settlement.mode+' 설립');
  refreshHabitable();updateRoyalCivilizations();schedule();return true
 }
@@ -524,7 +543,7 @@ function settlementTick(){
  if(!s.civ||s.dead||s.starLost)return;
  for(const p of s.planets.filter(settlementActive)){
   const d=p.settlement;
-  if(s.damage>=75||s.corruption>=90){d.status='멸망';log(d.name+' — 문명 붕괴');continue}
+  if(s.damage>=75||s.corruption>=90){d.status='멸망';if(p.terraforming?.status==='완료')p.terraforming.status='중단';log(d.name+' — 문명 붕괴');continue}
   if(s.stability<60||s.damage>=50||s.corruption>=50){d.nextAt=Math.max(d.nextAt||s.age,s.age+500);continue}
   while(s.age>=d.nextAt&&d.stage<s.stage){
    d.stage++;const at=d.nextAt;d.nextAt+=d.stage>=9?2000:1000;
@@ -2226,7 +2245,7 @@ function eventResourceNotice(ctx){
 function spend(n){let p=energyParts(n);if(p.short){recordEventResourceShortage(n,p.spiritual+p.crystal,'필요한 에너지를 확보하지 못해 해당 비용의 행동 효과가 적용되지 않았습니다.');log('에너지 부족 — 필요 '+fmt(n)+' / '+energyText(p)+' · 비용 차감 없음');return false}s.energy-=p.spiritual;s.crystalEnergy-=p.crystal;if(n)log('에너지 사용 — '+energyText(p));return true}
 function barrierDefenseCost(){return normal().some(w=>!w.exiled&&!w.foreign&&w.name!=='턱시도 가면')?50:100}
 function barrierDefenseLabel(){return '결계 중심 방어 — 공용 에너지 '+barrierDefenseCost()}
-function choiceEnergy(p,key){let costs={art:{research:200},culture:{yes:80},battle:{shield:barrierDefenseCost(),evacuate:100,seedguard:120},repair:{yes:150},purify:{yes:120},rebuild:{yes:500,reset:900}};if(p.type==='time'&&key!=='no'){let c=s.checkpoints.find(c=>'t'+c.age===key);if(!c)return '';let cost=energyParts(300,c.state.energy??0,c.state.crystalEnergy??(c.state.crystals||0)*500);return '복귀 시점 기준: '+energyText({...cost,short:0})+(cost.short?' · 이후 성계 에너지로 상환 '+fmt(cost.short):'')+' · 시간선 안정도 15%p'}if(p.type==='battle'&&key==='aid'){return '동맹 성계의 성계 에너지 사용 · 자체 에너지 직접 차감 없음'}let n=costs[p.type]?.[key];if(!n)return '';let aid=p.type==='rebuild'?recoveryPlan().aid:null;let q=aid?Math.min(aid.energy,Math.max(0,500-s.energy-s.crystalEnergy)):0;let own=energyParts(n,s.energy,s.crystalEnergy);if(q){let used=Math.min(q,n-own.spiritual),crystal=Math.min(s.crystalEnergy,n-own.spiritual-used);own={spiritual:own.spiritual,crystal,short:n-own.spiritual-used-crystal};return energyText(own)+' · '+aid.name+' 보조 성계 에너지 지원 '+fmt(used)+(own.short?' · 복원 비용 부족':'')}return energyText(own)+(own.short?(p.type==='battle'?' · 부족 시 해당 효과 미적용':' · 실행 비용 부족'):'')}
+function choiceEnergy(p,key){if(p.type==='migration'&&key.startsWith('terraform:'))return energyText(energyParts(LOCAL_TERRAFORM_COST));let costs={art:{research:200},culture:{yes:80},battle:{shield:barrierDefenseCost(),evacuate:100,seedguard:120},repair:{yes:150},purify:{yes:120},rebuild:{yes:500,reset:900}};if(p.type==='time'&&key!=='no'){let c=s.checkpoints.find(c=>'t'+c.age===key);if(!c)return '';let cost=energyParts(300,c.state.energy??0,c.state.crystalEnergy??(c.state.crystals||0)*500);return '복귀 시점 기준: '+energyText({...cost,short:0})+(cost.short?' · 이후 성계 에너지로 상환 '+fmt(cost.short):'')+' · 시간선 안정도 15%p'}if(p.type==='battle'&&key==='aid'){return '동맹 성계의 성계 에너지 사용 · 자체 에너지 직접 차감 없음'}let n=costs[p.type]?.[key];if(!n)return '';let aid=p.type==='rebuild'?recoveryPlan().aid:null;let q=aid?Math.min(aid.energy,Math.max(0,500-s.energy-s.crystalEnergy)):0;let own=energyParts(n,s.energy,s.crystalEnergy);if(q){let used=Math.min(q,n-own.spiritual),crystal=Math.min(s.crystalEnergy,n-own.spiritual-used);own={spiritual:own.spiritual,crystal,short:n-own.spiritual-used-crystal};return energyText(own)+' · '+aid.name+' 보조 성계 에너지 지원 '+fmt(used)+(own.short?' · 복원 비용 부족':'')}return energyText(own)+(own.short?(p.type==='battle'?' · 부족 시 해당 효과 미적용':' · 실행 비용 부족'):'')}
 
 function recoveryPlan(){let creator=rare('창생'),space=rare('시공'),aid=alliesReady().find(a=>a.aux&&a.trust>=80&&a.energy>=350);let info=s.planets.some(p=>p.formed&&p.seedIntact)||s.warriors.some(w=>w.seedIntact)||s.crystals>0;return {creator,space,aid,info,possible:!!(info&&(creator||aid)&&s.energy+s.crystalEnergy+(aid?.energy||0)>=500)}}
 function artMethod(){let top=normal().sort((a,b)=>b.g-a.g)[0];let g=top?.g??-1;let methods=[];if(s.stage>=10&&s.civ>=7)methods.push(['고도 성간 문명',.0001]);if(s.stage===11&&s.civ>=8)methods.push(['초월 문명',.0005]);if(g>=9)methods.push(['성좌급 전사',.0001]);if(g>=12)methods.push(['은하급 전사',.001]);if(g>=15)methods.push(['우주급 전사',.005]);if(g>=15&&s.stage===11&&s.civ>=8)methods.push(['초월 문명·우주급 전사 공동 연구',.01]);if(!methods.length)return null;let m=methods.sort((a,b)=>b[1]-a[1])[0];let bonus=(rare('창생')?1.5:1)*(activeCrystalCount()?1.15:1);return {method:m[0],prob:Math.min(.02,m[1]*bonus),master:top,stamp:[s.stage,g,s.crystals,!!rare('창생'),Math.floor(s.artResearch/3)].join(':')}}
@@ -2991,7 +3010,7 @@ function migrateLifeOutcomes(){
  for(let p of s.planets.filter(p=>p.kind==='생명 후보'&&p.formed))if(!p.lifeOutcome&&s.stage>=3)p.lifeOutcome=s.stage>=4?'civilization':'life';
  s.lifeOutcomeVersion=1
 }
-function lifeOutcomeLabel(p){if(p.externalColony&&p.lifeOutcome==='civilization')return p.externalColony.terraforming?'테라포밍 · 외부 이주 문명':'외부 이주 문명';return ({life:'생명체 발생',noLife:'생명 발생 실패',noCivilization:'문명 미형성',civilization:'문명 발생 기록',extinct:'생명체 절멸'})[p.lifeOutcome]||''}
+function lifeOutcomeLabel(p){if(p.terraforming?.status==='완료'&&settlementActive(p))return '테라포밍 완료';if(p.externalColony&&p.lifeOutcome==='civilization')return p.externalColony.terraforming?'테라포밍 · 외부 이주 문명':'외부 이주 문명';return ({life:'생명체 발생',noLife:'생명 발생 실패',noCivilization:'문명 미형성',civilization:'문명 발생 기록',extinct:'생명체 절멸'})[p.lifeOutcome]||''}
 function planetDetailKind(p){return p.kind==='생명 후보'&&!p.externalColony&&['life','noCivilization','civilization'].includes(p.lifeOutcome)?planetKindLabel(p).replace(/^생명 후보/,'생명체 발생'):planetKindLabel(p)}
 function planetDetailOrbit(p){const outcome=lifeOutcomeLabel(p);return orbitLabel(p)+orbitInfo(p)+(p.orbitalClimateBlocked?' · 생명 발생 환경 상실':'')+(outcome&&!(outcome==='생명체 발생'&&planetDetailKind(p).startsWith('생명체 발생'))?' · '+outcome:'')+lifeExtinctionLabel(p)}
 function nextEvent(){if(s.dead||s.pending)return false;if(showQueuedNotice())return true;const before=lifeSnapshot(),result=nextEventCore();collectLifeNotices(before);return showQueuedNotice()||result}
