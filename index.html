@@ -2676,10 +2676,29 @@ function migrateCulturalInterpretations(){
 function culturalInterpretationMarkup(b){
  const label=culturalInterpretationLabel(b);return label?'<span class="tag">해석 경로: '+esc(label)+'</span>':''
 }
+// v0.6.08: batch only ordinary small-body discovery reports, never discovery state or RNG.
+function minorReportEligible(b){return !s.solarEasterEgg&&['smallMoon','asteroid','comet'].includes(b.smallType)&&earlySurveyPriority(b)===4}
+function flushMinorDiscoveryReport(){
+ const batch=s.minorDiscoveryReport;if(!batch?.rows?.length)return false;
+ delete s.minorDiscoveryReport;
+ const lines=batch.rows.map(row=>row.line+' · 관측 연령: '+agefmt(row.age));
+ const summary='소형 천체 '+lines.length+'개 관측 및 명명 완료';
+ log(summary+'\n'+lines.join('\n'));
+ queueNamingNotice([summary,...lines]);return true
+}
+function recordMinorDiscoveryReport(b,line){
+ if(!s.minorDiscoveryReport?.rows?.length)s.minorDiscoveryReport={rows:[],target:smallHash(b.id,'minor-report-size-v1')<.5?4:5};
+ const batch=s.minorDiscoveryReport;
+ batch.rows.push({line,age:s.age});
+ batch.deadline=s.age+Math.max(2,2*minorDiscoveryGap(b),2*((s.nextSurveyAge||s.age)-s.age));
+ if(batch.rows.length>=batch.target){flushMinorDiscoveryReport();return}
+ const next=nextSurveyCandidate();
+ if(!next||!minorReportEligible(next.e.body)||next.due>batch.deadline)flushMinorDiscoveryReport()
+}
 function nameObservedBodies(){
  if(s.dead||s.starLost||((!s.civ||s.stage<5)&&(s.solarEasterEgg||!earlySurveyHomes().length)))return [];
  const first=!Number.isFinite(s.namedAt);
- s.bodyNameLore=s.bodyNameLore||{};let used=new Set([...externalReservedBodyNames(),...localReservedBodyNames()]),newly=[],concepts=establishedConcepts();
+ s.bodyNameLore=s.bodyNameLore||{};let used=new Set([...externalReservedBodyNames(),...localReservedBodyNames()]),newly=[],immediate=[],concepts=establishedConcepts();
  const selected=s.solarEasterEgg?null:nextSurveyCandidate();
  const candidates=s.solarEasterEgg?namingCandidates().map(e=>({e,due:rawNamingDue(e)})).sort((a,b)=>a.due-b.due||bodyDiameter(b.e.body)-bodyDiameter(a.e.body)):selected?[selected]:[];
  for(const {e} of candidates){
@@ -2690,10 +2709,12 @@ function nameObservedBodies(){
   b.namedAt=s.age;if(land)b.namingOrigin='land';if(b.smallType)assignObservedBodyColor(b);
   b.concept=formCulturalConcept(b,concepts);alignColorConcept(b);alignFlowerConcept(b);b.name=creativeBodyName(b,used);b.conceptFormedAt=s.age;recordCulturalInterpretation(b);const cultureRecord=(s.cultureAccumulation||(s.cultureAccumulation={}))[b.id]={unconscious:0,symbolism:0,at:s.age};const inherited=inheritAncientSymbolCulture(b,cultureRecord);
   if(b.parent){moonSlot(b).moonName=b.name;moonSlot(b).moonNamedAt=b.namedAt;moonSlot(b).moonConcept=b.concept;moonSlot(b).moonConceptFormedAt=s.age}
-  newly.push(b.id+' → '+b.name+' ('+b.concept+')'+(land?' · 대지 인식':early?' · 육안 인식':closePass?' · 거주 행성 근접 통과 관측':'')+(inherited?' · 고대 상징의 공명':''));
+  const line=b.id+' → '+b.name+' ('+b.concept+')'+(land?' · 대지 인식':early?' · 육안 인식':closePass?' · 거주 행성 근접 통과 관측':'')+(inherited?' · 고대 상징의 공명':'');
+   newly.push(line);
+   if(minorReportEligible(b)&&!inherited)recordMinorDiscoveryReport(b,line);else{flushMinorDiscoveryReport();immediate.push(line)}
  }
  if(!Number.isFinite(s.namedAt)&&s.stars.some(a=>!a.lost&&Number.isFinite(a.namedAt))){s.namedAt=s.age;s.namingAwakenAt=s.age+5000}
- if(newly.length){log((newly.some(line=>line.endsWith(' · 대지 인식'))?'거주 세계 명명 완료':'천체 관측 및 명명 완료')+'\n'+newly.join('\n'));queueNamingNotice(newly,first&&Number.isFinite(s.namedAt))}
+ if(immediate.length){log((immediate.some(line=>line.endsWith(' · 대지 인식'))?'거주 세계 명명 완료':'천체 관측 및 명명 완료')+'\n'+immediate.join('\n'));queueNamingNotice(immediate,first&&Number.isFinite(s.namedAt))}
  return newly
 }
 // v0.4.26: every new naming batch gets a persistent confirmation notice.
@@ -4839,7 +4860,7 @@ function migrateLifeOutcomes(){
 function lifeOutcomeLabel(p){if(intelligenceEligible(p))return '지적 생명체 발전기';if(p.intelligenceDevelopment?.status==='failed'&&p.lifeOutcome==='noCivilization')return '지적 생명체 존속 · 문명 미형성';if(p.terraforming?.status==='완료'&&settlementActive(p))return '테라포밍 완료';if(p.externalColony&&p.lifeOutcome==='civilization')return p.externalColony.terraforming?'테라포밍 · 외부 이주 문명':'외부 이주 문명';return ({life:'생명체 발생',noLife:'생명 발생 실패',noCivilization:'문명 미형성',civilization:'문명 발생 기록',extinct:'생명체 절멸'})[p.lifeOutcome]||''}
 function planetDetailKind(p){return p.kind==='생명 후보'&&!p.externalColony&&['life','noCivilization','civilization'].includes(p.lifeOutcome)?planetKindLabel(p).replace(/^생명 후보/,'생명체 발생'):planetKindLabel(p)}
 function planetDetailOrbit(p){const outcome=lifeOutcomeLabel(p);return orbitLabel(p)+orbitInfo(p)+(p.orbitalClimateBlocked?' · 생명 발생 환경 상실':'')+(outcome&&!(outcome==='생명체 발생'&&planetDetailKind(p).startsWith('생명체 발생'))?' · '+outcome:'')+lifeExtinctionLabel(p)}
-function nextEvent(){if(s.dead||s.pending)return false;if(showQueuedNotice())return true;if(exceptionalFirstBirth()){schedule();return true}const before=lifeSnapshot(),result=nextEventCore();collectLifeNotices(before);return showQueuedNotice()||result}
+function nextEvent(){if(s.dead||s.pending)return false;if(showQueuedNotice())return true;if(exceptionalFirstBirth()){schedule();return true}const before=lifeSnapshot(),result=nextEventCore();collectLifeNotices(before);if(s.minorDiscoveryReport?.rows?.length&&(s.dead||s.starLost||!s.civ||s.age>=s.minorDiscoveryReport.deadline))flushMinorDiscoveryReport();return showQueuedNotice()||result}
 function nextProgressAge(){
  if(!s||s.dead)return Infinity;
  return Math.max(s.age,Math.min(s.next,s.starLife,nextMissionAge(),nextSailorLifeAge(),nextIntelligenceAge(),nextTrainingAge(),nextDestructiveRevoltAge(),nextMajorCultureReviewAge()))
