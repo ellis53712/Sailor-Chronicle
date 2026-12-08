@@ -49,12 +49,12 @@
 .battle-record-stats{font-size:12px;line-height:1.5}.battle-record-civilian{font-size:13px;line-height:1.5}.battle-record-seed{font-size:14px;line-height:1.5}.stolen-seed-status{font-size:13px}
 .sky-controls button{font-size:12px;padding:3px 9px;min-width:32px}.sky-hint{display:block;margin:4px 0;color:var(--muted);font-size:11px}#sky.zoomed{touch-action:none;cursor:grab}#sky.zoomed:active{cursor:grabbing}#skyTooltip{position:fixed;z-index:50;pointer-events:none;padding:4px 8px;max-width:calc(100vw - 16px);overflow-wrap:anywhere;border:1px solid #65708a;border-radius:6px;background:#111728;color:#edf0fc;font-size:12px;line-height:1.4;box-shadow:0 2px 8px #0006}#skyTooltip[hidden]{display:none}
 #lossPreview{width:100%;aspect-ratio:560/310;background:#0e1220;border:1px solid var(--line);border-radius:10px;margin:6px 0 12px}#lossPreview[hidden]{display:none}
-</style></head><body><main><header><div><h1>Sailor Chronicle</h1><small>독립 실행형 프로토타입 0.5.52 · 규칙서 v4.4 및 일반 자질 기반</small></div><div class="row"><button id="save">저장</button><button id="export">세이브 내보내기</button><button id="import">불러오기</button><input type="file" id="file" accept="application/json,.json" hidden></div></header>
+</style></head><body><main><header><div><h1>Sailor Chronicle</h1><small>독립 실행형 프로토타입 0.5.53 · 규칙서 v4.4 및 일반 자질 기반</small></div><div class="row"><button id="save">저장</button><button id="export">세이브 내보내기</button><button id="import">불러오기</button><input type="file" id="file" accept="application/json,.json" hidden></div></header>
 <section class="panel"><form id="setup" class="setup"><label>성계 테마<input id="theme" placeholder="만들고 싶은 성계의 테마 키워드를 입력하세요" maxlength="60" required autocomplete="off"></label><label>난이도<select id="difficulty"><option>쉬움</option><option selected>보통</option><option>어려움</option><option>극한</option></select></label><label>난수 시드 (재현용 · 선택)<input id="seed" placeholder="비워 두면 매번 새 난수" maxlength="40" autocomplete="off"></label><label>생명 후보 행성 보장<select id="life"><option value="yes">켜기</option><option value="no">끄기</option></select></label><button id="generateSystem" class="primary" type="submit">새 성계 생성</button></form><div id="message" class="notice" aria-live="polite"></div></section>
 <div id="game" hidden><section class="panel"><div class="row between"><div><div id="system" class="eyebrow"></div><div class="age" id="age"></div><small id="era"></small></div><div id="status" class="status" aria-live="polite"></div></div><div class="controls" style="margin-top:14px"><button id="play" class="primary">▶ 진행</button><button id="pause">Ⅱ 일시정지</button><select id="speed" aria-label="배속"><option value="1">1배속</option><option value="2">2배속</option><option value="5">5배속</option><option value="10">10배속</option><option value="100">100배속</option></select><button id="next">다음 사건</button><button id="nextChoice">다음 선택지</button><input id="target" type="number" min="0" step="1" placeholder="목표 연령 (년)" style="width:150px"><button id="until">지정 시점까지</button></div><small id="rate"></small></section>
 <section id="choice" class="panel choice" hidden aria-live="polite"><div class="eyebrow">자동 일시정지 · DECISION</div><h2 id="choiceTitle"></h2><p id="choiceText"></p><div id="battleFormation" hidden></div><div id="options"></div></section>
 <div class="layout"><div><section class="panel"><div class="row between"><h2>행성계 관측</h2><div class="row sky-controls"><button id="skyMinus" type="button" aria-label="축소">−</button><button id="skyReset" type="button" aria-label="확대 초기화">100%</button><button id="skyPlus" type="button" aria-label="확대">+</button></div></div><small class="sky-hint">확대 후 드래그하여 이동 · 소형 천체에 커서를 올리거나 터치하면 이름 표시 · 관측 전 회색</small><svg id="sky" viewBox="0 0 560 310" role="img" aria-label="성계 궤도 개념도"></svg><div id="skyTooltip" role="tooltip" hidden></div><small class="sky-hint">● 행성　◇ 왜행성　● 위성　▪ 소행성　☄ 혜성 · 궤도 개념도</small><div id="stars" class="scroll"></div><div id="planets" class="scroll"></div><details class="celestial-count-section"><summary id="minorBodySummary">생명 후보 대형 위성·왜행성·위성·소행성·혜성</summary><small id="minorBodyCount" class="celestial-count-line"></small><div id="minorBodies" class="scroll"></div></details><details class="celestial-count-section"><summary id="lostBodySummary">소실 천체 기록</summary><small id="lostBodyCount" class="celestial-count-line"></small><div id="lostBodies" class="scroll"></div></details></section><section class="panel"><h2>성계 현황</h2><div id="stats" class="stats"></div><p class="muted">공용 에너지 비용은 성계 에너지에서 먼저 차감하고 부족분은 크리스탈 에너지에서 차감<br>인공 전사 및 외교 유지비는 성계 에너지만 사용</p><div id="details" class="notice"></div><section id="kingdomSection" hidden><h3>독자 왕국</h3><div id="kingdoms"></div></section><div id="crystalNames"></div><details class="equipment-record"><summary>전용 무기 및 도구</summary><div id="equipmentNames"></div></details></section></div><div><section class="panel"><div class="row between"><h2>세일러 전사</h2><small id="counts"></small></div><div id="warriors" class="scroll"></div></section><section class="panel"><h2>외교 및 보조 성계</h2><div id="allies"></div></section><section class="panel" id="localPoliticsSection" hidden><h2>성계 내 국가 관계</h2><div id="localPolitics" class="scroll"></div><details><summary>행성 간 전쟁 기록</summary><div id="localWarRecords" class="scroll"></div></details></section><section class="panel"><h2>외부 세력</h2><div id="foreign" class="scroll"></div><details><summary>접촉 세력 기록</summary><div id="factionCatalog" class="scroll"></div></details></section><section class="panel"><h2>연구 및 관리</h2><div class="controls"><button id="migration" hidden>행성 이주</button><button id="research" hidden>인공 전사 연구</button><button id="culture" hidden>문화 교류</button><button id="time" hidden>시간 여행</button><button id="rebuild" hidden>세계 복원</button><button id="purify" hidden>정화</button></div><div id="operations" class="notice"></div><div id="branches" class="scroll"></div></section><details class="panel namebook"><summary>세계관 용어 사전</summary><p class="muted">세계관 개념과 게임 규칙을 설명합니다<br>천체·인물의 명칭 유래는 각 기록에서 확인할 수 있습니다</p><input id="nameSearch" type="search" placeholder="용어, 영문, 키워드, 분류 검색" aria-label="세계관 용어 검색"><div id="namebook" class="scroll"></div></details><section class="panel"><h2>전투 기록</h2><div id="wars" class="scroll"></div></section><section class="panel"><div class="row between"><h2>우주 연대기</h2><small>최근 80개 표시</small></div><div id="history" class="scroll"></div></section></div></div></div>
-<dialog id="planetDialog" aria-labelledby="planetTitle" aria-describedby="planetText"><div class="eyebrow">천체 사건 · CELESTIAL EVENT</div><h2 id="planetTitle"></h2><div id="birthSeed" hidden></div><svg id="lossPreview" viewBox="0 0 560 310" role="img" aria-label="천체 소실 과정" hidden></svg><div id="planetText"></div><button id="planetConfirm" class="primary" autofocus>확인</button></dialog><footer>비공식 팬 프로젝트 · 외부 이미지 미사용 · 성계 생성 시 Groq, Gemini 또는 선택적 OpenAI API 이용 · 브라우저 저장은 기기별로 유지됩니다<br>규칙 기반 시뮬레이션 v0.5.52 · Groq / Gemini / 선택적 OpenAI 키워드 생성 · 세부 확률 및 비용은 게임용 모형입니다</footer></main>
+<dialog id="planetDialog" aria-labelledby="planetTitle" aria-describedby="planetText"><div class="eyebrow">천체 사건 · CELESTIAL EVENT</div><h2 id="planetTitle"></h2><div id="birthSeed" hidden></div><svg id="lossPreview" viewBox="0 0 560 310" role="img" aria-label="천체 소실 과정" hidden></svg><div id="planetText"></div><button id="planetConfirm" class="primary" autofocus>확인</button></dialog><footer>비공식 팬 프로젝트 · 외부 이미지 미사용 · 성계 생성 시 Groq, Gemini 또는 선택적 OpenAI API 이용 · 브라우저 저장은 기기별로 유지됩니다<br>규칙 기반 시뮬레이션 v0.5.53 · Groq / Gemini / 선택적 OpenAI 키워드 생성 · 세부 확률 및 비용은 게임용 모형입니다</footer></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), esc=x=>displayGreek(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), fmt=n=>Math.round(n).toLocaleString('ko-KR'), agefmt=n=>{n=Math.round(n);if(n<1e8)return fmt(n)+'년';let a=Math.floor(n/1e8),b=Math.floor(n%1e8/1e4),d=n%1e4;return fmt(a)+'억'+(b?' '+fmt(b)+'만':'')+(d?' '+fmt(d):'')+' 년'};
@@ -713,20 +713,56 @@ function guardianFaithDomain(w,bodies=royalCivilizationBodies()){
  const home=sharedSeedBody(w);if(!home||home.lost||home.formed===false)return null;
  return bodies.find(b=>b.kind==='생명 후보')||bodies[0]||null
 }
+// v0.5.53: faith domains are linked by ID; resolve the civilization's current identity, never a generation placeholder.
+function faithCivilizationName(body){
+ if(!body)return '';
+ const kingdom=s.royalDomains?.[body.id]?.kingdom;
+ if(kingdom?.name&&kingdom.status!=='멸망')return kingdom.name;
+ if(settlementActive(body)&&body.settlement?.name)return body.settlement.name;
+ if(body.parent&&body.moonCivilization&&body.moonCivilization!=='멸망')return body.moonCivilization;
+ const name=String(body.name||'').trim(),token=name.split(/\s+/).at(-1);
+ const provisional=!Number.isFinite(body.namedAt)||!name||name===body.id||GREEK_PLANET_NAMES.includes(token)||LEGACY_GREEK_PLANET_NAMES.includes(token);
+ if(provisional)return body.id+(body.parent?' 위성':' 행성')+'의 원주민 문명 (천체 명명 전)';
+ return name+(body.parent?' 위성':' 행성')+'의 원주민 문명'
+}
+function refreshFaithDomainName(f,bodies=null){
+ if(!f?.domainId)return '';
+ const body=(bodies||royalCivilizationBodies()).find(b=>b.id===f.domainId);
+ if(body)f.domainName=faithCivilizationName(body);
+ return f.domainName||f.domainId+'의 문명'
+}
+function repairFaithNotice(n,bodies){
+ if(!n||!/(?:^|\n)신앙 중심 문명: [^\n]+/.test(n.text||''))return;
+ const w=s.warriors.find(w=>n.faithWarriorId?w.id===n.faithWarriorId:GUARDIAN_FAITH_TIERS.some(t=>n.title===t.label+' — '+w.name));
+ const f=w?.faith,id=n.faithDomainId||f?.domainId;
+ if(!id)return;
+ const body=bodies.find(b=>b.id===id),name=body?faithCivilizationName(body):f?.domainId===id?f.domainName:'';
+ if(name)n.text=n.text.replace(/(^|\n)신앙 중심 문명: [^\n]+/,'$1신앙 중심 문명: '+name);
+ n.faithDomainId=id;if(w?.id)n.faithWarriorId=w.id
+}
+function refreshFaithIdentities(){
+ if(!s?.warriors?.some(w=>w.faith))return;
+ const bodies=royalCivilizationBodies();
+ for(const w of s.warriors)if(w.faith)refreshFaithDomainName(w.faith,bodies);
+ for(const n of s.evolutionNotices||[])repairFaithNotice(n,bodies);
+ if(s.pending?.type==='evolutionMilestone')repairFaithNotice(s.pending,bodies)
+}
 function guardianFaithRecord(w,bodies){
  if(!guardianFaithEnabled()||!guardianFaithCandidate(w)||!w.alive||w.saturnInfant)return null;
  const body=guardianFaithDomain(w,bodies);if(!body)return null;
- if(!w.faith||w.faith.domainId!==body.id)w.faith={domainId:body.id,domainName:body.name,score:0,highest:0,lastAt:s.age,startedAt:s.age};
+ if(!w.faith||w.faith.domainId!==body.id)w.faith={domainId:body.id,domainName:faithCivilizationName(body),score:0,highest:0,lastAt:s.age,startedAt:s.age};
+ w.faith.domainName=faithCivilizationName(body);
  return w.faith
 }
 function guardianFaithMilestones(w,f){
+ refreshFaithDomainName(f);
  for(const t of GUARDIAN_FAITH_TIERS){if(f.score<t.min||f.highest>=t.min)continue;
   f.highest=t.min;const subject=w.name,name=String(w.concept||w.name).trim();
   if(t.min===45)f.templeName=name+'의 신전';
   if(t.min===75)f.religionName=name+' 수호신앙';
   const details={20:subject+'의 활약이 신화와 전설로 전해지며 주민들의 경외와 기도가 시작되었습니다.',45:f.templeName+'이 세워졌습니다. 주민들은 기도와 의례, 축제를 통해 수호 전사와 정신적으로 공명합니다.',75:f.religionName+'이 성립했습니다. 신앙 공동체가 정신 에너지를 지속적으로 축적합니다.',95:subject+'을 중심으로 한 신앙이 널리 퍼져 거대한 정신 에너지의 흐름을 이루었습니다.'};
   log(t.label+' — '+subject+' · '+f.domainName);
-  (s.evolutionNotices||(s.evolutionNotices=[])).push({title:t.label+' — '+subject,text:details[t.min]+'\n신앙 중심 문명: '+f.domainName})
+  (s.evolutionNotices||(s.evolutionNotices=[])).push({title:t.label+' — '+subject,text:details[t.min]+'\n신앙 중심 문명: '+f.domainName,faithDomainId:f.domainId,faithWarriorId:w.id})
  }
 }
 function guardianFaithTick(){
@@ -2338,7 +2374,7 @@ function renderManagementActions(){
   if(id==='culture')el.textContent='문화 교류';
  }
 }
-function showQueuedNotice(){if(!s)return false;const available=syncManagementAvailability();return showNextBattleResultNotice()||showNextEvolutionNotice()||showNextNamingNotice()||showNextLifeNotice()||showNextCrystalBloomNotice()||showNextKingdomNotice()||showManagementLossNotice()||showManagementNotice(available)}
+function showQueuedNotice(){if(!s)return false;refreshFaithIdentities();const available=syncManagementAvailability();return showNextBattleResultNotice()||showNextEvolutionNotice()||showNextNamingNotice()||showNextLifeNotice()||showNextCrystalBloomNotice()||showNextKingdomNotice()||showManagementLossNotice()||showManagementNotice(available)}
 function migrateNaming(){
  s.birthQueue=Array.isArray(s.birthQueue)?s.birthQueue:[];
  s.bodyNameLore=s.bodyNameLore&&typeof s.bodyNameLore==='object'?s.bodyNameLore:{};
@@ -3771,7 +3807,7 @@ function queueHumanCivilizationNotices(bodies,solar=false){
 }
 function showNextEvolutionNotice(){
  if(!s||s.dead||s.pending||!s.evolutionNotices?.length)return false;
- const n=s.evolutionNotices.shift();celestialNotice(n.title,n.text,'evolutionMilestone');return true
+ const n=s.evolutionNotices.shift();celestialNotice(n.title,n.text,'evolutionMilestone');if(n.faithDomainId){s.pending.faithDomainId=n.faithDomainId;s.pending.faithWarriorId=n.faithWarriorId}return true
 }
 function lifeEvolution(){
  let candidates=s.planets.filter(p=>p.formed&&viableLifeCandidate(p)&&!p.lifeOutcome);
