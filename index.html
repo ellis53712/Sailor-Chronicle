@@ -62,7 +62,7 @@
 <div id="game" hidden><section class="panel"><div class="row between"><div><div id="system" class="eyebrow"></div><div class="age" id="age"></div><small id="era"></small></div><div id="status" class="status" aria-live="polite"></div></div><div class="controls" style="margin-top:14px"><button id="play" class="primary">▶ 진행</button><button id="pause">Ⅱ 일시정지</button><select id="speed" aria-label="배속"><option value="1">1배속</option><option value="2">2배속</option><option value="5">5배속</option><option value="10">10배속</option><option value="100">100배속</option></select><button id="next">다음 사건</button><button id="nextChoice">다음 선택지</button><input id="target" type="number" min="0" step="1" placeholder="목표 연령 (년)" style="width:150px"><button id="until">지정 시점까지</button></div><small id="rate"></small></section>
 <section id="choice" class="panel choice" hidden aria-live="polite"><div class="eyebrow">자동 일시정지 · DECISION</div><h2 id="choiceTitle"></h2><p id="choiceText"></p><div id="battleFormation" hidden></div><div id="options"></div></section>
 <div class="layout"><div><section class="panel"><div class="row between"><h2>행성계 관측</h2><div class="row sky-controls"><button id="skyMinus" type="button" aria-label="축소">−</button><button id="skyReset" type="button" aria-label="확대 초기화">100%</button><button id="skyPlus" type="button" aria-label="확대">+</button></div></div><small class="sky-hint">목록의 천체 이름을 누르면 관측 위치로 이동 · 확대 후 드래그 · 소형 천체 터치 시 이름 표시 · 관측 전 회색</small><svg id="sky" viewBox="0 0 560 310" role="img" aria-label="성계 궤도 개념도"></svg><div id="skyTooltip" role="tooltip" hidden></div><small class="sky-hint">● 행성　◇ 왜행성　● 위성　▪ 소행성　☄ 혜성 · 궤도 개념도</small><div id="stars" class="scroll"></div><div id="planets" class="scroll"></div><details class="celestial-count-section"><summary id="minorBodySummary">왜행성·위성·소행성·혜성</summary><small id="minorBodyCount" class="celestial-count-line"></small><div id="minorBodies" class="scroll"></div></details><details class="celestial-count-section"><summary id="lostBodySummary">소실 천체 기록</summary><small id="lostBodyCount" class="celestial-count-line"></small><div id="lostBodies" class="scroll"></div></details></section><section class="panel"><h2>성계 현황</h2><div id="stats" class="stats"></div><p class="muted">공용 에너지 비용은 성계 에너지에서 먼저 차감하고 부족분은 크리스탈 에너지에서 차감<br>인공 전사 및 외교 유지비는 성계 에너지만 사용</p><div id="details" class="notice"></div><section id="kingdomSection" hidden><h3>독자 왕국</h3><div id="kingdoms"></div></section><div id="crystalNames"></div><details class="equipment-record"><summary>전용 무기 및 도구</summary><div id="equipmentNames"></div></details></section></div><div><section class="panel"><div class="row between"><h2>세일러 전사</h2><small id="counts"></small></div><div id="warriors" class="scroll"></div></section><section class="panel"><h2>외교 및 보조 성계</h2><div id="allies"></div></section><section class="panel" id="localPoliticsSection" hidden><h2>성계 내 국가 관계</h2><div id="localPolitics" class="scroll"></div><details><summary>행성 간 전쟁 기록</summary><div id="localWarRecords" class="scroll"></div></details></section><section class="panel"><h2>외부 세력</h2><div id="foreign" class="scroll"></div><details><summary>접촉 세력 기록</summary><div id="factionCatalog" class="scroll"></div></details></section><section class="panel"><h2>연구 및 관리</h2><div class="controls"><button id="warriorTraining" hidden>전사 육성</button><button id="culture" hidden>문화 교류</button><button id="research" hidden>인공 전사 연구</button><button id="migration" hidden>행성 이주</button><button id="purify" hidden>정화</button><button id="time" hidden>시간 여행</button><button id="rebuild" hidden>세계 복원</button></div><div id="operations" class="notice"></div><div id="branches" class="scroll"></div></section><details class="panel namebook"><summary>세계관 용어 사전</summary><p class="muted">세계관 개념과 게임 규칙을 설명합니다<br>천체·인물의 명칭 유래는 각 기록에서 확인할 수 있습니다</p><input id="nameSearch" type="search" placeholder="용어, 영문, 키워드, 분류 검색" aria-label="세계관 용어 검색"><div id="namebook" class="scroll"></div></details><section class="panel"><h2>전투 기록</h2><div id="wars" class="scroll"></div></section><section class="panel"><div class="row between"><h2>우주 연대기</h2><small>최근 80개 표시</small></div><div id="history" class="scroll"></div></section></div></div></div>
-<dialog id="planetDialog" aria-labelledby="planetTitle" aria-describedby="planetText"><div class="eyebrow">천체 사건 · CELESTIAL EVENT</div><h2 id="planetTitle"></h2><div id="birthSeed" hidden></div><svg id="lossPreview" viewBox="0 0 560 310" role="img" aria-label="천체 소실 과정" hidden></svg><div id="planetText"></div><button id="planetConfirm" class="primary" autofocus>확인</button></dialog><footer>비공식 팬 프로젝트 · 외부 이미지 미사용 · 성계 생성 시 Groq, Gemini 또는 선택적 OpenAI API 이용 · 브라우저 저장은 기기별로 유지됩니다<br>규칙 기반 시뮬레이션 v0.5.82 · Groq / Gemini / 선택적 OpenAI 키워드 생성 · 세부 확률 및 비용은 게임용 모형입니다</footer></main>
+<dialog id="planetDialog" aria-labelledby="planetTitle" aria-describedby="planetText"><div class="eyebrow">천체 사건 · CELESTIAL EVENT</div><h2 id="planetTitle"></h2><div id="birthSeed" hidden></div><svg id="lossPreview" viewBox="0 0 560 310" role="img" aria-label="천체 소실 과정" hidden></svg><div id="planetText"></div><button id="planetConfirm" class="primary" autofocus>확인</button></dialog><footer>비공식 팬 프로젝트 · 외부 이미지 미사용 · 성계 생성 시 Groq, Gemini 또는 선택적 OpenAI API 이용 · 브라우저 저장은 기기별로 유지됩니다<br>규칙 기반 시뮬레이션 v0.5.83 · Groq / Gemini / 선택적 OpenAI 키워드 생성 · 세부 확률 및 비용은 게임용 모형입니다</footer></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), esc=x=>displayGreek(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), fmt=n=>Math.round(n).toLocaleString('ko-KR'), agefmt=n=>{n=Math.round(n);if(n<1e8)return fmt(n)+'년';let a=Math.floor(n/1e8),b=Math.floor(n%1e8/1e4),d=n%1e4;return fmt(a)+'억'+(b?' '+fmt(b)+'만':'')+(d?' '+fmt(d):'')+' 년'};
@@ -1598,7 +1598,7 @@ function attackAttribute(concept,chaos=false,theme=undefined){
  return ATTACK_ATTRIBUTE_PATTERNS.find(([a,p])=>p.test(key))?.[0]||(chaos?'어둠':'에테르')
 }
 // v0.5.42: rare dual attacks; no extra grade or damage multiplier.
-const COMPOUND_ATTACK_CHANCE=.01;
+const COMPOUND_ATTACK_CHANCE=.03;
 const COMPOUND_ATTACK_PAIRS={
  '화염':['번개','용암','연기','폭발'],'번개':['바람','빛','자력','폭발'],'물':['얼음','안개','증기'],'얼음':['물','바람','수정'],'대지':['금속','암석','모래','식물'],'바람':['번개','안개','소리'],'모래':['대지','바람','암석'],'용암':['화염','암석','대지'],'금속':['자력','대지','번개'],'식물':['물','독','대지'],'암석':['대지','수정','금속'],'수정':['빛','얼음','에테르'],
  '안개':['물','바람','그림자'],'연기':['화염','어둠','독'],'증기':['물','화염','압력'],'독':['산성','부식','식물'],'산성':['독','부식','물'],'방사선':['빛','에테르'],'자력':['금속','번개'],'전파':['번개','소리'],'부식':['산성','독','금속'],
@@ -1619,15 +1619,15 @@ function secondaryAttackChoices(concept,primary,theme=undefined){
  const c=String(concept??'').normalize('NFKC').trim(),key=c.replace(/\s+/g,'');
  const explicit=attackAttributeParts(c).filter(v=>v!==a);
  if(explicit.length)return explicit;
- const character=characterCombatProfile(c,theme);
- // Keep registered single-ability characters single unless a separate ability is represented in their keyword.
- if(character)return [];
+ // A generated guardian is inspired by the theme, not a fixed canonical character.
+ // Preserve its established primary attribute and permit a compatible secondary.
  const matches=[...new Set(ATTACK_ATTRIBUTE_PATTERNS.filter(([v,p])=>v!==a&&p.test(key)).map(([v])=>v))].filter(v=>(COMPOUND_ATTACK_PAIRS[a]||[]).includes(v));
- return matches.length?matches:COMPOUND_ATTACK_PAIRS[a]||[]
+ return [...new Set(matches.length?matches:COMPOUND_ATTACK_PAIRS[a]||[])].filter(v=>v!==a&&ATTACK_ATTRIBUTES.has(v))
 }
 function rollCompoundAttack(concept,primary,id,theme=undefined,sample=undefined){
  const fraction=sample||((k)=>hash(s.seed+'|compound-attack-v1|'+id+'|'+k)/4294967296);
  if(fraction('chance')>=COMPOUND_ATTACK_CHANCE)return null;
+ if(attackAttributeParts(primary).length!==1)return null;
  const choices=secondaryAttackChoices(concept,primary,theme);if(!choices.length)return null;
  return choices[Math.min(choices.length-1,Math.floor(fraction('choice')*choices.length))]
 }
@@ -3082,7 +3082,7 @@ function externalCivilizationBase(conventional,profile){
 }
 function externalGuardianText(profile){
  const units=profile?.units||[];
- return '성계 테마: '+(profile?.theme||'미확인')+'\n정규 세일러 전사: '+units.length+'명'+(units.length?'\n'+units.map(w=>'• '+w.name+' ('+w.concept+') · '+grade(w.g)+' · '+w.role+(w.rare!=='없음'?' · '+w.rare:'')+(w.attribute==='카오스'?' · 카오스 속성':'')).join('\n'):'')
+ return '성계 테마: '+(profile?.theme||'미확인')+'\n정규 세일러 전사: '+units.length+'명'+(units.length?'\n'+units.map(w=>'• '+w.name+' ('+w.concept+') · '+grade(w.g)+' · '+w.role+' · 공격 속성: '+(attackAttributeParts(w.attack).join('·')||attackAttribute(w.concept,w.attribute==='카오스',profile?.theme))+(w.rare!=='없음'?' · '+w.rare:'')+(w.attribute==='카오스'?' · 카오스 속성':'')).join('\n'):'')
 }
 function externalGuardianMarkup(f){return f.externalGuardians?'<div class="name-note prose">'+esc(externalGuardianText(f.externalGuardians))+'</div>':''}
 function externalBattleProfile(faction,kind){
