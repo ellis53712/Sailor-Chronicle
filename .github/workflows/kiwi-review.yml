@@ -1,0 +1,44 @@
+name: Kiwi Korean copy review
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'tools/kiwi_review.py'
+      - '.github/workflows/kiwi-review.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kiwi-review-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install review-only dependencies
+        run: |
+          python -m pip install 'kiwipiepy==0.25.1' 'kiwipiepy-model==0.25.0'
+          npm install --no-save --package-lock=false --ignore-scripts acorn@8.15.0
+      - name: Check extraction and safeguards
+        run: python tools/kiwi_review.py --self-test
+      - name: Review Korean copy
+        run: python tools/kiwi_review.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kiwi-review
+          path: kiwi-review/
+          retention-days: 14
+          if-no-files-found: error
