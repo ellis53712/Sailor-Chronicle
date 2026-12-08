@@ -2224,7 +2224,7 @@ const EQUIPMENT_CULTURES=[
  ['la','로마 문화',/로마|라틴|roman|latin/i,/^(?:유피테르|유노|넵투누스|미네르바|베누스|마르스|메르쿠리우스|불카누스|디아나|베스타|야누스|사투르누스|플루토|솔 인빅투스)$/i],
  ['no','고대 북유럽 문화',/북유럽|노르드|바이킹|norse|viking/i,/^(?:오딘|토르|로키|프레이야|프레이르|발드르|티르|헤임달|스카디|헬|이둔|시프|뇨르드|펜리르|요르문간드)$/i],
  ['eg','고대 이집트 문화',/이집트|egyptian|egypt/i,/^(?:라|아문|아몬|오시리스|이시스|호루스|아누비스|토트|세트|하토르|바스테트|세크메트|마아트|프타|누트|게브|네프티스|소베크)$/i],
- ['sa','인도 산스크리트 문화',/인도 신화|힌두|베다|산스크리트|라마야나|마하바라타|hindu|sanskrit|vedic|indian mythology/i,/^(?:시바|비슈누|브라흐마|크리슈나|인드라|아그니|바루나|수리야|두르가|락슈미|사라스바티|가네샤|칼리|하누만|라마|아르주나|카르나)$/i],
+ ['sa','인도 산스크리트 문화',/인도|힌두|베다|산스크리트|라마야나|마하바라타|hindu|sanskrit|vedic|indian mythology/i,/^(?:시바|비슈누|브라흐마|크리슈나|인드라|아그니|바루나|수리야|두르가|락슈미|사라스바티|가네샤|칼리|하누만|라마|아르주나|카르나)$/i],
  ['ga','아일랜드 게일 문화',/아일랜드|게일|켈트|irish|gaelic|celtic/i,/^(?:루그|루흐|다그다|모리안|모리건|브리기드|쿠 훌린|쿠훌린|누아다|마나난)$/i],
  ['fa','페르시아 문화',/페르시아|이란|샤나메|조로아스터|persian|iranian|shahnameh/i,/^(?:아후라 마즈다|앙그라 마이뉴|미트라|아나히타|로스탐|잠시드|시무르그)$/i],
  ['ar','아랍어권 문화',/아랍|아라비아|천일야화|arabic|arabian|arabian nights/i,/^(?:신드바드|알라딘|알리바바)$/i],
@@ -2254,7 +2254,7 @@ const EQUIPMENT_JAPANESE_WORDS={light:[['히카리','光','빛'],['카가야키'
 const EQUIPMENT_JAPANESE_TYPES={검:['츠루기','剣'],장검:['츠루기','剣'],대검:['오다치','大太刀'],단검:['탄토','短刀'],카타나:['카타나','刀'],창:['야리','槍'],장창:['야리','槍'],활:['유미','弓'],장궁:['유미','弓'],방패:['타테','盾'],갑옷:['요로이','鎧'],거울:['카가미','鏡'],오브:['타마','珠'],수정구:['타마','珠'],치유수정:['타마','珠'],부적:['후다','札'],두루마리:['마키모노','巻物'],부채:['오오기','扇'],지팡이:['츠에','杖'],반지:['유비와','指輪'],종:['스즈','鈴'],북:['타이코','太鼓'],피리:['후에','笛'],인장:['인','印'],망토:['코로모','衣']};
 function equipmentCulture(w,theme=s.theme){
  const k=String(w.concept||'').normalize('NFKC').trim(),t=String(theme||'').normalize('NFKC').trim();
- const explicit=EQUIPMENT_CULTURES.filter(x=>x[2].test(t)),byKeyword=EQUIPMENT_CULTURES.filter(x=>x[3]?.test(k));
+ const explicit=EQUIPMENT_CULTURES.filter(x=>x[2].test(t)),byKeyword=EQUIPMENT_CULTURES.filter(x=>x[3]?.test(k)&&(!/^(?:라|세트|헬|라마|칼리|미트라|마르스|플루토)$/.test(k)||explicit.some(v=>v[0]===x[0])||/신화|myth/i.test(t)));
  if(explicit.length===1)return explicit[0];
  if(byKeyword.length===1&&(!explicit.length||explicit.some(x=>x[0]===byKeyword[0][0])))return byKeyword[0];
  if(explicit.some(x=>x[0]==='zh')&&typeof THREE_KINGDOMS_KEYWORDS!=='undefined'&&THREE_KINGDOMS_KEYWORDS.includes(k))return EQUIPMENT_CULTURES[0];
@@ -2267,6 +2267,7 @@ function equipmentSemantic(w,attr){
  if(/스사노오|후진/.test(k))return 'wind';
  if(/제우스|토르|인드라|라이진/.test(k))return 'force';
  if(/아그니|카구츠치/.test(k))return 'fire';
+ if(/오시리스|데메테르|페르세포네|락슈미/.test(k))return 'life';
  if(/하데스|아누비스|닉스|^헬$/.test(k))return 'dark';
  return ({화염:'fire',빙결:'ice',전격:'force',수류:'water',바람:'wind',중력:'force',시간:'time',공간:'sky',음파:'wind',암흑:'dark','빛·색채':'light',생명:'life','결정·물질':'force',정신:'life',붕괴:'dark',참격:'force',관통:'force',사격:'sky',충격:'force','카오스 에너지':'dark',에너지:'sky'})[attr]||'sky'
 }
@@ -2276,6 +2277,7 @@ function culturalEquipmentIdentity(w,row,attr,mod,used,culture){
  const add=(name,en,meaning,source=null)=>{if(name&&!choices.some(v=>v.name===name))choices.push({name,en,meaning,source})};
  if(id==='zh'){
   const special={관우:['청룡','青龍'],장비:['흑룡','黑龍'],조조:['천위','天威'],제갈량:['와룡','臥龍'],조운:['백룡','白龍'],여포:['비장','飛將'],유비:['인덕','仁德'],손권:['벽해','碧海']}[w.concept];
+  if(w.concept==='제갈량'&&row.type==='전투 부채')add('와룡선','臥龍扇','제갈량의 와룡이라는 별칭을 모티브로 한 창작 부채 이름');
   const symbols=[...(special?[special]:[]),[mod[2],mod[3]],['천명','天命'],['성휘','星輝'],['현광','玄光'],['영월','靈月'],['운룡','雲龍'],['벽옥','碧玉'],['태허','太虛'],['진성','辰星']];
   for(const [ko,han] of symbols)add(ko+(row.sino||''),han+(row.han||''),ko+'의 상징을 반영한 '+row.type+'의 창작 명칭');
  }else if(id==='ja'){
