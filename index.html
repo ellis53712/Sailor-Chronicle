@@ -49,12 +49,12 @@
 .battle-record-stats{font-size:12px;line-height:1.5}.battle-record-civilian{font-size:13px;line-height:1.5}.battle-record-seed{font-size:14px;line-height:1.5}.stolen-seed-status{font-size:13px}
 .sky-controls button{font-size:12px;padding:3px 9px;min-width:32px}.sky-hint{display:block;margin:4px 0;color:var(--muted);font-size:11px}#sky.zoomed{touch-action:none;cursor:grab}#sky.zoomed:active{cursor:grabbing}#sky:not(.zoomed) .minor-map-label{display:none}
 #lossPreview{width:100%;aspect-ratio:560/310;background:#0e1220;border:1px solid var(--line);border-radius:10px;margin:6px 0 12px}#lossPreview[hidden]{display:none}
-</style></head><body><main><header><div><h1>Sailor Chronicle</h1><small>독립 실행형 프로토타입 0.5.28 · 규칙서 v4.4 및 일반 자질 기반</small></div><div class="row"><button id="save">저장</button><button id="export">세이브 내보내기</button><button id="import">불러오기</button><input type="file" id="file" accept="application/json,.json" hidden></div></header>
+</style></head><body><main><header><div><h1>Sailor Chronicle</h1><small>독립 실행형 프로토타입 0.5.29 · 규칙서 v4.4 및 일반 자질 기반</small></div><div class="row"><button id="save">저장</button><button id="export">세이브 내보내기</button><button id="import">불러오기</button><input type="file" id="file" accept="application/json,.json" hidden></div></header>
 <section class="panel"><form id="setup" class="setup"><label>성계 테마<input id="theme" placeholder="만들고 싶은 성계의 테마 키워드를 입력하세요" maxlength="60" required autocomplete="off"></label><label>난이도<select id="difficulty"><option>쉬움</option><option selected>보통</option><option>어려움</option><option>극한</option></select></label><label>난수 시드 (재현용 · 선택)<input id="seed" placeholder="비워 두면 매번 새 난수" maxlength="40" autocomplete="off"></label><label>생명 후보 행성 보장<select id="life"><option value="yes">켜기</option><option value="no">끄기</option></select></label><button id="generateSystem" class="primary" type="submit">새 성계 생성</button></form><div id="message" class="notice" aria-live="polite"></div></section>
 <div id="game" hidden><section class="panel"><div class="row between"><div><div id="system" class="eyebrow"></div><div class="age" id="age"></div><small id="era"></small></div><div id="status" class="status" aria-live="polite"></div></div><div class="controls" style="margin-top:14px"><button id="play" class="primary">▶ 진행</button><button id="pause">Ⅱ 일시정지</button><select id="speed" aria-label="배속"><option value="1">1배속</option><option value="2">2배속</option><option value="5">5배속</option><option value="10">10배속</option><option value="100">100배속</option></select><button id="next">다음 사건</button><button id="nextChoice">다음 선택지</button><input id="target" type="number" min="0" step="1" placeholder="목표 연령 (년)" style="width:150px"><button id="until">지정 시점까지</button></div><small id="rate"></small></section>
 <section id="choice" class="panel choice" hidden aria-live="polite"><div class="eyebrow">자동 일시정지 · DECISION</div><h2 id="choiceTitle"></h2><p id="choiceText"></p><div id="battleFormation" hidden></div><div id="options"></div></section>
 <div class="layout"><div><section class="panel"><div class="row between"><h2>행성계 관측</h2><div class="row sky-controls"><button id="skyMinus" type="button" aria-label="축소">−</button><button id="skyReset" type="button" aria-label="확대 초기화">100%</button><button id="skyPlus" type="button" aria-label="확대">+</button></div></div><small class="sky-hint">확대 후 드래그하여 이동 · 관측 전 소형 천체는 회색</small><svg id="sky" viewBox="0 0 560 310" role="img" aria-label="성계 궤도 개념도"></svg><small class="sky-hint">● 행성·위성　◇ 왜행성　▪ 소행성　☄ 혜성 · 궤도 개념도</small><div id="stars" class="scroll"></div><div id="planets" class="scroll"></div><details class="celestial-count-section"><summary id="minorBodySummary">위성·왜행성·소행성·혜성</summary><small id="minorBodyCount" class="celestial-count-line"></small><div id="minorBodies" class="scroll"></div></details><details class="celestial-count-section"><summary id="lostBodySummary">소실 천체 기록</summary><small id="lostBodyCount" class="celestial-count-line"></small><div id="lostBodies" class="scroll"></div></details></section><section class="panel"><h2>성계 현황</h2><div id="stats" class="stats"></div><p class="muted">공용 에너지 비용은 성계 에너지에서 먼저 차감하고 부족분은 크리스탈 에너지에서 차감<br>인공 전사 및 외교 유지비는 성계 에너지만 사용</p><div id="details" class="notice"></div><section id="kingdomSection" hidden><h3>독자 왕국</h3><div id="kingdoms"></div></section><div id="crystalNames"></div><details class="equipment-record"><summary>전용 무기 및 도구</summary><div id="equipmentNames"></div></details></section></div><div><section class="panel"><div class="row between"><h2>세일러 전사</h2><small id="counts"></small></div><div id="warriors" class="scroll"></div></section><section class="panel"><h2>외교 및 보조 성계</h2><div id="allies"></div></section><section class="panel" id="localPoliticsSection" hidden><h2>성계 내 국가 관계</h2><div id="localPolitics" class="scroll"></div><details><summary>행성 간 전쟁 기록</summary><div id="localWarRecords" class="scroll"></div></details></section><section class="panel"><h2>외부 세력</h2><div id="foreign" class="scroll"></div><details><summary>접촉 세력 기록</summary><div id="factionCatalog" class="scroll"></div></details></section><section class="panel"><h2>연구 및 관리</h2><div class="controls"><button id="migration" hidden>행성 이주</button><button id="research" hidden>인공 전사 연구</button><button id="culture" hidden>문화 교류</button><button id="time" hidden>시간 여행</button><button id="rebuild" hidden>세계 복원</button><button id="purify" hidden>정화</button></div><div id="operations" class="notice"></div><div id="branches" class="scroll"></div></section><details class="panel namebook"><summary>세계관 용어 사전</summary><p class="muted">세계관 개념과 게임 규칙을 설명합니다<br>천체·인물의 명칭 유래는 각 기록에서 확인할 수 있습니다</p><input id="nameSearch" type="search" placeholder="용어, 영문, 키워드, 분류 검색" aria-label="세계관 용어 검색"><div id="namebook" class="scroll"></div></details><section class="panel"><h2>전투 기록</h2><div id="wars" class="scroll"></div></section><section class="panel"><div class="row between"><h2>우주 연대기</h2><small>최근 80개 표시</small></div><div id="history" class="scroll"></div></section></div></div></div>
-<dialog id="planetDialog" aria-labelledby="planetTitle" aria-describedby="planetText"><div class="eyebrow">천체 사건 · CELESTIAL EVENT</div><h2 id="planetTitle"></h2><div id="birthSeed" hidden></div><svg id="lossPreview" viewBox="0 0 560 310" role="img" aria-label="천체 소실 과정" hidden></svg><div id="planetText"></div><button id="planetConfirm" class="primary" autofocus>확인</button></dialog><footer>비공식 팬 프로젝트 · 외부 이미지 미사용 · 성계 생성 시 Groq, Gemini 또는 선택적 OpenAI API 이용 · 브라우저 저장은 기기별로 유지됩니다<br>규칙 기반 시뮬레이션 v0.5.28 · Groq / Gemini / 선택적 OpenAI 키워드 생성 · 세부 확률 및 비용은 게임용 모형입니다</footer></main>
+<dialog id="planetDialog" aria-labelledby="planetTitle" aria-describedby="planetText"><div class="eyebrow">천체 사건 · CELESTIAL EVENT</div><h2 id="planetTitle"></h2><div id="birthSeed" hidden></div><svg id="lossPreview" viewBox="0 0 560 310" role="img" aria-label="천체 소실 과정" hidden></svg><div id="planetText"></div><button id="planetConfirm" class="primary" autofocus>확인</button></dialog><footer>비공식 팬 프로젝트 · 외부 이미지 미사용 · 성계 생성 시 Groq, Gemini 또는 선택적 OpenAI API 이용 · 브라우저 저장은 기기별로 유지됩니다<br>규칙 기반 시뮬레이션 v0.5.29 · Groq / Gemini / 선택적 OpenAI 키워드 생성 · 세부 확률 및 비용은 게임용 모형입니다</footer></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), esc=x=>displayGreek(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), fmt=n=>Math.round(n).toLocaleString('ko-KR'), agefmt=n=>{n=Math.round(n);if(n<1e8)return fmt(n)+'년';let a=Math.floor(n/1e8),b=Math.floor(n%1e8/1e4),d=n%1e4;return fmt(a)+'억'+(b?' '+fmt(b)+'만':'')+(d?' '+fmt(d):'')+' 년'};
@@ -2215,10 +2215,91 @@ function equipmentEffect(type){
  return '공격력 보조'
 }
 function plainEquipmentName(value){return String(value??'').replace(/\s*\([^()]*\)|\s*（[^（）]*）/g,'').replace(/[()（）]/g,'').trim()}
+// v0.5.29: prefer coherent cultural naming, rather than random cross-language compounds.
+const EQUIPMENT_CULTURES=[
+ ['zh','중국 문화',/삼국지|삼국연의|三國志|三國演義|서유기|봉신연의|수호지|중국|중화|도교|chinese|three kingdoms|journey to the west/i,/^(?:관우|제갈량|조조|유비|장비|손권|여포|조운|사마의|손오공|저팔계|사오정|나타|여와|복희|반고|태상노군|이랑신|용왕)$/i],
+ ['ja','일본 문화',/일본|일본어|신토|신도 신화|고사기|古事記|日本神話|일본서기|japanese|shinto|kojiki/i,/^(?:와다츠미|와타츠미|오와다츠미|오와타츠미|watatsumi|綿津見|아마테라스|스사노오|츠쿠요미|쓰쿠요미|이자나기|이자나미|이나리|오오쿠니누시|오쿠니누시|라이진|후진|카구츠치|호오리|토요타마히메|도요타마히메|야마타노오로치)$/i],
+ ['ko','한국 문화',/한국|조선|고구려|백제|신라|고려|단군|한반도|korean/i,/^(?:단군|환웅|환인|주몽|바리공주|처용|연오랑|세오녀|자청비|해모수|이순신)$/i],
+ ['gr','그리스 문화',/그리스|헬레니즘|greek|hellenic/i,/^(?:제우스|헤라|포세이돈|아테나|아폴론|아르테미스|아프로디테|헤르메스|헤파이스토스|디오니소스|데메테르|페르세포네|하데스|헤카테|니케|셀레네|헬리오스|가이아|닉스)$/i],
+ ['la','로마 문화',/로마|라틴|roman|latin/i,/^(?:유피테르|유노|넵투누스|미네르바|베누스|마르스|메르쿠리우스|불카누스|디아나|베스타|야누스|사투르누스|플루토|솔 인빅투스)$/i],
+ ['no','고대 북유럽 문화',/북유럽|노르드|바이킹|norse|viking/i,/^(?:오딘|토르|로키|프레이야|프레이르|발드르|티르|헤임달|스카디|헬|이둔|시프|뇨르드|펜리르|요르문간드)$/i],
+ ['eg','고대 이집트 문화',/이집트|egyptian|egypt/i,/^(?:라|아문|아몬|오시리스|이시스|호루스|아누비스|토트|세트|하토르|바스테트|세크메트|마아트|프타|누트|게브|네프티스|소베크)$/i],
+ ['sa','인도 산스크리트 문화',/인도 신화|힌두|베다|산스크리트|라마야나|마하바라타|hindu|sanskrit|vedic|indian mythology/i,/^(?:시바|비슈누|브라흐마|크리슈나|인드라|아그니|바루나|수리야|두르가|락슈미|사라스바티|가네샤|칼리|하누만|라마|아르주나|카르나)$/i],
+ ['ga','아일랜드 게일 문화',/아일랜드|게일|켈트|irish|gaelic|celtic/i,/^(?:루그|루흐|다그다|모리안|모리건|브리기드|쿠 훌린|쿠훌린|누아다|마나난)$/i],
+ ['fa','페르시아 문화',/페르시아|이란|샤나메|조로아스터|persian|iranian|shahnameh/i,/^(?:아후라 마즈다|앙그라 마이뉴|미트라|아나히타|로스탐|잠시드|시무르그)$/i],
+ ['ar','아랍어권 문화',/아랍|아라비아|천일야화|arabic|arabian|arabian nights/i,/^(?:신드바드|알라딘|알리바바)$/i],
+ ['fr','프랑스 문화',/프랑스|프랑스어|french|france/i,null],
+ ['de','독일 문화',/독일|독일어|german|germany/i,null],
+ ['es','스페인어권 문화',/스페인|스페인어|spanish|spain/i,null],
+ ['ru','러시아 문화',/러시아|러시아어|russian|russia/i,null]
+];
+// Rows: semantic category, Korean rendering, original-language word, literal meaning.
+// Names from these words are invented equipment titles, not claims of historical artifacts.
+const EQUIPMENT_CULTURE_WORDS={
+ gr:[['light','포스','φῶς','빛'],['fire','피르','πῦρ','불'],['water','탈라사','θάλασσα','바다'],['water','휘도르','ὕδωρ','물'],['wind','아네모스','ἄνεμος','바람'],['sky','아스테르','ἀστήρ','별'],['sky','우라노스','οὐρανός','하늘'],['dark','스키아','σκιά','그림자'],['life','조에','ζωή','생명'],['time','크로노스','χρόνος','시간'],['force','뒤나미스','δύναμις','힘'],['ice','크뤼오스','κρύος','추위'],['light','아이글레','αἴγλη','광채']],
+ la:[['light','룩스','Lux','빛'],['fire','이그니스','Ignis','불'],['water','마레','Mare','바다'],['water','아쿠아','Aqua','물'],['wind','벤투스','Ventus','바람'],['sky','아스트룸','Astrum','별'],['dark','움브라','Umbra','그림자'],['life','비타','Vita','생명'],['time','템푸스','Tempus','시간'],['force','비스','Vis','힘'],['ice','글라키에스','Glacies','얼음'],['light','루멘','Lumen','광채']],
+ no:[['light','료스','ljós','빛'],['fire','엘드르','eldr','불'],['water','마르','marr','바다'],['water','바튼','vatn','물'],['wind','빈드르','vindr','바람'],['sky','스탸르나','stjarna','별'],['dark','나트','nótt','밤'],['life','리프','líf','생명'],['time','티드','tíð','시간'],['force','마그누','magn','힘'],['ice','이스','íss','얼음'],['light','솔','sól','태양']],
+ eg:[['light','아크','ꜣḫ','광휘와 관련된 영적 존재'],['sky','페트','pt','하늘'],['water','무','mw','물'],['life','앙크','ꜥnḫ','생명'],['force','세켐','sḫm','힘'],['force','헤카','ḥkꜣ','마법'],['dark','두아트','dwꜣt','저승'],['light','라','rꜥ','태양신']],
+ sa:[['light','죠티스','jyotis','빛'],['fire','아그니','agni','불'],['water','잘라','jala','물'],['water','사무드라','samudra','바다'],['wind','바유','vāyu','바람'],['sky','타라','tārā','별'],['dark','타마스','tamas','어둠'],['life','프라나','prāṇa','생명의 숨'],['time','칼라','kāla','시간'],['force','샥티','śakti','힘'],['ice','히마','hima','눈과 추위'],['light','테자스','tejas','광휘']],
+ ga:[['light','솔라스','solas','빛'],['fire','틴너','tine','불'],['water','무르','muir','바다'],['water','이슈커','uisce','물'],['wind','게흐','gaoth','바람'],['sky','레울','réalt','별'],['dark','도르허','dorchadas','어둠'],['life','바하','beatha','생명'],['time','암','am','시간'],['force','네르트','neart','힘'],['ice','오가르','oighear','얼음']],
+ fa:[['light','누르','نور','빛'],['fire','아타시','آتش','불'],['water','다르야','دریا','바다'],['water','아브','آب','물'],['wind','바드','باد','바람'],['sky','세타레','ستاره','별'],['dark','샤브','شب','밤'],['life','잔','جان','생명'],['time','자만','زمان','시간'],['force','니루','نیرو','힘'],['ice','야흐','یخ','얼음']],
+ ar:[['light','누르','نور','빛'],['fire','나르','نار','불'],['water','바흐르','بحر','바다'],['water','마','ماء','물'],['wind','리흐','ريح','바람'],['sky','나즘','نجم','별'],['dark','라일','ليل','밤'],['life','하야트','حياة','생명'],['time','자만','زمان','시간'],['force','쿠와','قوة','힘'],['ice','탈즈','ثلج','눈']],
+ fr:[['light','뤼미에르','Lumière','빛'],['fire','푀','Feu','불'],['water','메르','Mer','바다'],['water','오','Eau','물'],['wind','방','Vent','바람'],['sky','에투알','Étoile','별'],['dark','옹브르','Ombre','그림자'],['life','비','Vie','생명'],['time','탕','Temps','시간'],['force','포르스','Force','힘'],['ice','글라스','Glace','얼음']],
+ de:[['light','리히트','Licht','빛'],['fire','포이어','Feuer','불'],['water','메어','Meer','바다'],['water','바서','Wasser','물'],['wind','빈트','Wind','바람'],['sky','슈테른','Stern','별'],['dark','샤텐','Schatten','그림자'],['life','레벤','Leben','생명'],['time','차이트','Zeit','시간'],['force','크라프트','Kraft','힘'],['ice','아이스','Eis','얼음']],
+ es:[['light','루스','Luz','빛'],['fire','푸에고','Fuego','불'],['water','마르','Mar','바다'],['water','아구아','Agua','물'],['wind','비엔토','Viento','바람'],['sky','에스트레야','Estrella','별'],['dark','솜브라','Sombra','그림자'],['life','비다','Vida','생명'],['time','티엠포','Tiempo','시간'],['force','푸에르사','Fuerza','힘'],['ice','이엘로','Hielo','얼음']],
+ ru:[['light','스베트','Свет','빛'],['fire','오곤','Огонь','불'],['water','모레','Море','바다'],['water','보다','Вода','물'],['wind','베테르','Ветер','바람'],['sky','즈베즈다','Звезда','별'],['dark','텐','Тень','그림자'],['life','지즌','Жизнь','생명'],['time','브레먀','Время','시간'],['force','실라','Сила','힘'],['ice','료드','Лёд','얼음']],
+ ko:[['light','빛','빛','빛'],['fire','불꽃','불꽃','불꽃'],['water','물결','물결','물결'],['water','바다','바다','바다'],['wind','바람','바람','바람'],['sky','별빛','별빛','별빛'],['dark','그림자','그림자','그림자'],['life','숨결','숨결','생명의 숨'],['time','세월','세월','시간'],['force','벼락','벼락','벼락'],['ice','서리','서리','서리']]
+};
+const EQUIPMENT_JAPANESE_WORDS={light:[['히카리','光','빛'],['카가야키','輝き','광채']],fire:[['호노오','炎','불꽃'],['히','火','불']],water:[['시오','潮','조수'],['우미','海','바다'],['미즈','水','물']],wind:[['카제','風','바람'],['아라시','嵐','폭풍']],sky:[['호시','星','별'],['소라','空','하늘']],dark:[['야미','闇','어둠'],['카게','影','그림자']],life:[['이노치','命','생명']],time:[['토키','時','시간']],force:[['치카라','力','힘'],['카미나리','雷','번개']],ice:[['코오리','氷','얼음'],['유키','雪','눈']]};
+const EQUIPMENT_JAPANESE_TYPES={검:['츠루기','剣'],장검:['츠루기','剣'],대검:['오다치','大太刀'],단검:['탄토','短刀'],카타나:['카타나','刀'],창:['야리','槍'],장창:['야리','槍'],활:['유미','弓'],장궁:['유미','弓'],방패:['타테','盾'],갑옷:['요로이','鎧'],거울:['카가미','鏡'],오브:['타마','珠'],수정구:['타마','珠'],치유수정:['타마','珠'],부적:['후다','札'],두루마리:['마키모노','巻物'],부채:['오오기','扇'],지팡이:['츠에','杖'],반지:['유비와','指輪'],종:['스즈','鈴'],북:['타이코','太鼓'],피리:['후에','笛'],인장:['인','印'],망토:['코로모','衣']};
+function equipmentCulture(w,theme=s.theme){
+ const k=String(w.concept||'').normalize('NFKC').trim(),t=String(theme||'').normalize('NFKC').trim();
+ const explicit=EQUIPMENT_CULTURES.filter(x=>x[2].test(t)),byKeyword=EQUIPMENT_CULTURES.filter(x=>x[3]?.test(k));
+ if(explicit.length===1)return explicit[0];
+ if(byKeyword.length===1&&(!explicit.length||explicit.some(x=>x[0]===byKeyword[0][0])))return byKeyword[0];
+ if(explicit.some(x=>x[0]==='zh')&&typeof THREE_KINGDOMS_KEYWORDS!=='undefined'&&THREE_KINGDOMS_KEYWORDS.includes(k))return EQUIPMENT_CULTURES[0];
+ return null
+}
+function equipmentSemantic(w,attr){
+ const k=String(w.concept||'');
+ if(/와다츠미|와타츠미|watatsumi|綿津見|포세이돈|넵투누스|바루나|뇨르드|마나난/i.test(k))return 'water';
+ if(/아마테라스|헬리오스|아폴론|수리야|아문|^라$/.test(k))return 'light';
+ if(/스사노오|후진/.test(k))return 'wind';
+ if(/제우스|토르|인드라|라이진/.test(k))return 'force';
+ if(/아그니|카구츠치/.test(k))return 'fire';
+ if(/하데스|아누비스|닉스|^헬$/.test(k))return 'dark';
+ return ({화염:'fire',빙결:'ice',전격:'force',수류:'water',바람:'wind',중력:'force',시간:'time',공간:'sky',음파:'wind',암흑:'dark','빛·색채':'light',생명:'life','결정·물질':'force',정신:'life',붕괴:'dark',참격:'force',관통:'force',사격:'sky',충격:'force','카오스 에너지':'dark',에너지:'sky'})[attr]||'sky'
+}
+function culturalEquipmentIdentity(w,row,attr,mod,used,culture){
+ if(!culture)return null;
+ const [id,label]=culture,semantic=equipmentSemantic(w,attr),choices=[];
+ const add=(name,en,meaning,source=null)=>{if(name&&!choices.some(v=>v.name===name))choices.push({name,en,meaning,source})};
+ if(id==='zh'){
+  const special={관우:['청룡','青龍'],장비:['흑룡','黑龍'],조조:['천위','天威'],제갈량:['와룡','臥龍'],조운:['백룡','白龍'],여포:['비장','飛將'],유비:['인덕','仁德'],손권:['벽해','碧海']}[w.concept];
+  const symbols=[...(special?[special]:[]),[mod[2],mod[3]],['천명','天命'],['성휘','星輝'],['현광','玄光'],['영월','靈月'],['운룡','雲龍'],['벽옥','碧玉'],['태허','太虛'],['진성','辰星']];
+  for(const [ko,han] of symbols)add(ko+(row.sino||''),han+(row.han||''),ko+'의 상징을 반영한 '+row.type+'의 창작 명칭');
+ }else if(id==='ja'){
+  const exact=/^(?:와다츠미|와타츠미|오와다츠미|오와타츠미|watatsumi|綿津見)$/i.test(w.concept||'');
+  if(exact&&['오브','수정구','치유 수정'].includes(row.type))add('시오미츠타마','塩盈珠','조수를 차오르게 하는 일본 신화의 보주에서 이름을 따왔다','https://kotobank.jp/word/潮満つ珠-516971');
+  const word=EQUIPMENT_JAPANESE_WORDS[semantic]||EQUIPMENT_JAPANESE_WORDS.sky,type=EQUIPMENT_JAPANESE_TYPES[row.type];
+  if(exact&&type)add('와다츠미노 '+type[0],'綿津見の'+type[1],'바다의 신 와다츠미를 모티브로 지은 '+row.type+'의 창작 명칭');
+  for(const [ko,native,meaning] of [...word,...EQUIPMENT_JAPANESE_WORDS.sky,...EQUIPMENT_JAPANESE_WORDS.light,...EQUIPMENT_JAPANESE_WORDS.water])add(type?ko+'노 '+type[0]:ko,type?native+'の'+type[1]:native,meaning+'을 모티브로 한 창작 장비명');
+ }else {
+  const words=EQUIPMENT_CULTURE_WORDS[id]||[],preferred=words.filter(x=>x[0]===semantic);
+  for(const [,ko,native,meaning] of [...preferred,...words.filter(x=>x[0]!==semantic)])add(id==='ko'?ko+' '+row.type:ko,id==='ko'?native+' '+row.type:native,meaning+'을 뜻하는 표현에서 따온 창작 장비명');
+ }
+ const selected=choices.find(v=>!used.has(v.name))||choices[0];if(!selected)return null;
+ let {name,en,meaning,source}=selected;
+ if(used.has(name)){let n=2;while(used.has(name+' '+n))n++;name+=' '+n;en+=' '+n}
+ return {name,en,meaning,source,culture:id,cultureLabel:label}
+}
 function createPersonalEquipment(w,previous=null){
- const type=previous?.type||equipmentType(w),row=EQUIPMENT_CATALOG.find(e=>e.type===type)||(type==='악기'?{type,loan:'인스트루먼트',en:'Instrument',sino:'악기',han:'樂器'}:{type,loan:'인스트루먼트',en:'Instrument'});
+ const culture=equipmentCulture(w),wadatsumi=culture?.[0]==='ja'&&/^(?:와다츠미|와타츠미|오와다츠미|오와타츠미|watatsumi|綿津見)$/i.test(w.concept||'');
+ const type=previous?.type||(wadatsumi&&['버퍼','디버퍼','방어막 서포터','힐러','생존형 딜포터','올라운더'].includes(w.role)?'오브':equipmentType(w)),row=EQUIPMENT_CATALOG.find(e=>e.type===type)||(type==='악기'?{type,loan:'인스트루먼트',en:'Instrument',sino:'악기',han:'樂器'}:{type,loan:'인스트루먼트',en:'Instrument'});
  const attr=warriorAttackLabel(w),mods=EQUIPMENT_MODIFIERS[attr]||EQUIPMENT_MODIFIERS['에너지'],mod=equipmentPick(mods,w,'equipment-modifier-v2');
  const used=new Set(s.warriors.filter(v=>v!==w).map(v=>v.equipment?.name).filter(Boolean));
+ const localized=culturalEquipmentIdentity(w,row,attr,mod,used,culture);
+ if(localized){const energy=attr.endsWith('에너지')?attr:attr+' 에너지';return {...previous,name:plainEquipmentName(localized.name),en:localized.en,type,effect:previous?.effect||equipmentEffect(type),lore:localized.en+' · '+localized.meaning+'\n'+energy+'를 운용하는 '+w.name+'의 전용 '+type,createdAt:previous?.createdAt??s.age,canonical:false,nameVersion:3,nameForm:'cultural',culture:localized.culture,...(localized.source?{nameSource:localized.source}:{})}}
  let form=smallHash(w.id,'equipment-form-v2')<.25?'proper':row.sino&&smallHash(w.id,'equipment-language-v2')<.45?'sino':'loan';
  let name='',en='',meaning='';
  if(form==='sino'){name=mod[2]+row.sino;en=mod[3]+row.han;meaning=mod[2]+'과 '+row.type+'의 결합'}
@@ -2237,7 +2318,7 @@ function migratePersonalEquipmentNames(){
  for(const w of s.warriors){
   const e=w.equipment;if(!e)continue;
   if(e.name){const name=plainEquipmentName(e.name);if(name)e.name=name}
-  if(e.canonical||e.nameVersion===2||s.solarEasterEgg)continue;
+  if(e.canonical||s.solarEasterEgg||e.nameVersion===3||e.nameVersion===2&&!equipmentCulture(w))continue;
   w.equipment=createPersonalEquipment(w,e);
  }
 }
