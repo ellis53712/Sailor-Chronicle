@@ -52,7 +52,7 @@ function walk(node, parent, key) {
     out.push({text,line:node.loc.start.line});
   }
   for (const [k,v] of Object.entries(node)) {
-    if (['loc','start','end','raw','value','quasis'].includes(k)) continue;
+    if (['loc','start','end','raw','quasis'].includes(k) || (node.type === 'Literal' && k === 'value')) continue;
     if (v && typeof v === 'object') walk(v,node,k);
   }
 }
@@ -153,9 +153,9 @@ def self_test():
     assert review_line(k, "정신 에너지 축적을 진행합니다.")[0][1] == "정신 에너지 축적합니다."
     assert not candidate("제우스")
     assert not candidate("⟪값⟫ 행성이 소실되었습니다.")
-    sample = "<p>천체 관측 안내</p><script>const x='생명체가 탄생했습니다.'; const y=\x60<div>문명이 발전했습니다.</div>\x60;</script>"
+    sample = "<p>천체 관측 안내</p><script>const x='생명체가 탄생했습니다.'; const y=\x60<div>문명이 발전했습니다.</div>\x60; const obj={text:'천체가 관측되었습니다.'};</script>"
     found = [v for _, v in extract(sample)]
-    assert all(t in found for t in ["천체 관측 안내", "생명체가 탄생했습니다.", "문명이 발전했습니다."])
+    assert all(t in found for t in ["천체 관측 안내", "생명체가 탄생했습니다.", "문명이 발전했습니다.", "천체가 관측되었습니다."])
     print("7 self-checks passed")
 
 def main():
