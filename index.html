@@ -62,7 +62,7 @@
 <div id="game" hidden><section class="panel"><div class="row between"><div><div id="system" class="eyebrow"></div><div class="age" id="age"></div><small id="era"></small></div><div id="status" class="status" aria-live="polite"></div></div><div class="controls" style="margin-top:14px"><button id="play" class="primary">▶ 진행</button><button id="pause">Ⅱ 일시정지</button><select id="speed" aria-label="배속"><option value="1">1배속</option><option value="2">2배속</option><option value="5">5배속</option><option value="10">10배속</option><option value="100">100배속</option></select><button id="next">다음 사건</button><button id="nextChoice">다음 선택지</button><input id="target" type="number" min="0" step="1" placeholder="목표 연령 (년)" style="width:150px"><button id="until">지정 시점까지</button></div><small id="rate"></small></section>
 <section id="choice" class="panel choice" hidden aria-live="polite"><div class="eyebrow">자동 일시정지 · DECISION</div><h2 id="choiceTitle"></h2><p id="choiceText"></p><div id="battleFormation" hidden></div><div id="options"></div></section>
 <div class="layout"><div><section class="panel"><div class="row between"><h2>행성계 관측</h2><div class="row sky-controls"><button id="skyMinus" type="button" aria-label="축소">−</button><button id="skyReset" type="button" aria-label="확대 초기화">100%</button><button id="skyPlus" type="button" aria-label="확대">+</button></div></div><small class="sky-hint">목록의 천체 이름을 누르면 관측 위치로 이동 · 확대 후 드래그 · 소형 천체 터치 시 이름 표시 · 관측 전 회색</small><svg id="sky" viewBox="0 0 560 310" role="img" aria-label="성계 궤도 개념도"></svg><div id="skyTooltip" role="tooltip" hidden></div><small class="sky-hint">● 행성　◇ 왜행성　● 위성　▪ 소행성　☄ 혜성 · 궤도 개념도</small><div id="stars" class="scroll"></div><div id="planets" class="scroll"></div><details class="celestial-count-section"><summary id="minorBodySummary">왜행성·위성·소행성·혜성</summary><small id="minorBodyCount" class="celestial-count-line"></small><div id="minorBodies" class="scroll"></div></details><details class="celestial-count-section"><summary id="lostBodySummary">소실 천체 기록</summary><small id="lostBodyCount" class="celestial-count-line"></small><div id="lostBodies" class="scroll"></div></details></section><section class="panel"><h2>성계 현황</h2><div id="stats" class="stats"></div><p class="muted">공용 에너지 비용은 성계 에너지에서 먼저 차감하고 부족분은 크리스탈 에너지에서 차감<br>인공 전사 및 외교 유지비는 성계 에너지만 사용</p><div id="details" class="notice"></div><section id="kingdomSection" hidden><h3>독자 왕국</h3><div id="kingdoms"></div></section><div id="crystalNames"></div><details class="equipment-record"><summary>전용 무기 및 도구</summary><div id="equipmentNames"></div></details></section></div><div><section class="panel"><div class="row between"><h2>세일러 전사</h2><small id="counts"></small></div><div id="warriors" class="scroll"></div></section><section class="panel"><h2>외교 및 보조 성계</h2><div id="allies"></div></section><section class="panel" id="localPoliticsSection" hidden><h2>성계 내 국가 관계</h2><div id="localPolitics" class="scroll"></div><details><summary>행성 간 전쟁 기록</summary><div id="localWarRecords" class="scroll"></div></details></section><section class="panel"><h2>외부 세력</h2><div id="foreign" class="scroll"></div><details><summary>접촉 세력 기록</summary><div id="factionCatalog" class="scroll"></div></details></section><section class="panel"><h2>연구 및 관리</h2><div class="controls"><button id="warriorTraining" hidden>전사 육성</button><button id="culture" hidden>문화 교류</button><button id="research" hidden>인공 전사 연구</button><button id="migration" hidden>행성 이주</button><button id="purify" hidden>정화</button><button id="time" hidden>시간 여행</button><button id="rebuild" hidden>세계 복원</button></div><div id="operations" class="notice"></div><div id="branches" class="scroll"></div></section><details class="panel namebook"><summary>세계관 용어 사전</summary><p class="muted">세계관 개념과 게임 규칙을 설명합니다<br>천체·인물의 명칭 유래는 각 기록에서 확인할 수 있습니다</p><input id="nameSearch" type="search" placeholder="용어, 영문, 키워드, 분류 검색" aria-label="세계관 용어 검색"><div id="namebook" class="scroll"></div></details><section class="panel"><h2>전투 기록</h2><div id="wars" class="scroll"></div></section><section class="panel"><div class="row between"><h2>우주 연대기</h2><small>최근 80개 표시</small></div><div id="history" class="scroll"></div></section></div></div></div>
-<dialog id="planetDialog" aria-labelledby="planetTitle" aria-describedby="planetText"><div class="eyebrow">천체 사건 · CELESTIAL EVENT</div><h2 id="planetTitle"></h2><div id="birthSeed" hidden></div><svg id="lossPreview" viewBox="0 0 560 310" role="img" aria-label="천체 소실 과정" hidden></svg><div id="planetText"></div><button id="planetConfirm" class="primary" autofocus>확인</button></dialog><footer>비공식 팬 프로젝트 · 외부 이미지 미사용 · 성계 생성 시 Groq, Gemini 또는 선택적 OpenAI API 이용 · 브라우저 저장은 기기별로 유지됩니다<br>규칙 기반 시뮬레이션 v0.5.80 · Groq / Gemini / 선택적 OpenAI 키워드 생성 · 세부 확률 및 비용은 게임용 모형입니다</footer></main>
+<dialog id="planetDialog" aria-labelledby="planetTitle" aria-describedby="planetText"><div class="eyebrow">천체 사건 · CELESTIAL EVENT</div><h2 id="planetTitle"></h2><div id="birthSeed" hidden></div><svg id="lossPreview" viewBox="0 0 560 310" role="img" aria-label="천체 소실 과정" hidden></svg><div id="planetText"></div><button id="planetConfirm" class="primary" autofocus>확인</button></dialog><footer>비공식 팬 프로젝트 · 외부 이미지 미사용 · 성계 생성 시 Groq, Gemini 또는 선택적 OpenAI API 이용 · 브라우저 저장은 기기별로 유지됩니다<br>규칙 기반 시뮬레이션 v0.5.81 · Groq / Gemini / 선택적 OpenAI 키워드 생성 · 세부 확률 및 비용은 게임용 모형입니다</footer></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), esc=x=>displayGreek(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), fmt=n=>Math.round(n).toLocaleString('ko-KR'), agefmt=n=>{n=Math.round(n);if(n<1e8)return fmt(n)+'년';let a=Math.floor(n/1e8),b=Math.floor(n%1e8/1e4),d=n%1e4;return fmt(a)+'억'+(b?' '+fmt(b)+'만':'')+(d?' '+fmt(d):'')+' 년'};
@@ -2157,51 +2157,32 @@ function planetarySurveyComplete(){
 const CULTURE_TARGET=100;
 // v0.5.80: rare resonance with a cultural symbol predating its astronomical discovery.
 const ANCIENT_SYMBOL_RESONANCE={minimumStage:7,minimumHistory:100000,minimumDistance:3,chance:.01,minimumReserve:85,maximumReserve:95};
-const ANCIENT_SYMBOLS=[
- ['하늘',['하늘','천공','창공','대기','바람','폭풍','sky','heaven','wind','storm']],
- ['바다',['바다','대양','해양','심해','물','물결','sea','ocean','water']],
- ['저승',['저승','명계','사후세계','죽음','underworld','afterlife','death']],
- ['생명',['생명','자연','대지','태양','달','빛','불','life','nature','earth','sun','moon','light','fire']],
- ['시간과 질서',['시간','공간','운명','창조','파멸','재생','time','space','fate','creation','destruction','rebirth']]
-];
-const ANCIENT_MYTH_SYMBOLS=[
- ['하늘',['우라노스','우라누스','제우스','유피테르','누트','아누','인드라','uranus','zeus','jupiter']],
- ['바다',['포세이돈','넵투누스','넵튠','뇨르드','에기르','란','바루나','마나난','오오와타츠미','poseidon','neptune']],
- ['저승',['하데스','플루토','오시리스','아누비스','에레쉬키갈','네르갈','야마','hades','pluto','osiris','anubis']],
- ['생명',['가이아','데메테르','케레스','아마테라스','라','수리야','헬리오스','셀레네','gaia','demeter','amaterasu','helios']],
- ['시간과 질서',['크로노스','마아트','테미스','네메시스','우르드','베르단디','스쿨드','chronos','maat','themis']]
-];
-function ancientSymbolDomain(concept,theme){
- const k=String(concept||'').normalize('NFKC').trim().toLowerCase().replace(/\s+/g,'');
- const myth=/(?:신화|신격|신들의|신들|myth|deities|gods|goddesses)/i.test(String(theme||''));
- for(const [domain,words] of ANCIENT_SYMBOLS.concat(myth?ANCIENT_MYTH_SYMBOLS:[]))if(words.some(w=>w.replace(/\s+/g,'')===k))return domain;
- return null
-}
+// Any existing theme keyword may become culturally influential; no intrinsically superior keywords.
 function inheritedSymbolCandidate(b){
  const r=ANCIENT_SYMBOL_RESONANCE;
  if(s.solarEasterEgg||s.dead||s.starLost||constellationLocked()||!s.civ||s.stage<r.minimumStage||!s.starSeedIntact||!b?.formed||b.lost||!b.seedIntact||!Number.isFinite(b.namedAt)||b.namedAt!==s.age||b.guarded||celestialGuardians(b).length)return null;
  if(!Number.isFinite(s.namedAt)||b.namedAt-s.namedAt<r.minimumHistory)return null;
- const domain=ancientSymbolDomain(b.concept,s.theme);if(!domain)return null;
+ const keyword=typeof b.concept==='string'?b.concept.trim():'';if(!keyword)return null;
  const p=observationProfile(b);
  if(p.home||p.host||p.localMoon||!Number.isFinite(p.distance)||p.distance<r.minimumDistance)return null;
- return domain
+ return keyword
 }
 function inheritAncientSymbolCulture(b,record){
- const domain=inheritedSymbolCandidate(b);if(!domain)return false;
+ const keyword=inheritedSymbolCandidate(b);if(!keyword)return false;
  const rolls=s.ancientSymbolRolls||(s.ancientSymbolRolls={});if(Object.hasOwn(rolls,b.id))return false;
  const r=ANCIENT_SYMBOL_RESONANCE,success=smallHash(b.id,'ancient-symbol-resonance-v1')<r.chance;
- rolls[b.id]={age:s.age,domain,success};if(!success)return false;
+ rolls[b.id]={age:s.age,keyword,success};if(!success)return false;
  const reserve=k=>r.minimumReserve+(r.maximumReserve-r.minimumReserve)*smallHash(b.id,k);
  record.unconscious=Math.max(record.unconscious,reserve('ancient-unconscious-v1'));
  record.symbolism=Math.max(record.symbolism,reserve('ancient-symbolism-v1'));
- record.inheritedSymbol={domain,age:s.age,unconscious:Math.floor(record.unconscious),symbolism:Math.floor(record.symbolism)};
- log(b.name+': '+domain+'에 대해 오래도록 축적된 정신 에너지가 새로 명명된 천체와 공명했습니다.');
+ record.inheritedSymbol={keyword,age:s.age,unconscious:Math.floor(record.unconscious),symbolism:Math.floor(record.symbolism)};
+ log(b.name+': 성계의 문화 속에서 오랫동안 큰 의미를 지녀 온 ‘'+keyword+'’의 정신 에너지가 새로 명명된 천체와 공명했습니다.');
  return true
 }
 function inheritedSymbolBirthNote(w){
  if(w.reincarnations||!w.inheritedSymbolBirth)return [];
- const q=w.inheritedSymbolBirth;
- return ['탄생 경로: 고대 상징의 공명',q.domain+'에 대해 오래도록 축적된 정신 에너지가 수호성과 연결되면서 각성이 앞당겨졌습니다.']
+ const q=w.inheritedSymbolBirth,keyword=q.keyword||w.concept||q.domain;
+ return ['탄생 경로: 고대 상징의 공명','성계의 문화 속에서 오랫동안 큰 의미를 지녀 온 ‘'+keyword+'’의 정신 에너지가 수호성과 연결되면서 각성이 앞당겨졌습니다.']
 }
 function cultureMinimum(b){return [CULTURE_TARGET,CULTURE_TARGET]}
 function cultureRates(b){
