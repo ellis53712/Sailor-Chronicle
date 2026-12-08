@@ -36,18 +36,32 @@
 #allies .diplomacy-relation{display:block;margin-top:1.5em;line-height:1.5}
 #battleFormation{margin:12px 0 16px}.formation-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;align-items:stretch}.formation-slot{min-width:0;padding:8px 4px;border:1px solid var(--line);border-radius:9px;background:var(--bg);text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;overflow-wrap:anywhere}.formation-slot.leader{border-color:var(--gold)}.formation-slot .emblem{width:36px;height:36px;margin:0;flex:none}.formation-slot .slot-empty{display:grid;place-items:center;width:36px;height:36px;color:var(--muted)}.formation-slot strong,.formation-slot small{font-size:11px;line-height:1.4}.formation-slot select{width:100%;min-width:0;max-width:100%;padding:5px 2px;font-size:11px}.formation-tip{margin:10px 0 0;font-size:13px;line-height:1.6}.formation-tip p{margin:5px 0}.formation-tip ul{margin:5px 0;padding-left:1.4em}.formation-tip li{margin:5px 0}.formation-slot.ko{opacity:.55}@media(max-width:380px){.formation-grid{gap:3px}.formation-slot{padding:6px 2px}.formation-slot strong,.formation-slot small,.formation-slot select{font-size:10px}.formation-slot .emblem{width:28px;height:28px}}
 
-/* Life-cycle notice: returning seed dissipates; reincarnating seed gathers light. */
+/* Life-cycle notice: ordinary return, rebirth stamp, grasp and shattering. */
 #birthSeed .seed-life-fx{position:relative;width:112px;height:104px;display:grid;place-items:center;isolation:isolate}
 .seed-life-fx .birth-seed{position:relative;z-index:1;filter:drop-shadow(0 0 9px currentColor)}
 .seed-life-fx .seed-particle{position:absolute;left:50%;top:50%;width:4px;height:4px;background:currentColor;border-radius:50%;box-shadow:0 0 8px currentColor;opacity:0}
 .seed-life-fx.seed-return .birth-seed{animation:seed-return-v1 2s ease-in-out forwards}
 .seed-life-fx.seed-return .seed-particle{animation:seed-scatter-v1 2s ease-out forwards}
-.seed-life-fx.seed-reborn .birth-seed{animation:seed-reborn-v1 1.6s ease-out both}
-.seed-life-fx.seed-reborn .seed-particle{animation:seed-gather-v1 1.6s ease-out both}
+.seed-life-fx.seed-reborn .seed-stamp-base{grid-area:1/1;animation:birth-glyph-stamp-v3 .65s cubic-bezier(.65,.04,.92,.5) both;transform-origin:center}
+.seed-life-fx.seed-reborn .seed-stamp-light{grid-area:1/1;pointer-events:none;animation:birth-glyph-sweep-v2 .85s ease-in-out .65s both;z-index:2}
+.seed-stamp-light .birth-seed{filter:brightness(2.4) saturate(.15) drop-shadow(0 0 3px #fff)}
+#birthSeed .seed-life-fx.seed-captured,#birthSeed .seed-life-fx.seed-shatter{width:170px;height:112px}
+.seed-life-scene{display:block;width:100%;height:100%;overflow:visible}
+.seed-grasp-hand{animation:seed-hand-reach-v1 1.7s ease-in-out both}
+.seed-grasp-gem{animation:seed-hand-take-v1 1.7s ease-in-out both}
+.seed-grasp-finger{transform-box:view-box;transform-origin:var(--pivot);animation:seed-finger-close-v1 1.7s ease-in-out both}
+.seed-shatter-whole{transform-box:fill-box;transform-origin:center;animation:seed-shatter-whole-v1 1.55s linear both}
+.seed-shatter-crack{animation:seed-shatter-crack-v1 1.55s linear both}
+.seed-shard{transform-box:fill-box;transform-origin:center;animation:seed-shard-fly-v1 1.55s cubic-bezier(.17,.66,.37,1) both}
+@keyframes seed-hand-reach-v1{0%,12%{transform:translateX(95px)}44%,70%{transform:translateX(0)}100%{transform:translateX(24px)}}
+@keyframes seed-hand-take-v1{0%,70%{transform:translateX(0)}100%{transform:translateX(24px)}}
+@keyframes seed-finger-close-v1{0%,44%{transform:rotate(var(--open))}67%,100%{transform:rotate(0deg)}}
+@keyframes seed-shatter-whole-v1{0%,26%{opacity:1;transform:translateX(0)}32%{transform:translateX(-1.5px)}38%{transform:translateX(1.5px)}44%{opacity:1;transform:translateX(0);filter:brightness(2)}45%,100%{opacity:0;transform:translateX(0)}}
+@keyframes seed-shatter-crack-v1{0%,25%{opacity:0}39%,44%{opacity:1}45%,100%{opacity:0}}
+@keyframes seed-shard-fly-v1{0%,44%{opacity:0;transform:translate(0,0) rotate(0deg)}45%{opacity:1;transform:translate(0,0) rotate(0deg)}70%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--spin)) scale(.4)}}
+@media(prefers-reduced-motion:reduce){.seed-stamp-base,.seed-grasp-hand,.seed-grasp-gem,.seed-grasp-finger,.seed-shatter-whole,.seed-shatter-crack,.seed-shard{animation:none!important}.seed-stamp-light,.seed-shatter-whole,.seed-shatter-crack,.seed-shard{display:none}.seed-grasp-hand,.seed-grasp-gem{transform:translateX(24px)}}
 @keyframes seed-return-v1{0%{opacity:1;transform:scale(1)}30%{opacity:1;transform:scale(1.18);filter:brightness(1.8) drop-shadow(0 0 16px currentColor)}100%{opacity:0;transform:translateY(-24px) scale(.12)}}
 @keyframes seed-scatter-v1{0%,20%{opacity:0;transform:translate(-50%,-50%) scale(.3)}40%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.2)}}
-@keyframes seed-reborn-v1{0%{opacity:0;transform:scale(.15)}65%{opacity:1;transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}
-@keyframes seed-gather-v1{0%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy)))}25%{opacity:1}85%,100%{opacity:0;transform:translate(-50%,-50%) scale(.2)}}
 @media(prefers-reduced-motion:reduce){.seed-life-fx .birth-seed,.seed-life-fx .seed-particle{animation:none!important}.seed-life-fx.seed-return .birth-seed{opacity:.45}}
 .equipment-record,.battle-turn-record,.celestial-count-section{font-size:14px}
 #lostBodies .entry{font-size:14px}
@@ -78,7 +92,7 @@
 <div id="game" hidden><section class="panel"><div class="row between"><div><div id="system" class="eyebrow"></div><div class="age" id="age"></div><small id="era"></small></div><div id="status" class="status" aria-live="polite"></div></div><div class="controls" style="margin-top:14px"><button id="play" class="primary">▶ 진행</button><button id="pause">Ⅱ 일시정지</button><select id="speed" aria-label="배속"><option value="1">1배속</option><option value="2">2배속</option><option value="5">5배속</option><option value="10">10배속</option><option value="100">100배속</option></select><button id="next">다음 사건</button><button id="nextChoice">다음 선택지</button><input id="target" type="number" min="0" step="1" placeholder="목표 연령 (년)" style="width:150px"><button id="until">지정 시점까지</button></div><small id="rate"></small></section>
 <section id="choice" class="panel choice" hidden aria-live="polite"><div class="eyebrow">자동 일시정지 · DECISION</div><h2 id="choiceTitle"></h2><p id="choiceText"></p><div id="battleFormation" hidden></div><div id="options"></div></section>
 <div class="layout"><div><section class="panel"><div class="row between"><h2>행성계 관측</h2><div class="row sky-controls"><button id="skyMinus" type="button" aria-label="축소">−</button><button id="skyReset" type="button" aria-label="확대 초기화">100%</button><button id="skyPlus" type="button" aria-label="확대">+</button></div></div><small class="sky-hint">목록 이름과 관측 천체를 눌러 서로 이동 · 확대 후 드래그 · 관측 전 회색</small><svg id="sky" viewBox="0 0 560 310" role="img" aria-label="성계 궤도 개념도"></svg><div id="skyTooltip" role="tooltip" hidden></div><small class="sky-hint">● 행성　◇ 왜행성　● 위성　▪ 소행성　☄ 혜성 · 궤도 개념도</small><div id="stars" class="scroll"></div><div id="planets" class="scroll"></div><div id="minorBodies"><details class="celestial-count-section" id="minor-section-dwarf"><summary id="minor-summary-dwarf">왜행성</summary><div id="minor-list-dwarf" class="scroll"></div></details><details class="celestial-count-section" id="minor-section-moon"><summary id="minor-summary-moon">위성</summary><div id="minor-list-moon" class="scroll"></div></details><details class="celestial-count-section" id="minor-section-asteroid"><summary id="minor-summary-asteroid">소행성</summary><div id="minor-list-asteroid" class="scroll"></div></details><details class="celestial-count-section" id="minor-section-comet"><summary id="minor-summary-comet">혜성</summary><div id="minor-list-comet" class="scroll"></div></details></div><details class="celestial-count-section"><summary id="lostBodySummary">소실 천체 기록</summary><small id="lostBodyCount" class="celestial-count-line"></small><div id="lostBodies" class="scroll"></div></details></section><section class="panel"><h2>성계 현황</h2><div id="stats" class="stats"></div><p class="muted">공용 에너지 비용은 성계 에너지에서 먼저 차감하고 부족분은 크리스탈 에너지에서 차감<br>인공 전사 및 외교 유지비는 성계 에너지만 사용</p><div id="details" class="notice"></div><section id="kingdomSection" hidden><h3>독자 왕국</h3><div id="kingdoms"></div></section><div id="crystalNames"></div><details class="equipment-record"><summary>전용 무기 및 도구</summary><div id="equipmentNames"></div></details></section></div><div><section class="panel"><div class="row between"><h2>세일러 전사</h2><small id="counts"></small></div><div id="warriors" class="scroll"></div></section><section class="panel"><h2>외교 및 보조 성계</h2><div id="allies"></div></section><section class="panel" id="localPoliticsSection" hidden><h2>성계 내 국가 관계</h2><div id="localPolitics" class="scroll"></div><details><summary>행성 간 전쟁 기록</summary><div id="localWarRecords" class="scroll"></div></details></section><section class="panel"><h2>외부 세력</h2><div id="foreign" class="scroll"></div><details><summary>접촉 세력 기록</summary><div id="factionCatalog" class="scroll"></div></details></section><section class="panel"><h2>연구 및 관리</h2><div class="controls"><button id="warriorTraining" hidden>전사 육성</button><button id="culture" hidden>문화 교류</button><button id="research" hidden>인공 전사 연구</button><button id="migration" hidden>행성 이주</button><button id="purify" hidden>정화</button><button id="time" hidden>시간 여행</button><button id="rebuild" hidden>세계 복원</button></div><div id="operations" class="notice"></div><div id="branches" class="scroll"></div></section><details class="panel namebook"><summary>세계관 용어 사전</summary><p class="muted">세계관 개념과 게임 규칙을 설명합니다<br>천체·인물의 명칭 유래는 각 기록에서 확인할 수 있습니다</p><input id="nameSearch" type="search" placeholder="용어, 영문, 키워드, 분류 검색" aria-label="세계관 용어 검색"><div id="namebook" class="scroll"></div></details><section class="panel"><h2>전투 기록</h2><div id="wars" class="scroll"></div></section><section class="panel"><div class="row between"><h2>우주 연대기</h2><small>최근 80개 표시</small></div><div id="history" class="scroll"></div></section></div></div></div>
-<dialog id="planetDialog" aria-labelledby="planetTitle" aria-describedby="planetText"><div class="eyebrow">천체 사건 · CELESTIAL EVENT</div><h2 id="planetTitle"></h2><div id="birthSeed" hidden></div><svg id="lossPreview" viewBox="0 0 560 310" role="img" aria-label="천체 소실 과정" hidden></svg><div id="planetText"></div><button id="planetConfirm" class="primary" autofocus>확인</button></dialog><footer>비공식 팬 프로젝트 · 외부 이미지 미사용 · 성계 생성 시 Groq, Gemini 또는 선택적 OpenAI API 이용 · 브라우저 저장은 기기별로 유지됩니다<br>규칙 기반 시뮬레이션 v0.6.14 · Groq / Gemini / 선택적 OpenAI 키워드 생성 · 세부 확률 및 비용은 게임용 모형입니다</footer></main>
+<dialog id="planetDialog" aria-labelledby="planetTitle" aria-describedby="planetText"><div class="eyebrow">천체 사건 · CELESTIAL EVENT</div><h2 id="planetTitle"></h2><div id="birthSeed" hidden></div><svg id="lossPreview" viewBox="0 0 560 310" role="img" aria-label="천체 소실 과정" hidden></svg><div id="planetText"></div><button id="planetConfirm" class="primary" autofocus>확인</button></dialog><footer>비공식 팬 프로젝트 · 외부 이미지 미사용 · 성계 생성 시 Groq, Gemini 또는 선택적 OpenAI API 이용 · 브라우저 저장은 기기별로 유지됩니다<br>규칙 기반 시뮬레이션 v0.6.15 · Groq / Gemini / 선택적 OpenAI 키워드 생성 · 세부 확률 및 비용은 게임용 모형입니다</footer></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), esc=x=>displayGreek(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), fmt=n=>Math.round(n).toLocaleString('ko-KR'), agefmt=n=>{n=Math.round(n);if(n<1e8)return fmt(n)+'년';let a=Math.floor(n/1e8),b=Math.floor(n%1e8/1e4),d=n%1e4;return fmt(a)+'억'+(b?' '+fmt(b)+'만':'')+(d?' '+fmt(d):'')+' 년'};
@@ -2954,7 +2968,7 @@ function birthNoticeMarkup(w,reveal='legacy'){
   rows.push('<dt class="birth-key">'+esc(key)+'</dt><dd class="birth-value">'+(key==='테마 컬러'?themeColorMarkup(w.color,w):esc(value))+'</dd>')
  }
  const details='<dl class="birth-grid">'+rows.join('')+'</dl>'+notes.map(note=>'<div class="birth-note">'+note+'</div>').join('');
- return '<div class="birth-intro">'+esc(intro)+'</div>'+(reveal==='seed'||awakeningPending(w)?details:reveal==='glyph'?birthGlyphRevealMarkup(w)+'<div class="birth-reveal-details">'+details+'</div>':warriorGlyphMarkup(w,true)+details)
+ return '<div class="birth-intro">'+esc(intro)+'</div>'+(reveal==='seed'||reveal==='reborn'||awakeningPending(w)?details:reveal==='glyph'?birthGlyphRevealMarkup(w)+'<div class="birth-reveal-details">'+details+'</div>':warriorGlyphMarkup(w,true)+details)
 }
 function birthSubject(name){const last=String(name).charCodeAt(String(name).length-1);return last>=0xac00&&last<=0xd7a3?((last-0xac00)%28?'이':'가'):'이(가)'}
 function birthNoticeText(w){if(awakeningPending(w))return [w.name+birthSubject(w.name)+' '+(w.reincarnations?'새로운 생으로 환생했습니다.':'새로운 생명으로 태어났습니다.'),'성계 연령: '+agefmt(w.born),sailorAgeLabel(w),'수호성: '+w.body,'상태: 미각성',(warriorPersonalCrystal(w)?'특수 크리스탈':'스타 시드')+'의 힘은 아직 잠들어 있습니다. 14~18세 사이에 각성합니다.'].join('\n');return ['축하합니다! '+w.name+birthSubject(w.name)+' '+(w.artificial?'창조되었습니다.':Number.isFinite(w.awakenedAt)?(w.reincarnations?'다시 각성했습니다.':'각성했습니다.'):w.reincarnations?'새로운 생으로 환생했습니다.':'탄생했습니다.'),'성계 연령: '+agefmt(w.born),...(!w.artificial&&!w.foreign&&!w.nonSailor?[sailorAgeLabel(w)]:[]),...(w.civilianName?['이름: '+w.civilianName]:[]),'수호성: '+(w.artificial?'없음 · 인공 전사':w.body),...exceptionalBirthNotes(w),...inheritedSymbolBirthNote(w),'전사 유형: '+(w.nonSailor?'지구의 수호자 · 세일러 전사 아님':w.artificial?'인공 전사 · '+(w.artType||'기술형'):w.constellation?'성좌 전사':'정규 세일러 전사'),...(w.constellation?['연결 항성: '+(w.constellationLinks||[]).map(a=>a.name).join(', '),'수호성의 상징을 매개로 다른 항성들과 유기적으로 연결되었습니다. 별들을 하나의 성좌로 묶는 매트릭스 컬처의 힘이 깨어나 성좌 전사가 탄생했습니다.','이 성계에는 다른 정규 세일러 전사가 탄생하지 않습니다.']:[]),...(royalTitle(w)?['왕족 지위: '+royalTitle(w)]:[]),'전사 속성: '+warriorAttribute(w),'공격 속성: '+(warriorAttackLabel(w)),'핵심 키워드: '+w.concept,'핵심 능력: '+warriorCoreAbility(w),'테마 컬러: '+themeColorLabel(w.color,w),...(w.equipment?['전용 장비: '+w.equipment.name,'장비 효과: '+w.equipment.effect]:[]),...crystalList().filter(c=>c.holderId===w.id).map(c=>'특수 크리스탈: '+c.name),...(s.solarEasterEgg&&w.name==='턱시도 가면'&&s.solarChapter>=2&&!goldenCrystalBloomed()?['골든 크리스탈: 미개화']:[]),'전력 등급: '+grade(w.g),'역할: '+w.family+' / '+w.role,'일반 자질: '+w.tags.join(', '),'희귀 자질: '+w.rare,'전투력: '+combatScoreLabel(w),...(w.attribute==='카오스'?['극희귀 속성 · 카오스 진영 소속을 의미하지 않음']:[])].join('\n')}
@@ -2990,10 +3004,9 @@ function animateBirthSeedSolid(svg,color,pending,draw=birthSeedSolidFrame){
 }
 function birthRevealMode(p,w){
  if(p?.type!=='warriorBirth'||!w||w.artificial||w.nonSailor)return null;
- if(awakeningPending(w))return 'seed';
+ if(awakeningPending(w))return w.reincarnations?'reborn':'seed';
  if(Number.isFinite(w.awakenedAt)||(!s.solarEasterEgg&&/각성/.test(p.title||'')))return 'glyph';
- // Fixed solar history has no separate adolescent event or generated glyph.
- if(s.solarEasterEgg&&w.reincarnations)return null;
+ if(w.reincarnations)return 'reborn';
  return 'seed'
 }
 function renderBirthReveal(p,w,seed,body){
@@ -3002,7 +3015,9 @@ function renderBirthReveal(p,w,seed,body){
  if(birthRevealState===s&&birthRevealPending===p)return true;
  birthRevealState=s;birthRevealPending=p;
  delete seed.dataset.lifeKey;seed.hidden=mode==='glyph';
- if(mode!=='glyph'){
+ if(mode==='reborn'){
+  seed.innerHTML=lifeSeedMarkup({kind:'reborn',color:w.color,warriorId:w.id})
+ }else if(mode!=='glyph'){
   const owner=bloom?s.warriors.find(v=>v.id===p.extra?.warriorId):w,crystal=warriorPersonalCrystal(owner);
   const useCrystal=bloom||!!crystal,color=warriorHex(bloom?(p.extra?.color||crystal?.color||'#dce7ff'):(crystal?.color||w.color)),draw=useCrystal?crystalSolidFrame:birthSeedSolidFrame;
   seed.innerHTML='<div class="birth-awakening-seed" style="--birth-color:'+color+'"><svg class="birth-seed" viewBox="0 0 46 46" role="img" aria-label="'+(useCrystal?'입체 라운드 브릴리언트 컷 특수 크리스탈':'입체 12면체 스타 시드')+'">'+draw(color,.28)+'</svg></div>';animateBirthSeedSolid(seed.querySelector('svg'),color,p,draw)
@@ -4888,7 +4903,7 @@ function nextEventCore(){if(s.dead||s.pending)return false;repairRecoverySchedul
  else if(r<.23){peacefulGrowth()}else if(r<.43){if(!externalContact())peacefulGrowth()}else if(r<.53&&s.stage>=10&&normal().length){foreignArt()}else if(r<.61){peacefulGrowth()}else if(r<.68&&artMethod()&&s.artStamp!==artMethod().stamp){requestArt()}else if(r<.8&&s.civ&&s.allies.some(a=>a.aux&&!a.hostile)&&roll(.08)){let a=pick(s.allies.filter(a=>a.aux&&!a.hostile));offer('auxCrisis','보조 성계 관계 갈등',a.name+' 성계가 에너지 공유 조건의 재협상을 요구한다',[['talk','공유 조건 재협상'],['free','독립 인정'],['force','강경 대응']],{ally:a.name})}else if(r<.87&&s.stage>=10){s.artResearch++;log('스타 시드 및 크리스탈 연구가 발전했다')}else if(r<.92&&s.corruption&&(rare('창생')||activeCrystalCount())){requestPurify()}else if(r<.95&&s.damage&&recoveryPlan().possible){requestRebuild()}else if(r<.97&&!regularBorn().length&&s.civ&&s.events%12===0){awakening()}else if(r<.985&&s.warriors.some(w=>w.artificial&&!w.alive&&w.core)&&s.energy>=150){let w=s.warriors.find(w=>w.artificial&&!w.alive&&w.core);offer('repair','인공 전사 복원',w.name+'의 코어가 보존되었다\n공용 에너지 150 필요',[['yes','복원'],['no','보류']],{id:w.id})}else peacefulGrowth();}checkEnd();schedule();return true}
 function schedule(){if(solarScriptActive()){s.next=Math.min(solarNextAge(),nextMissionAge());return}preparePrimitiveRecovery();let boundary=eraBoundary();let forming=s.stage===1&&(s.planetPlan.length||s.planets.some(p=>!p.formed));let interval=!s.civ&&s.stage>=4&&!live().length?1e6:forming?1e6:s.stage<5?Infinity:Math.max(15,Math.floor(baseRate()*(3+rnd()*8)));s.next=Math.min(boundary,s.age+interval,s.starLife,nextNamingAge(),nextMoonAge(),Number.isFinite(s.natureNext)?Math.max(s.age,s.natureNext):Infinity,civilizationRecoveryAge(),primitiveRecoveryAge(),lifeRebirthAge(),shadowLiberationAge(),s.civ&&s.stage>=5&&Number.isFinite(s.namingAwakenAt)?Math.max(s.age,s.namingAwakenAt):Infinity,externalColonyAge(),nextCultureAge(),nextMinorFormationAge(),nextMissionAge(),nextSailorLifeAge(),nextIntelligenceAge(),nextTrainingAge(),nextDestructiveRevoltAge(),nextMajorCultureReviewAge());if(s.starLost)s.next=s.age;}
 // v0.4.22: collect actual life-state transitions after each event/decision, not on load.
-function lifeSnapshot(){return {state:s,age:s.age,solarChapter:s.solarChapter,warriors:new Map(s.warriors.map(w=>[w.id,{alive:w.alive,infant:!!w.saturnInfant,stolen:!!w.seedStolenBy,reincarnations:w.reincarnations||0}]))}}
+function lifeSnapshot(){return {state:s,age:s.age,solarChapter:s.solarChapter,warriors:new Map(s.warriors.map(w=>[w.id,{alive:w.alive,infant:!!w.saturnInfant,stolen:!!w.seedStolenBy,lost:warriorSeedExtinguished(w),reincarnations:w.reincarnations||0}]))}}
 function returnedSeedNarrative(name,natural=false){
  return natural?'오랜 생을 마친 '+name+'의 스타 시드는 갤럭시 콜드론으로 돌아갔습니다. 그곳에서 새로운 생명으로 태어날 날을 기다립니다.':name+'의 스타 시드는 은하의 바다를 건너 갤럭시 콜드론으로 돌아갔습니다. 그 빛은 영원히 꺼진 것이 아니라, 고요한 순환 속에서 다음 환생의 때를 기다립니다.'
 }
@@ -4907,6 +4922,7 @@ function collectLifeNotices(before){
   if(w.alive&&!old&&!(w.reincarnations||0)&&!awakeningPending(w))newborn.push(w);
   if(w.alive&&old&&!old.alive&&(w.reincarnations||0)>old.reincarnations&&!awakeningPending(w))reborn.push(w);
   if(old?.alive&&!w.alive){w.diedAt=s.age;clearMission(w);delete w.awakenAt;if(old.infant){delete w.saturnInfant;delete w.regenerationMatureAt}if(!solarScriptActive()&&!old.infant&&tryInfantRegeneration(w)){kind='reborn'}else{planSailorRebirth(w);kind=w.seedStolenBy?'stolen':w.seedIntact===false?'lost':'return';}}
+  else if(old&&!old.lost&&warriorSeedExtinguished(w))kind='lost';
   else if(!w.alive&&old&&!old.stolen&&w.seedStolenBy)kind='stolen';
   else if(w.alive&&(old&&!old.alive||w.saturnInfant&&!old?.infant)&&w.seedIntact!==false&&!w.seedStolenBy)kind='reborn';
   if(!kind)continue;
@@ -4929,10 +4945,32 @@ function showNextLifeNotice(){
  if(!s.solarEasterEgg&&n.kind==='reborn')stopForWarriorLife();
  celestialNotice(n.title,n.text,'warriorLife');s.pending.extra={life:n,resume:{running:!!planetResume?.running,job:planetResume?.job||null}};return true
 }
+function lifeSeedSolid(n){
+ const w=s?.warriors.find(v=>v.id===n.warriorId),crystal=warriorPersonalCrystal(w),color=warriorHex(n.crystalColor||crystal?.color||n.color),draw=n.crystalColor||crystal?crystalSolidFrame:birthSeedSolidFrame;
+ return {color,shape:draw(color,.28)}
+}
+function lifeSeedGraspMarkup(shape){
+ // Back palm sits behind the gem; four curling fingers and thumb pass in front.
+ const palm='<path d="M160 57 142 57 Q130 44 120 43 L102 39 Q93 37 89 45 L84 59 Q82 71 92 80 L108 91 Q125 99 142 85 L160 83Z" fill="#414053" stroke="#aaa1bd" stroke-width="1.4"/>';
+ const finger=(path,x,y,open)=>'<g class="seed-grasp-finger" style="--pivot:'+x+'px '+y+'px;--open:'+open+'deg"><path d="'+path+'" fill="#71697e" stroke="#c0b4d2" stroke-width="1.1" stroke-linejoin="round"/></g>';
+ const fingers=finger('M113 46 Q105 31 91 25 L75 25 Q67 26 69 33 Q70 37 79 38 L90 40 101 54 Q108 61 113 54Z',113,46,35)+finger('M106 56 Q94 43 81 41 L66 42 Q60 44 62 50 Q64 54 72 54 L83 54 96 64 Q103 69 106 62Z',106,56,20)+finger('M105 65 Q91 56 80 56 L67 58 Q61 61 65 66 Q69 70 79 68 L90 70 100 77 Q107 80 109 73Z',105,65,10)+finger('M109 76 Q94 72 85 73 L76 77 Q71 81 76 85 Q80 87 88 84 L100 87 Q109 89 113 82Z',109,76,-12)+finger('M119 80 Q110 68 100 63 L92 57 Q86 53 82 59 Q79 64 86 70 L98 80 Q108 92 119 88Z',119,80,-40);
+ return '<svg class="seed-life-scene" viewBox="0 0 170 112" aria-hidden="true"><g class="seed-grasp-hand">'+palm+'</g><g class="seed-grasp-gem"><g transform="translate(44 20) scale(1.55)">'+shape+'</g></g><g class="seed-grasp-hand">'+fingers+'</g></svg>'
+}
+function lifeSeedShatterMarkup(shape){
+ const shards=[...shape.matchAll(/<polygon\b[^>]*\/\s*>/g)].map((m,i)=>{
+  const points=m[0].match(/points="([^"]+)"/)?.[1].split(' ').map(p=>p.split(',').map(Number))||[];
+  const x=points.reduce((sum,p)=>sum+p[0],0)/points.length-23,y=points.reduce((sum,p)=>sum+p[1],0)/points.length-23,a=Math.atan2(y,x)+(i%3-1)*.24,r=24+(i%4)*7;
+  return '<g class="seed-shard" style="--dx:'+Math.round(Math.cos(a)*r)+'px;--dy:'+Math.round(Math.sin(a)*r+6)+'px;--spin:'+((i%2?1:-1)*(45+i%5*18))+'deg">'+m[0]+'</g>'
+ }).join('');
+ return '<svg class="seed-life-scene" viewBox="0 0 170 112" aria-hidden="true"><g transform="translate(49 20) scale(1.55)"><g class="seed-shatter-whole">'+shape+'</g><path class="seed-shatter-crack" d="M23 10 19 18 26 24 20 31 24 38 M26 24 33 19 M20 31 14 27" stroke="#fff" stroke-width=".85" fill="none" stroke-linecap="round"/>'+shards+'</g></svg>'
+}
 function lifeSeedMarkup(n){
- const crystal=warriorPersonalCrystal(s?.warriors.find(w=>w.id===n.warriorId)),color=warriorHex(n.crystalColor||crystal?.color||n.color),cls=n.kind==='reborn'?'seed-reborn':n.kind==='stolen'?'seed-captured':'seed-return';
- const particles=n.kind==='stolen'?'':Array.from({length:10},(_,i)=>{const a=i*Math.PI*2/10,r=28+(i%3)*7;return '<i class="seed-particle" style="--dx:'+Math.round(Math.cos(a)*r)+'px;--dy:'+Math.round(Math.sin(a)*r-12)+'px"></i>'}).join('');
- return '<div class="seed-life-fx '+cls+'" style="color:'+color+'" aria-hidden="true">'+(n.crystalColor||crystal?diamondCrystalIcon(color,'birth-seed'):starSeedIcon(color,'birth-seed'))+particles+'</div>'
+ const {color,shape}=lifeSeedSolid(n),icon='<svg class="birth-seed" viewBox="0 0 46 46" aria-hidden="true">'+shape+'</svg>';
+ if(n.kind==='reborn')return '<div class="seed-life-fx seed-reborn" style="color:'+color+'" aria-hidden="true"><div class="seed-stamp-base">'+icon+'</div><div class="seed-stamp-light">'+icon+'</div></div>';
+ if(n.kind==='stolen')return '<div class="seed-life-fx seed-captured" style="color:'+color+'" aria-hidden="true">'+lifeSeedGraspMarkup(shape)+'</div>';
+ if(n.kind==='lost')return '<div class="seed-life-fx seed-shatter" style="color:'+color+'" aria-hidden="true">'+lifeSeedShatterMarkup(shape)+'</div>';
+ const particles=Array.from({length:10},(_,i)=>{const a=i*Math.PI*2/10,r=28+(i%3)*7;return '<i class="seed-particle" style="--dx:'+Math.round(Math.cos(a)*r)+'px;--dy:'+Math.round(Math.sin(a)*r-12)+'px"></i>'}).join('');
+ return '<div class="seed-life-fx seed-return" style="color:'+color+'" aria-hidden="true">'+icon+particles+'</div>'
 }
 function isCelestial(p){return ['shadowLiberationNotice','managementUnlockNotice','managementLossNotice','allySupportFailureNotice','battleOutcomeNotice','kingdomFounded','eventResourceNotice','planetBirth','planetEvent','namingEvent','warriorBirth','solarHistory','crystalBloom','civilizationRecovery','civilizationOrigin','civilizationBreakthrough','evolutionMilestone','warriorLife'].includes(p?.type)}
 function resolve(key){if(!s)return;if(['eventResourceNotice','allySupportFailureNotice'].includes(s.pending?.type)){if(key!=='ok')return;const x=s.pending.extra||{};s.pending=x.nextPending||null;planetResume=x.nextPlanetResume||null;running=!s.dead&&!s.pending&&!!x.resume?.running;job=s.dead||s.pending?null:x.resume?.job||null;showQueuedNotice();render();persist();return}if(['shadowLiberationNotice','managementUnlockNotice','managementLossNotice','battleOutcomeNotice','warriorLife','kingdomFounded'].includes(s.pending?.type)){if(key!=='ok')return;if(s.pending.type==='managementUnlockNotice'){syncManagementAvailability();for(const id of s.pending.extra?.ids||[])if(Object.hasOwn(MANAGEMENT_ACTIONS,id))s.managementAnnounced[id]=true;}const lifeStop=s.pending.type==='warriorLife'&&!s.solarEasterEgg&&s.pending.extra?.life?.kind==='reborn',resume=lifeStop?null:planetResume||s.pending.extra?.resume;if(lifeStop)stopForWarriorLife();planetResume=null;s.pending=null;running=!s.dead&&!!resume?.running;job=s.dead?null:resume?.job||null;if(!showQueuedNotice()&&!s.dead&&s.starLost)checkEnd();render();persist();return}if(s.dead)return;const before=lifeSnapshot(),p=s.pending,ctx=p&&!isCelestial(p)&&p.options.some(o=>o[0]===key)?eventResourceSnapshot(p,key):null;eventResourceContext=ctx;try{resolveCore(key)}finally{eventResourceContext=null}collectLifeNotices(before);if(eventResourceNotice(ctx)){render();persist();return}if(showQueuedNotice()||s.namingNotices?.length||s.lifeNotices?.length||s.pending?.type==='warriorLife'){render();persist()}}
