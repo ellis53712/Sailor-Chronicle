@@ -1846,8 +1846,9 @@ const SOLAR_CHAOS_CHANCE=.001,SOLAR_CHAOS_DELAY=10000;
 function solarArcAge(){let a=SOLAR_ARCS[s.solarArcIndex||0];return s.solarEasterEgg&&s.solarChapter>=2&&s.solarChapter<5&&a?Math.max(s.age,SOLAR_PRESENT+a.offset):Infinity}
 function solarFixedRaid(special){return s.solarEasterEgg&&solarScriptActive()&&(special==='solarArc'||special==='solarShadowRaid')}
 // v0.3.99: user-directed modern solar campaign chronology.
-function solarDeathBattle(x){return !!(s.solarEasterEgg&&x?.faction==='데스 버스터즈'&&x.special==='solarArc'&&!s.solarSaturnRescueDone)}
+function solarDeathBattle(x){return !!(s.solarEasterEgg&&x?.faction==='데스 버스터즈'&&x.special==='solarArc'&&!s.solarSaturnRescueDone&&solarSaturnRescueEligible())}
 // v0.6.124: modern incarnation, age-specific awakening and delayed deployment.
+function solarSaturnRescueEligible(){const w=solarModernWarrior(8);return !!(w?.alive&&!awakeningPending(w)&&!w.seedStolenBy&&w.seedIntact!==false&&solarSortieAllowed(w))}
 const SOLAR_MODERN_LIFE=[
  {indices:[7],born:-19,awake:1,age:20},
  {indices:[0,1,2,3,4],born:-14,awake:0,age:14},
@@ -1860,9 +1861,11 @@ function solarLifeAge(){
  if(!s.solarEasterEgg||s.solarChapter<2||s.solarChapter>=5)return Infinity;
  let times=[];
  for(const p of SOLAR_MODERN_LIFE)for(const i of p.indices){const w=solarModernWarrior(i);if(!w?.solarModernBorn)times.push(SOLAR_PRESENT+p.born);else if(w.alive&&awakeningPending(w)&&w.seedIntact!==false&&!w.seedStolenBy)times.push(w.awakenAt)}
+ const saturn=solarModernWarrior(8);if(saturn?.alive&&saturn.saturnInfant&&saturn.seedIntact!==false&&!saturn.seedStolenBy&&!s.solarSaturnReawakened)times.push(SOLAR_PRESENT+2.25);
  return times.length?Math.max(s.age,Math.min(...times)):Infinity
 }
 function solarLifeEvent(){
+ if(s.age>=SOLAR_PRESENT+2.25&&solarSaturnAwakening())return true;
  const births=[],awakened=[];
  for(const p of SOLAR_MODERN_LIFE)for(const i of p.indices){
   let w=solarModernWarrior(i);
@@ -1884,14 +1887,13 @@ function solarSortieAllowed(w){
  if(awakeningPending(w)||w.saturnInfant)return false;
  if(!s.solarEasterEgg||s.solarChapter<2||!solarThemeRow(w))return true;
  if(Number.isFinite(w.solarSortieAt)&&s.age<w.solarSortieAt)return false;
- if(w.name==='세일러 새턴'&&s.solarChapter<5)return !!s.solarSaturnReawakened;
  return true
 }
 function solarSaturnAwakening(){
  const w=solarModernWarrior(8);if(!w?.alive||!w.saturnInfant||w.seedIntact===false||w.seedStolenBy)return false;
- delete w.saturnInfant;delete w.awakenAt;w.transform='기본';w.hp=100;w.awakenedAt=s.age;w.solarSortieAt=s.age;s.solarSaturnReawakened=true;
+ delete w.saturnInfant;delete w.awakenAt;w.transform='기본';w.hp=100;w.awakenedAt=s.age;w.solarSortieAt=s.age+.25;s.solarSaturnReawakened=true;
  log('토모에 호타루 — 급성장 후 세일러 새턴 재각성');
- celestialNotice('세일러 새턴 재각성','환생 후 급성장한 토모에 호타루가 세일러 새턴의 힘을 되찾았다.\n다가오는 섀도우 갤럭티카와의 전투에 편성할 수 있다.','solarHistory');schedule();return true
+ celestialNotice('세일러 새턴 재각성','환생 후 급성장한 토모에 호타루가 세일러 새턴의 힘을 되찾았다.\n3개월 후 전투에 편성할 수 있다.','solarHistory');schedule();return true
 }
 function solarFutureCheck(){
  if(!s.solarEasterEgg||s.solarChapter<2||s.solarChapter>=5||s.solarFutureBlocked)return false;
@@ -1903,10 +1905,9 @@ function solarFutureCheck(){
 function solarArcEvent(){
  let arc=SOLAR_ARCS[s.solarArcIndex||0];if(!arc)return false;
  if(arc.name==='데드 문 서커스'&&!s.solarGoldenBloomed)return solarGoldenBloom();
- if(arc.name==='섀도우 갤럭티카'&&!s.solarSaturnReawakened&&solarSaturnAwakening())return true;
  let shadow=arc.name==='섀도우 갤럭티카',power=Math.round(arc.power*[.7,1,1.35,1.7][s.diff]);
  touchFaction(registerFaction(arc.name,'enemy'));s.events++;
- if(!battleOffer(arc.name+' 침공',power,arc.name,'카오스',null,shadow?'solarShadowRaid':'solarArc'))return false;
+ if(!battleOffer(arc.name+' 침공',power,arc.name,'카오스',null,shadow?'solarShadowRaid':'solarArc')){s.solarArcIndex=(s.solarArcIndex||0)+1;log(arc.name+' — 출현, 전투 성립 조건 미충족');schedule();return true}
  s.solarArcIndex=(s.solarArcIndex||0)+1;
  if(shadow){let q=shadowState();q.started=true;q.power=power;q.raids=1;shadowCooldown(q)}
  s.pending.text+='\n'+arc.detail;log(arc.name+' — 현대 태양계 침공');schedule();return true
@@ -1923,9 +1924,10 @@ function migrateSolarArcs(){
  }
  if(s.solarModernVersion===1)return;
  s.solarModernVersion=1;
+ if(s.solarChapter>=5)return; // completed timelines retain historical dates and ages
  if(s.solarChapter>=2){
   s.solarEndymionModern=true;
-  for(const p of SOLAR_MODERN_LIFE)for(const i of p.indices){const w=solarModernWarrior(i);if(!w)continue;if(w.alive||i<5||s.solarChapter>=5||i<8&&s.solarOuterReady||i===8&&s.solarSaturnRescueDone){w.solarModernBorn=true;if(w.alive&&!w.saturnInfant){w.born=SOLAR_PRESENT+p.born;w.awakenedAt=Math.min(s.age,SOLAR_PRESENT+p.awake);w.solarSortieAt=Math.min(s.age,w.awakenedAt+.25)}}}
+  for(const p of SOLAR_MODERN_LIFE)for(const i of p.indices){const w=solarModernWarrior(i);if(!w)continue;if(w.alive||i<5||s.solarChapter>=5||i<8&&s.solarOuterReady||i===8&&s.solarSaturnRescueDone){w.solarModernBorn=true;if(i===8&&s.solarSaturnRescueDone){if(w.saturnInfant){w.born=s.age-8;w.solarRapidGrowth=true}continue}if(w.alive&&!w.saturnInfant){w.born=SOLAR_PRESENT+p.born;w.awakenedAt=Math.min(s.age,SOLAR_PRESENT+p.awake);w.solarSortieAt=Math.min(s.age,w.awakenedAt+.25)}}}
   if(s.solarChapter<5)solarFutureCheck();
  }
 }
@@ -2091,6 +2093,7 @@ function solarHistoryEvent(){
   celestialNotice('태양계 수호 전사 각성','행성 수호 전사들과 명왕성의 수호 전사가 각성했다\n지구의 수호자 엔디미온과 골든 크리스탈이 등장했다','solarHistory');chooseRep();schedule();return true
  }
  if(solarLifeAge()<=s.age)return solarLifeEvent();
+ solarFutureCheck();
  if(solarArcAge()<=s.age&&SOLAR_MILESTONES[s.solarChapter]>s.age)return solarArcEvent();
  let chapter=s.solarChapter++;s.events++;
  if(chapter===0){
@@ -4259,7 +4262,7 @@ function birthNoticeMarkup(w,reveal='legacy'){
  return '<div class="birth-intro">'+esc(intro)+'</div>'+(solarEndymionProfile(w)?details:reveal==='seed'||reveal==='reborn'||awakeningPending(w)?details:reveal==='glyph'?birthGlyphRevealMarkup(w)+'<div class="birth-reveal-details">'+details+'</div>':warriorGlyphMarkup(w,true)+details)
 }
 function birthSubject(name){const last=String(name).charCodeAt(String(name).length-1);return last>=0xac00&&last<=0xd7a3?((last-0xac00)%28?'이':'가'):'이(가)'}
-function birthNoticeText(w){if(solarEndymionProfile(w))return [w.name+' — 지구의 수호자','전사 속성: '+warriorAttribute(w),'핵심 키워드: '+w.concept,'테마 컬러: '+themeColorLabel(w.color,w),'특수 크리스탈: '+solarEndymionCrystalState(w)].join('\n');if(awakeningPending(w))return [w.name+birthSubject(w.name)+' '+(w.reincarnations?'새로운 생으로 환생했습니다.':'새로운 생명으로 태어났습니다.'),'성계 연령: '+agefmt(w.born),sailorAgeLabel(w),'수호성: '+w.body,'상태: 미각성',(warriorPersonalCrystal(w)?'특수 크리스탈':'스타 시드')+'의 힘은 아직 잠들어 있습니다. '+(w.solarModernBorn?solarLifePlan(w)?.age+'세에':'14~18세 사이에')+' 각성합니다.'].join('\n');return ['축하합니다! '+w.name+birthSubject(w.name)+' '+(w.artificial?'창조되었습니다.':Number.isFinite(w.awakenedAt)?(w.reincarnations?'다시 각성했습니다.':'각성했습니다.'):w.reincarnations?'새로운 생으로 환생했습니다.':'탄생했습니다.'),'성계 연령: '+agefmt(w.born),...(!w.artificial&&!w.foreign&&!w.nonSailor?[sailorAgeLabel(w)]:[]),...(w.civilianName?['이름: '+w.civilianName]:[]),'수호성: '+(w.artificial?'없음 · 인공 전사':w.body),...exceptionalBirthNotes(w),...inheritedSymbolBirthNote(w),...(Number.isFinite(w.awakenedAt)&&rebirthMemoryText(w)?[rebirthMemoryText(w)]:[]),...(w.artificial?['동력원: '+artWarriorLabel(w),'동력 상태: '+artPowerStatus(w),'동력원 기능: '+ART_POWER_SOURCES[artWarriorSource(w)].detail,...(w.artSourcePlanetId?['동력원 행성: '+bodyLabel(s.planets.find(p=>p.id===w.artSourcePlanetId)||{id:w.artSourcePlanetId})]:[]),'사건당 유지비: 성계 에너지 '+fmt(w.upkeep||0)]:[]),'전사 유형: '+(w.nonSailor?'지구의 수호자 · 세일러 전사 아님':w.artificial?'인공 전사 · '+(w.artType||'기술형'):w.constellation?'성좌 전사':'정규 세일러 전사'),...(w.constellation?['연결 항성: '+(w.constellationLinks||[]).map(a=>a.name).join(', '),'수호성의 상징을 매개로 다른 항성들과 유기적으로 연결되었습니다. 별들을 하나의 성좌로 묶는 매트릭스 컬처의 힘이 깨어나 성좌 전사가 탄생했습니다.','이 성계에는 다른 정규 세일러 전사가 탄생하지 않습니다.']:[]),...(royalTitle(w)?['왕족 지위: '+royalTitle(w)]:[]),'전사 속성: '+warriorAttribute(w),'공격 속성: '+(warriorAttackLabel(w)),'핵심 키워드: '+w.concept,'테마 컬러: '+themeColorLabel(w.color,w),...(w.equipment?['전용 장비: '+w.equipment.name,'장비 효과: '+w.equipment.effect]:[]),...crystalList().filter(c=>c.holderId===w.id).map(c=>'특수 크리스탈: '+c.name),...(s.solarEasterEgg&&w.name==='턱시도 가면'&&s.solarChapter>=2&&!goldenCrystalBloomed()?['골든 크리스탈: 미개화']:[]),'전력 등급: '+grade(w.g),'전투 타입: '+w.role,...(w.role==='C-Type'?['소환수 특화: '+summonActionKind(w)]:w.role==='F-Type'?['일반 공격: '+(finisherNormalFactor(w)>0?'미약':'없음')]:[]),'일반 자질: '+w.tags.join(', '),'희귀 자질: '+w.rare,...(chaosSpecialAttack(w)?['특공: 카오스 ×2.5']:[]),'전투력: '+combatScoreLabel(w),...(w.attribute==='카오스'?['극희귀 속성 · 카오스 진영 소속을 의미하지 않음']:[])].join('\n')}
+function birthNoticeText(w){if(solarEndymionProfile(w))return [w.name+' — 지구의 수호자','전사 속성: '+warriorAttribute(w),'핵심 키워드: '+w.concept,'테마 컬러: '+themeColorLabel(w.color,w),'특수 크리스탈: '+solarEndymionCrystalState(w)].join('\n');if(awakeningPending(w))return [w.name+birthSubject(w.name)+' '+(w.reincarnations?'새로운 생으로 환생했습니다.':'새로운 생명으로 태어났습니다.'),'성계 연령: '+agefmt(w.born),sailorAgeLabel(w),'수호성: '+w.body,'상태: 미각성',(warriorPersonalCrystal(w)?'특수 크리스탈':'스타 시드')+'의 힘은 아직 잠들어 있습니다. '+(w.solarModernBorn&&solarLifePlan(w)?solarLifePlan(w).age+'세에':'14~18세 사이에')+' 각성합니다.'].join('\n');return ['축하합니다! '+w.name+birthSubject(w.name)+' '+(w.artificial?'창조되었습니다.':Number.isFinite(w.awakenedAt)?(w.reincarnations?'다시 각성했습니다.':'각성했습니다.'):w.reincarnations?'새로운 생으로 환생했습니다.':'탄생했습니다.'),'성계 연령: '+agefmt(w.born),...(!w.artificial&&!w.foreign&&!w.nonSailor?[sailorAgeLabel(w)]:[]),...(w.solarModernBorn&&Number.isFinite(w.solarSortieAt)&&s.age<w.solarSortieAt?['전투 편성: 각성 3개월 후 가능']:[]),...(w.civilianName?['이름: '+w.civilianName]:[]),'수호성: '+(w.artificial?'없음 · 인공 전사':w.body),...exceptionalBirthNotes(w),...inheritedSymbolBirthNote(w),...(Number.isFinite(w.awakenedAt)&&rebirthMemoryText(w)?[rebirthMemoryText(w)]:[]),...(w.artificial?['동력원: '+artWarriorLabel(w),'동력 상태: '+artPowerStatus(w),'동력원 기능: '+ART_POWER_SOURCES[artWarriorSource(w)].detail,...(w.artSourcePlanetId?['동력원 행성: '+bodyLabel(s.planets.find(p=>p.id===w.artSourcePlanetId)||{id:w.artSourcePlanetId})]:[]),'사건당 유지비: 성계 에너지 '+fmt(w.upkeep||0)]:[]),'전사 유형: '+(w.nonSailor?'지구의 수호자 · 세일러 전사 아님':w.artificial?'인공 전사 · '+(w.artType||'기술형'):w.constellation?'성좌 전사':'정규 세일러 전사'),...(w.constellation?['연결 항성: '+(w.constellationLinks||[]).map(a=>a.name).join(', '),'수호성의 상징을 매개로 다른 항성들과 유기적으로 연결되었습니다. 별들을 하나의 성좌로 묶는 매트릭스 컬처의 힘이 깨어나 성좌 전사가 탄생했습니다.','이 성계에는 다른 정규 세일러 전사가 탄생하지 않습니다.']:[]),...(royalTitle(w)?['왕족 지위: '+royalTitle(w)]:[]),'전사 속성: '+warriorAttribute(w),'공격 속성: '+(warriorAttackLabel(w)),'핵심 키워드: '+w.concept,'테마 컬러: '+themeColorLabel(w.color,w),...(w.equipment?['전용 장비: '+w.equipment.name,'장비 효과: '+w.equipment.effect]:[]),...crystalList().filter(c=>c.holderId===w.id).map(c=>'특수 크리스탈: '+c.name),...(s.solarEasterEgg&&w.name==='턱시도 가면'&&s.solarChapter>=2&&!goldenCrystalBloomed()?['골든 크리스탈: 미개화']:[]),'전력 등급: '+grade(w.g),'전투 타입: '+w.role,...(w.role==='C-Type'?['소환수 특화: '+summonActionKind(w)]:w.role==='F-Type'?['일반 공격: '+(finisherNormalFactor(w)>0?'미약':'없음')]:[]),'일반 자질: '+w.tags.join(', '),'희귀 자질: '+w.rare,...(chaosSpecialAttack(w)?['특공: 카오스 ×2.5']:[]),'전투력: '+combatScoreLabel(w),...(w.attribute==='카오스'?['극희귀 속성 · 카오스 진영 소속을 의미하지 않음']:[])].join('\n')}
 let birthRevealPending=null,birthRevealState=null;
 function clearBirthReveal(){birthRevealPending=null;birthRevealState=null}
 // A hexagonal bipyramid: twelve actual triangular faces, projected from 3D each frame.
@@ -5736,7 +5739,7 @@ function solarSaturnRescue(x,ctx,b=null){
  if(!solarDeathBattle(x))return false;
  const saturn=solarModernWarrior(8);if(!saturn?.alive||awakeningPending(saturn)||saturn.seedStolenBy||saturn.seedIntact===false)return false;
  s.solarSaturnRescueDone=true;
- const actions=['파라오 90의 힘에 밀려 태양계 전사들이 패배 직전에 이르렀다.','12세에 각성한 토모에 호타루 — 사일런스 글레이브의 파멸의 힘 발동.','새턴의 희생과 세일러 문의 힘으로 지구는 가까스로 멸망을 피했다.','새턴은 육체를 잃었지만 스타 시드는 보존되어 아기로 다시 환생했다.','환생한 토모에 호타루가 급성장하여 8세가 되었다.'];
+ const actions=['파라오 90의 힘에 밀려 태양계 전사들이 패배 직전에 이르렀다.','12세에 각성한 토모에 호타루 — 사일런스 글레이브의 파멸의 힘 발동.','새턴의 희생과 '+(solarModernWarrior(0)?.alive&&!solarModernWarrior(0).seedStolenBy?'세일러 문의 힘으로':'남은 수호 전사들의 힘으로')+' 지구는 가까스로 멸망을 피했다.','새턴은 육체를 잃었지만 스타 시드는 보존되어 아기로 다시 환생했다.','환생한 토모에 호타루가 급성장하여 8세가 되었다.'];
  const w=saturn;
  if(w){w.saturnInfant=true;w.solarRapidGrowth=true;w.alive=true;w.hp=0;setSharedWarriorSeed(w,true);w.transform='미각성';delete w.awakenedAt;w.reincarnations=(w.reincarnations||0)+1;w.born=s.age-8}
  const units=(b?.units||[]).map(u=>{const v=s.warriors.find(v=>v.id===u.id);if(v&&v!==w){v.hp=Math.max(1,Math.min(30,u.hp));u.hp=v.hp}return {name:u.name,hp:u.hp}});
@@ -6757,7 +6760,7 @@ function lifeNotice(w,kind,solarAncient=false){
  const name=w.name,reborn=kind==='reborn';
  let title=!reborn&&kind==='return'&&w.deathCause==='natural'?'세일러 전사 자연사':reborn&&Number.isFinite(w.regenerationMatureAt)?'특수 재생 · 아기 환생':reborn?'스타 시드의 환생':kind==='stolen'?'스타 시드의 탈취':kind==='lost'?'스타 시드의 상실':'스타 시드의 귀환';
  let body=reborn?(awakeningPending(w)?name+'의 스타 시드가 새로운 생명으로 태어났습니다. 힘은 아직 잠들어 있으며 14~18세 사이에 다시 깨어납니다.':w.saturnInfant?name+'의 스타 시드가 새로운 생명으로 태어났습니다. 아직 어린 육체에 잠든 힘은 재각성의 때를 기다립니다.':name+'의 스타 시드가 새로운 생명으로 깨어났습니다. 꺼진 줄 알았던 빛이 다시 피어나, 새로운 생의 이야기를 시작합니다.\n\n환생: 제 '+((w.reincarnations||0)+1)+'생'):kind==='stolen'?name+'의 육체가 사라지고 스타 시드는 '+w.seedStolenBy+'에 빼앗겼습니다. 스타 시드를 탈환하기 전에는 환생할 수 없습니다.':kind==='lost'?name+'의 육체와 스타 시드의 빛이 사라졌습니다. 보존된 스타 시드가 확인되지 않아 현재 환생할 수 없습니다.':solarAncient?name+'의 육체는 사라졌으나 스타 시드는 은수정의 힘으로 보존되었습니다. 새로운 시대에 다시 태어날 날을 기다립니다.':name+'의 육체는 사라졌지만 스타 시드의 빛은 남아 있습니다.\n\n'+returnedSeedNarrative(name);
- if(title==='특수 재생 · 아기 환생')body=name+'은(는) 자신의 특수한 힘으로 스타 시드를 갤럭시 콜드론에 돌려보내지 않고 아기로 환생했습니다. 14~18세 사이에 힘이 다시 깨어날 때까지 전투에 참가할 수 없습니다.';if(title==='세일러 전사 자연사')body=sailorAgeLabel(w)+'\n\n'+(solarAncient?name+'의 육체는 수명을 다했으나 스타 시드는 은수정의 힘으로 보존되었습니다. 새로운 시대에 다시 태어날 날을 기다립니다.':returnedSeedNarrative(name,true));if(kind==='return'&&w.deathCause&&w.deathCause!=='natural'){title=w.diedBeforeAwakening?'각성 전 사망':'세일러 전사 사망 — '+(GUARDIAN_DEATH_CAUSES[w.deathCause]||'기타');body='사인: '+(GUARDIAN_DEATH_CAUSES[w.deathCause]||'기타')+'\n'+sailorAgeLabel(w)+'\n\n'+(w.diedBeforeAwakening?'전사로 각성하기 전에 생을 마쳤습니다.\n':'')+returnedSeedNarrative(name)}const crystal=warriorPersonalCrystal(w)||(kind==='lost'&&!s.solarEasterEgg?crystalLossHistory(w).find(c=>c.archivedAt===s.age):null);if(crystal&&!s.solarEasterEgg){const crystalWords=t=>t.replace(/스타 시드가/g,'특수 크리스탈이').replace(/스타 시드는/g,'특수 크리스탈은').replace(/스타 시드를/g,'특수 크리스탈을').replace(/스타 시드로/g,'특수 크리스탈로').replace(/스타 시드/g,'특수 크리스탈');title=crystalWords(title);body=crystalWords(body)}return {kind,title,text:body,warriorId:w.id,color:w.color,...(crystal?{crystalColor:crystal.color}:{}),age:s.age,key:w.id+'|'+kind+'|'+s.age+'|'+(w.reincarnations||0)};
+ if(reborn&&w.solarRapidGrowth){title='토모에 호타루 환생 · 급성장';body='환생한 토모에 호타루가 급성장하여 8세가 되었습니다.\n재각성 전까지 전투에 참가할 수 없습니다.'}if(title==='특수 재생 · 아기 환생')body=name+'은(는) 자신의 특수한 힘으로 스타 시드를 갤럭시 콜드론에 돌려보내지 않고 아기로 환생했습니다. 14~18세 사이에 힘이 다시 깨어날 때까지 전투에 참가할 수 없습니다.';if(title==='세일러 전사 자연사')body=sailorAgeLabel(w)+'\n\n'+(solarAncient?name+'의 육체는 수명을 다했으나 스타 시드는 은수정의 힘으로 보존되었습니다. 새로운 시대에 다시 태어날 날을 기다립니다.':returnedSeedNarrative(name,true));if(kind==='return'&&w.deathCause&&w.deathCause!=='natural'){title=w.diedBeforeAwakening?'각성 전 사망':'세일러 전사 사망 — '+(GUARDIAN_DEATH_CAUSES[w.deathCause]||'기타');body='사인: '+(GUARDIAN_DEATH_CAUSES[w.deathCause]||'기타')+'\n'+sailorAgeLabel(w)+'\n\n'+(w.diedBeforeAwakening?'전사로 각성하기 전에 생을 마쳤습니다.\n':'')+returnedSeedNarrative(name)}const crystal=warriorPersonalCrystal(w)||(kind==='lost'&&!s.solarEasterEgg?crystalLossHistory(w).find(c=>c.archivedAt===s.age):null);if(crystal&&!s.solarEasterEgg){const crystalWords=t=>t.replace(/스타 시드가/g,'특수 크리스탈이').replace(/스타 시드는/g,'특수 크리스탈은').replace(/스타 시드를/g,'특수 크리스탈을').replace(/스타 시드로/g,'특수 크리스탈로').replace(/스타 시드/g,'특수 크리스탈');title=crystalWords(title);body=crystalWords(body)}return {kind,title,text:body,warriorId:w.id,color:w.color,...(crystal?{crystalColor:crystal.color}:{}),age:s.age,key:w.id+'|'+kind+'|'+s.age+'|'+(w.reincarnations||0)};
 }
 function collectLifeNotices(before){
  if(!s||before.state!==s||s.age<before.age)return false;
@@ -7111,7 +7114,7 @@ function renderSky(){if(!s)return;collectSkyLossEffects();const positions=new Ma
 function warriorProfileMarkup(w){
  if(solarEndymionProfile(w))return '';
  if(w.alive&&(awakeningPending(w)||w.saturnInfant))return '<div class="warrior-profile"><div>나이: '+fmt(sailorAge(w)??0)+'세</div><div>상태: 성장 중 · 각성 대기</div></div>';
- const status=w.detached?'성계 이탈':w.exiled?'독립':w.alive?(missionActive(w)?'동맹 성계 파견 중 · 귀환까지 '+Math.ceil(w.missionReturnAt-s.age)+'년':w.saturnInfant?(w.solarRapidGrowth?'급성장 · 재각성 대기':'아기 · 재각성 대기'):awakeningPending(w)?'성장 중 · 각성 대기':!solarSortieAllowed(w)?'재각성 대기':w.active===false?'기능 대기':'활동'):'사망';
+ const status=w.detached?'성계 이탈':w.exiled?'독립':w.alive?(missionActive(w)?'동맹 성계 파견 중 · 귀환까지 '+Math.ceil(w.missionReturnAt-s.age)+'년':w.saturnInfant?(w.solarRapidGrowth?'급성장 · 재각성 대기':'아기 · 재각성 대기'):awakeningPending(w)?'성장 중 · 각성 대기':!solarSortieAllowed(w)?'전투 준비 중':w.active===false?'기능 대기':'활동'):'사망';
  const age=!w.artificial&&!w.foreign&&!w.nonSailor?sailorAge(w):null;
  return '<div class="warrior-profile"><div>전사 레벨: '+esc(grade(w.g))+'</div><div>전투 타입: '+combatTypeHelpMarkup(w.role,w)+'</div>'+(w.role==='C-Type'?'<div>소환수 특화: '+esc(summonActionKind(w))+'</div>':w.role==='F-Type'?'<div>일반 공격: '+(finisherNormalFactor(w)>0?'미약':'없음')+'</div>':'')+(!w.artificial&&!w.foreign&&!w.nonSailor?'<div>활동 나이: '+(age===null?'미확인':fmt(age)+'세')+'</div>':'')+(status!=='활동'||w.artificial||w.foreign||w.nonSailor?'<div>상태: '+esc(status)+'</div>':'')+(Number.isFinite(w.awakenedAt)&&rebirthMemoryText(w)?'<div>전생 기억: '+memoryHelpMarkup(rebirthMemoryText(w).slice('전생 기억: '.length))+'</div>':'')+bondProfileMarkup(w)+trainingProfileMarkup(w)+'</div>'
 }
