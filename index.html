@@ -1359,8 +1359,8 @@ function resetColdronIncarnation(w,b){
  const birth=coldronBirthGrade(b,previous.g);
  // Condition the original grade distribution on not matching the old grade.
  const power=Math.round(100*2.5**Math.max(0,birth.g)),tags=combatTypeTags(role[0]);
- const oldTags=Array.isArray(previous.tags)?previous.tags:[],tagChoices=Array.from({length:12},()=>combatTypeTags(role[0]));
- const distinct=tagChoices.find(t=>JSON.stringify(t.slice().sort())!==JSON.stringify(oldTags.slice().sort()))||tags;
+ const oldTags=Array.isArray(previous.tags)?previous.tags:[],pool={'B-Type':['반격','보호'],'N-Type':['집중','관통'],'A-Type':['광역'],'S-Type':['공명','지휘'],'W-Type':['교란','봉인'],'D-Type':['보호'],'H-Type':['회복'],'F-Type':['집중','관통'],'C-Type':['지휘','공명']}[role[0]]||[];
+ const tagChoices=pool.filter(t=>oldTags.length!==1||t!==oldTags[0]);const distinct=role[0]==='J-Type'?tags:tagChoices.length?[pick(tagChoices)]:tags;
  crystalAssignments(); // materialize legacy identities before clearing old attributes
  for(const c of Object.values(s.crystalIdentities||{})){
   if(!c.archived&&(c.currentOwnerId||c.originHolderId)===w.id){c.archived=true;c.archivedAt=s.age;c.archiveReason='콜드론 재생으로 이전 시드 소멸';c.archivedOriginHolderId=c.originHolderId;c.archivedOwnerId=c.currentOwnerId||c.originHolderId;c.archivedOwnerName=w.name;delete c.currentOwnerId;delete c.originHolderId}
