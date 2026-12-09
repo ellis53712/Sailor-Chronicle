@@ -1421,7 +1421,7 @@ function inheritRebirthMemory(w){
  const levels=Object.fromEntries(Object.keys(TRAINING_COURSES).map(k=>[k,Math.round(trainingLevel(w,k)*retain)]));
  w.power=retain===0?initialPower:Math.max(1,Math.round(previousPower*retain));
  w.g=retain===0?w.birthGrade:retain===1?previousGrade:rebirthMemoryGrade(w.power);w.maxGrade=w.g;
- w.training={born:s.age,life:nextLife,levels,cooldownVersion:2};
+ w.training={born:s.age,life:nextLife,levels,cooldownVersion:3};
  if(!s.guardianBonds||typeof s.guardianBonds!=='object'||Array.isArray(s.guardianBonds))s.guardianBonds={};
  for(const other of s.warriors){if(!bondLocal(other)||other.id===w.id)continue;const key=bondKey(w,other);s.guardianBonds[key]=Math.round(bondValue(w,other)*retain)}
  if(w.faith){w.faith.score=clamp((Number(w.faith.score)||0)*retain,0,100);w.faith.lastAt=s.age}
@@ -4037,7 +4037,7 @@ function renderNamingToast(){
 
 // v0.4.93: menu availability and confirmation before newly available actions are displayed.
 const MANAGEMENT_ACTIONS={
- warriorTraining:{label:'전사 육성',detail:'정규 세일러 전사의 전문 훈련을 실시할 수 있습니다. 훈련 기간 1년, 완료 후 재훈련 대기 5년입니다.'},
+ warriorTraining:{label:'전사 육성',detail:'정규 세일러 전사의 전문 훈련을 실시할 수 있습니다. 훈련 기간 6개월, 완료 후 재훈련 대기 6개월입니다.'},
  culture:{label:'문화 교류',detail:'교류 가능한 동맹이 있으며 공용 에너지 80을 확보했습니다.'},
  research:{label:'인공 전사 연구',detail:'연구 조건을 충족하고 공용 에너지 1,000을 확보했습니다.'},
  migration:{label:'행성 이주',detail:'이주 가능한 행성과 출발 문명이 있으며 이주 비용을 확보했습니다.'},
@@ -4347,7 +4347,9 @@ function renderBirthReveal(p,w,seed,body){
 }
 function showNextBirth(training=false){while(s.birthQueue?.length){let id=s.birthQueue.shift(),w=s.warriors.find(x=>x.id===id);if(!w)continue;celestialNotice(w.artificial?'인공 세일러 전사 제작 완료':w.nonSailor?'지구의 수호자 각성':Number.isFinite(w.awakenedAt)?(w.reincarnations?'세일러 전사 재각성':w.constellation?'성좌 전사 각성':'세일러 전사 최초 각성'):w.reincarnations?'스타 시드의 환생':w.constellation?'축하합니다! 성좌 전사 탄생':'축하합니다! 세일러 전사 탄생',birthNoticeText(w),'warriorBirth');s.pending.extra={training,warriorId:w.id,guardianEvent:guardianEventKind(s.pending,w)};return true}return false}
 // v0.5.68: individual, life-bound training with a scheduled completion and cooldown.
-const TRAINING_RULES={duration:1,cooldown:5,cost:100,max:5};
+// v0.6.132: half-year training and half-year cooldown.
+const TRAINING_RULES={duration:.5,cooldown:.5,cost:100,max:5};
+function trainingTimeLabel(years){const months=Math.max(0,Math.ceil(years*12-1e-7));const y=Math.floor(months/12),m=months%12;return (y?y+'년':'')+(y&&m?' ':'')+(m?m+'개월':y?'':'0개월')}
 const TRAINING_COURSES={
  combat:{label:'전투 훈련',effect:'실전 전력 +4%'},
  defense:{label:'방어 훈련',effect:'턴 전투 받는 피해 -4%'},
@@ -4361,7 +4363,15 @@ function trainingUnlocked(){return !!(s&&!s.dead&&!solarScriptActive()&&s.warrio
 function trainingEligible(w){return !!(trainingLocal(w)&&!awakeningPending(w)&&w.alive&&!w.detached&&!w.exiled&&!w.saturnInfant&&!w.seedStolenBy&&w.seedIntact!==false&&!s.starLost&&s.civ&&solarSortieAllowed(w)&&!missionActive(w)&&w.hp>0)}
 function trainingState(w){const t=w?.training;return t&&t.born===w.born&&t.life===(w.reincarnations||0)?t:null}
 // v0.5.69: shorten previously saved cooldowns without changing training progress.
-function migrateTrainingCooldowns(){for(const w of s.warriors||[]){const t=trainingState(w);if(t&&t.cooldownVersion!==2){if(Number.isFinite(t.readyAt))t.readyAt-=35;t.cooldownVersion=2}}for(const n of [...(s.evolutionNotices||[]),...(s.pending?.type==='evolutionMilestone'?[s.pending]:[])])if(n.title==='전사 훈련 완료')n.text=String(n.text||'').replace('재훈련까지 40년','재훈련까지 5년');if(s.pending?.type==='warriorTrainingSelect'||s.pending?.type==='warriorTrainingCourse')s.pending.text=String(s.pending.text||'').replace(/완료 후 (재훈련 대기 )?40년/g,(_,prefix)=>'완료 후 '+(prefix||'')+'5년')}
+function migrateTrainingCooldowns(){
+ for(const w of s.warriors||[]){
+  const t=trainingState(w);if(!t||t.cooldownVersion===3)continue;
+  if(Number.isFinite(t.readyAt))t.readyAt-= (t.cooldownVersion===2?5:40)-TRAINING_RULES.cooldown;
+  t.cooldownVersion=3
+ }
+ for(const n of [...(s.evolutionNotices||[]),...(s.pending?.type==='evolutionMilestone'?[s.pending]:[])])if(n.title==='전사 훈련 완료')n.text=String(n.text||'').replace(/재훈련까지 (?:40|5)년/g,'재훈련까지 6개월');
+ if(['warriorTrainingSelect','warriorTrainingCourse','managementUnlockNotice'].includes(s.pending?.type))s.pending.text=String(s.pending.text||'').replace(/완료 후 (재훈련 대기 )?(?:40|5)년/g,(_,p)=>'완료 후 '+(p||'')+'6개월');
+}
 // v0.6.02: shorten unfinished courses without charging a second fee or replaying completed courses.
 function migrateTrainingDuration(){
  for(const w of s.warriors||[]){
@@ -4369,15 +4379,15 @@ function migrateTrainingDuration(){
   if(a&&Number.isFinite(a.startedAt))a.endAt=Math.min(a.endAt,a.startedAt+TRAINING_RULES.duration)
  }
  if(!s.dead&&!s.starLost)s.next=Math.min(s.next,nextTrainingAge());
- if(['warriorTrainingSelect','warriorTrainingCourse','managementUnlockNotice'].includes(s.pending?.type))s.pending.text=String(s.pending.text||'').replace(/훈련 (기간 )?10년/g,(_,p)=>'훈련 '+(p||'')+'1년');
+ if(['warriorTrainingSelect','warriorTrainingCourse','managementUnlockNotice'].includes(s.pending?.type))s.pending.text=String(s.pending.text||'').replace(/훈련 (기간 )?(?:10|1)년/g,(_,p)=>'훈련 '+(p||'')+'6개월');
 }
 function trainingLevel(w,k){const n=trainingState(w)?.levels?.[k];return Number.isFinite(n)?Math.max(0,Math.min(TRAINING_RULES.max,Math.floor(n))):0}
 function trainingActiveSession(w){const t=trainingState(w),a=t?.session;return a&&Object.hasOwn(TRAINING_COURSES,a.course)&&Number.isFinite(a.endAt)?a:null}
 function trainingStatus(w){
  const t=trainingState(w),a=trainingActiveSession(w);
  if(!trainingEligible(w))return '훈련 불가';
- if(a)return TRAINING_COURSES[a.course].label+' 중 · '+Math.max(0,Math.ceil(a.endAt-s.age))+'년 남음';
- if(Number.isFinite(t?.readyAt)&&t.readyAt>s.age)return '재훈련 대기 · '+Math.ceil(t.readyAt-s.age)+'년';
+ if(a)return TRAINING_COURSES[a.course].label+' 중 · '+trainingTimeLabel(a.endAt-s.age)+' 남음';
+ if(Number.isFinite(t?.readyAt)&&t.readyAt>s.age)return '재훈련 대기 · '+trainingTimeLabel(t.readyAt-s.age);
  if(Object.keys(TRAINING_COURSES).every(k=>trainingLevel(w,k)>=TRAINING_RULES.max))return '모든 과정 최대 숙련';
  return '훈련 가능'
 }
@@ -4389,21 +4399,21 @@ function trainingCanStart(w,k){
 function trainingSummary(w){return Object.keys(TRAINING_COURSES).map(k=>TRAINING_COURSES[k].label+' '+trainingLevel(w,k)+'/5').join(' · ')}
 function requestWarriorTraining(){
  const pool=s.warriors.filter(trainingLocal),eligible=pool.filter(w=>Object.keys(TRAINING_COURSES).some(k=>trainingCanStart(w,k)));
- const text=['전사를 선택하세요. 훈련 1년 · 완료 후 5년 대기 · 과정당 공용 에너지 100 · 숙련도 최대 5단계.','훈련 중에도 방위 전투에 참가할 수 있습니다.','',...pool.filter(w=>w.alive&&!w.detached&&!w.exiled).map(w=>w.name+': '+trainingStatus(w)+'\n'+trainingSummary(w))].join('\n');
+ const text=['전사를 선택하세요. 훈련 6개월 · 완료 후 6개월 대기 · 과정당 공용 에너지 100 · 숙련도 최대 5단계.','훈련 중에도 방위 전투에 참가할 수 있습니다.','',...pool.filter(w=>w.alive&&!w.detached&&!w.exiled).map(w=>w.name+': '+trainingStatus(w)+'\n'+trainingSummary(w))].join('\n');
  offer('warriorTrainingSelect','전사 육성',text,[...eligible.map(w=>[w.id,w.name+' · '+w.role]),['no','닫기']])
 }
 function requestTrainingCourse(id){
  const w=s.warriors.find(w=>w.id===id);if(!w)return;
  const options=Object.entries(TRAINING_COURSES).filter(([k])=>trainingCanStart(w,k)).map(([k,v])=>[k,v.label+' ('+trainingLevel(w,k)+'/5): '+v.effect]);
  if(!options.length)return;
- offer('warriorTrainingCourse',w.name+' · 전사 육성','훈련 기간 1년 · 완료 후 재훈련 대기 5년\n'+trainingSummary(w),[...options,['no','취소']],{warriorId:id})
+ offer('warriorTrainingCourse',w.name+' · 전사 육성','훈련 기간 6개월 · 완료 후 재훈련 대기 6개월\n'+trainingSummary(w),[...options,['no','취소']],{warriorId:id})
 }
 function startWarriorTraining(id,k){
  const w=s.warriors.find(w=>w.id===id);if(!trainingCanStart(w,k)||!spend(TRAINING_RULES.cost))return false;
  const t=trainingState(w)||{born:w.born,life:w.reincarnations||0,levels:{}};
- w.training=t;t.cooldownVersion=2;t.session={course:k,startedAt:s.age,endAt:s.age+TRAINING_RULES.duration};
+ w.training=t;t.cooldownVersion=3;t.session={course:k,startedAt:s.age,endAt:s.age+TRAINING_RULES.duration};
  s.next=Math.min(s.next,t.session.endAt);
- log(w.name+': '+TRAINING_COURSES[k].label+' 시작 · '+TRAINING_RULES.duration+'년');return true
+ log(w.name+': '+TRAINING_COURSES[k].label+' 시작 · '+trainingTimeLabel(TRAINING_RULES.duration));return true
 }
 function nextTrainingAge(){
  if(solarScriptActive())return Infinity;
@@ -4419,7 +4429,7 @@ function finishWarriorTraining(){
   const k=a.course;t.levels[k]=Math.min(TRAINING_RULES.max,trainingLevel(w,k)+1);
   let effect=TRAINING_COURSES[k].effect;
   if(k==='resonance'){const f=guardianFaithRecord(w,royalCivilizationBodies());if(f){const old=f.score;f.score=Math.min(100,f.score+5);guardianFaithMilestones(w,f);effect='수호자 공명도 +'+Math.round((f.score-old)*100)/100}else effect='공명 중심 문명 없음 · 수호자 공명도 증가 없음';const gain=trainColdronCrystalResonance(w);if(gain>0)effect+=' · 크리스탈 공명도 +'+Math.round(gain*100)/100}
-  const message=w.name+'의 '+TRAINING_COURSES[k].label+'이 완료되었습니다.\n숙련도: '+t.levels[k]+'/5\n효과: '+effect+'\n재훈련까지 5년';
+  const message=w.name+'의 '+TRAINING_COURSES[k].label+'이 완료되었습니다.\n숙련도: '+t.levels[k]+'/5\n효과: '+effect+'\n재훈련까지 6개월';
   log(w.name+': '+TRAINING_COURSES[k].label+' 완료 · 숙련도 '+t.levels[k]+'/5');
   (s.evolutionNotices||(s.evolutionNotices=[])).push({title:'전사 훈련 완료',text:message});changed=true
  }
