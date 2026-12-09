@@ -2551,6 +2551,28 @@ function smallAttempt(b,used,forced=false){if(!namedGuardian(b)||!smallEligible(
 function additionalSmallAwakening(used=new Set(regularBorn().map(w=>w.concept)),skip=''){if(s.solarEasterEgg||constellationLocked())return 0;if(!s.smallAwakenUnlocked||!s.civ||!Number.isFinite(s.namedAt)||s.age<=s.namedAt)return 0;let n=0;for(const b of smallBodies())if(b.id!==skip&&smallAttempt(b,used))n++;return n}
 // v0.6.40: concept-rooted invented names; no simulation RNG or new network dependencies.
 const BODY_NAME_MOTIFS=[
+ ["검은 모래|Black Sand","검은 모래의 색과 사구의 상징",[["녹타레나","Noctarena"],["아레니그라","Arenigra"],["누아레나","Noirena"]]],
+ ["천체 역학|Celestial Mechanics","천체의 궤도와 운동의 상징",[["오르비테온","Orbiteon"],["켈레스티카","Celestica"],["키네스트라","Kinestra"]]],
+ ["서리|Frost","서리와 얼음의 상징",[["글라세리아","Glaceria"],["프로스테아","Frostea"],["크리오넬","Cryonel"]]],
+ ["희망|Hope","희망을 뜻하는 라틴어 spes와 기대의 상징",[["스페리아","Speria"],["스페라온","Speraon"],["에스페리나","Esperina"]]],
+ ["오리온자리|오리온|Orion","오리온의 이름과 별자리의 상징",[["오리오네스","Oriones"],["오리엘라","Oriella"],["오리온테","Orionte"]]],
+ ["수선화|Daffodil|Narcissus","수선화의 꽃 이름",[["나르세리아","Narceria"],["나르시온","Narcion"],["나르시엘","Narciel"]]],
+ ["난초|Orchid","난초의 꽃 이름",[["오르키디아","Orchidia"],["오르키엘","Orchiel"],["오르키네","Orchine"]]],
+ ["라벤더|Lavender","라벤더의 꽃 이름",[["라벤시아","Lavencia"],["라베넬","Lavenel"],["라벤테라","Laventera"]]],
+ ["튤립|Tulip","튤립의 꽃 이름",[["툴리페라","Tuliphera"],["툴리온","Tulion"],["툴리에라","Tuliera"]]],
+ ["다이아몬드|Diamond","다이아몬드의 보석명",[["디아만테라","Diamantera"],["아다만티아","Adamantia"],["디아메리온","Diamerion"]]],
+ ["토파즈|Topaz","토파즈의 보석명",[["토파지아","Topazia"],["토파레온","Topareon"],["토파넬","Topanel"]]],
+ ["오팔|Opal","오팔의 보석명",[["오팔리아","Opalia"],["오펠리온","Opelion"],["오파레아","Oparea"]]],
+ ["바람|Wind","바람의 흐름을 나타내는 상징",[["벤테리아","Venteria"],["아네모리아","Anemoria"],["제피레아","Zephyrea"]]],
+ ["번개|전격|Lightning","번개와 전광의 상징",[["풀구리아","Fulguria"],["케라우니아","Keraunia"],["볼테리온","Volterion"]]],
+ ["생명|Life","생명과 성장의 상징",[["비탈리아","Vitalia"],["조에리아","Zoeria"],["비베리아","Viveria"]]],
+ ["시간|Time","시간과 흐름의 상징",[["크로네리아","Chroneria"],["템포리아","Temporia"],["크로노엘","Chronoel"]]],
+ ["달|Moon","달의 빛과 이름",[["셀레니아","Selenia"],["루나레아","Lunarea"],["루넬리아","Lunellia"]]],
+ ["태양|Sun","태양과 광채의 상징",[["솔라니아","Solania"],["헬리오라","Heliora"],["솔레리온","Solerion"]]],
+ ["별빛|Starlight","별과 광채의 상징",[["아스트레온","Astreon"],["스텔라니아","Stellania"],["아스텔리아","Astellia"]]],
+ ["꿈|Dream","꿈과 몽환의 상징",[["오네이리아","Oneiria"],["소므니아","Somnia"],["오네리엘","Oneriel"]]],
+ ["기억|Memory","기억과 회상의 상징",[["므네리아","Mneria"],["메모리온","Memorion"],["므네시엘","Mnesiel"]]],
+ ["그림자|Shadow","그림자와 어둠의 상징",[["움브레아","Umbrea"],["스키아리온","Skiarion"],["움브렐리아","Umbrellia"]]],
  ['슈퍼맨|Superman|클라크 켄트|Clark Kent','크립톤과 슈퍼맨의 정체성',[['크립타이나스','Kryptainas'],['크립토리온','Kryptorion'],['칼레리온','Kalerion']]],
  ['제우스|Zeus','제우스에 대응하는 로마 신 유피테르와 하늘·천둥의 상징',[['유피토르기우스','Jupitorgius'],['디오세리온','Dioserion'],['제우테온','Zeutheon']]],
  ['카나메 마도카|마도카 카나메|Kaname Madoka|Madoka Kaname|鹿目まどか','카나메와 마도카의 이름을 결합한 음형',[['카나마도카루','Kanamadokaru'],['마도카나리','Madokanari'],['카나도리아','Kanadoria']]],
@@ -2585,7 +2607,7 @@ const BODY_NAME_MOTIFS=[
  ['루비|Ruby','루비의 보석명',[['루베리아','Ruberia'],['루비온','Rubion'],['루벨리스','Rubelis']]],
  ['사파이어|Sapphire','사파이어의 보석명',[['사피리아','Saphiria'],['사피레온','Saphireon'],['사피렐','Saphirel']]],
  ['에메랄드|Emerald','에메랄드의 보석명',[['에메라시아','Emerasia'],['에메리온','Emerion'],['에메랄리아','Emeralia']]],
- ['자수정|아메시스트|Amethyst','자수정의 보석명',[['아메티리아','Amethyria'],['아메스티온','Amestion'],['아메테라','Ameth era'.replace(' ','')]]],
+ ['자수정|아메시스트|Amethyst','자수정의 보석명',[['아메티리아','Amethyria'],['아메스티온','Amestion'],['아메테라','Amethera']]],
  ['빛|광휘|Light','빛과 광휘의 상징',[['루미네아','Luminea'],['루켈리아','Lucelia'],['루미나르','Luminar']]],
  ['어둠|암흑|Darkness','밤과 그림자의 상징',[['녹테리아','Nocteria'],['움브리온','Umbrion'],['녹틸리아','Noctilia']]],
  ['물|바다|Water|Ocean','물과 바다의 상징',[['아쿠아레아','Aquarea'],['마레니아','Marenia'],['탈라시아','Thalassia']]],
@@ -2611,17 +2633,19 @@ function bodyNameRoots(concept){
 function creativeBodyName(body,used){
  const concept=String(body.concept||'').normalize('NFKC').trim()||'별',key=bodyNameKey(concept);
  const motif=BODY_NAME_MOTIFS.find(row=>row[0].split('|').some(v=>bodyNameKey(v)===key));
- const reserved=new Set([...used].map(bodyNameKey)),candidates=[];
- const add=(name,en,origin)=>{if(name&&bodyNameKey(name)!==key&&!candidates.some(c=>bodyNameKey(c.name)===bodyNameKey(name)))candidates.push({name,en,origin})};
+ const reserved=new Set([...used].map(bodyNameKey)),candidates=[],candidateKeys=new Set();
+ const add=(name,en,origin)=>{const k=bodyNameKey(name);if(name&&k!==key&&!candidateKeys.has(k)){candidateKeys.add(k);candidates.push({name,en,origin})}};
  if(motif)for(const [name,en] of motif[2])add(name,en,motif[1]);
  const stems=bodyNameRoots(concept),endings=['리아','리온','에라','아스','엘','이온','아르','네아','우스','벨','에온','이아','아나','에리스','테라','루스','니아','오르','에르','시온','라스','비아','레아','리움'];
+ const latinOnly=/^[a-z][a-z .'-]*$/i.test(concept),latinEndings=['ia','ion','era','as','el','eon','ar','nea','us','vel','iris','terra','is','oria','ium'];
+ if(latinOnly&&!motif){for(const root of stems)for(const suffix of latinEndings){const name=root.charAt(0).toUpperCase()+root.slice(1).toLowerCase()+suffix;add(name,name,'「'+concept+'」의 원문을 변형한 음형')}}
  const sample=hash(s.seed+'|concept-name-v2|'+body.id+'|'+concept);
  for(let i=0;i<endings.length;i++)for(const stem of stems){
   const end=endings[(sample+i)%endings.length],last=stem.at(-1),name=stem.endsWith(end)?stem+'르':last===end[0]?stem+end.slice(1):stem+end;
   add(name,bodyNameRoman(name),'「'+concept+'」의 발음을 줄이거나 결합한 음형')
  }
  // A shared keyword may occur on many bodies; keep the keyword stem even after the normal variants run out.
- for(let i=0;i<512;i++){const stem=stems[i%stems.length],end=endings[(sample+i)%endings.length],tail=endings[Math.floor(i/endings.length)%endings.length];const name=stem+end+tail;add(name,bodyNameRoman(name),'「'+concept+'」의 발음을 변형한 음형')}
+ if(!candidates.some(c=>!reserved.has(bodyNameKey(c.name))))for(let i=0;i<512;i++){const stem=stems[i%stems.length],end=endings[(sample+i)%endings.length],tail=endings[Math.floor(i/endings.length)%endings.length];const name=latinOnly?stem+latinEndings[i%latinEndings.length]+latinEndings[Math.floor(i/latinEndings.length)%latinEndings.length]:stem+end+tail;add(name,bodyNameRoman(name),'「'+concept+'」의 발음을 변형한 음형')}
  let selected=candidates.find(c=>!reserved.has(bodyNameKey(c.name)));
  if(!selected){let i=2,name;do{name=stems[0]+'리온 '+i++}while(reserved.has(bodyNameKey(name)));selected={name,en:bodyNameRoman(name),origin:'「'+concept+'」의 발음을 변형한 음형'}}
  used.add(selected.name);
