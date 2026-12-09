@@ -4633,36 +4633,47 @@ const EQUIPMENT_ABILITY_ROWS=[
 const EQUIPMENT_PROFILE_MODES=[
  ['공명','매 턴',1],['선제','첫 2턴',1.35],['집중','공격 집중 시',1.35],['결계','방어 및 회복 집중 시',1.35],['연계','역할별 연계 시',1.25],['위기','소지자 HP 50% 이하',1.65],['역전','4턴부터',1.3],['추격','적 HP 50% 이하',1.35],['수호','아군 HP 50% 이하인 전사 존재',1.45],['지속','2턴부터',1.1]
 ];
-// Exactly 10,000 distinct form × ability × activation profiles, generated on demand.
-function equipmentProfileCount(index){
- const n=EQUIPMENT_CATALOG.length;return Math.floor(EQUIPMENT_PROFILE_TOTAL/n)+(index<EQUIPMENT_PROFILE_TOTAL%n?1:0)
+// Exactly 10,000 compatible form × ability × activation profiles; generated on demand.
+function equipmentCompatibleAbilities(row){
+ if(row.type==='엽총')return ['support'];
+ if(row.type==='거울')return ['weak','shield','support','charge','balance'];
+ if(['책','마도서','경전','두루마리','악보','소환석','소환문'].includes(row.type))return ['charge','support','weak','heal','summon','shield'];
+ return row.group==='공격'?['direct','sweep','balance','charge','support']:row.group==='방어'?['shield','rescue','balance','weak','support']:row.group==='회복'?['heal','rescue','shield','charge','support']:['support','weak','charge','heal','summon','balance','shield','rescue']
 }
+const EQUIPMENT_PROFILE_ABILITIES=EQUIPMENT_CATALOG.map(e=>equipmentCompatibleAbilities(e));
+const EQUIPMENT_PROFILE_COUNTS=(()=>{
+ const caps=EQUIPMENT_PROFILE_ABILITIES.map(a=>a.length*EQUIPMENT_PROFILE_MODES.length),total=caps.reduce((n,c)=>n+c,0);
+ if(total<EQUIPMENT_PROFILE_TOTAL)throw Error('Insufficient equipment profile capacity');
+ const counts=caps.map(c=>Math.floor(c*EQUIPMENT_PROFILE_TOTAL/total));let left=EQUIPMENT_PROFILE_TOTAL-counts.reduce((n,c)=>n+c,0);
+ for(let i=0;left>0;i=(i+1)%caps.length)if(counts[i]<caps[i]){counts[i]++;left--}
+ return counts
+})();
+function equipmentProfileCount(index){return EQUIPMENT_PROFILE_COUNTS[index]||0}
 function equipmentProfileAt(index,slot){
- const row=EQUIPMENT_CATALOG[index];if(!row||!Number.isInteger(slot)||slot<0||slot>=equipmentProfileCount(index))return null;
- const a=slot%EQUIPMENT_ABILITY_ROWS.length,m=(Math.floor(slot/EQUIPMENT_ABILITY_ROWS.length)+index)%EQUIPMENT_PROFILE_MODES.length;
- return {id:'EQ-'+String(index+1).padStart(3,'0')+'-'+String(slot+1).padStart(2,'0'),ability:EQUIPMENT_ABILITY_ROWS[a][0],abilityLabel:EQUIPMENT_ABILITY_ROWS[a][1],description:EQUIPMENT_ABILITY_ROWS[a][2],mode:m,modeLabel:EQUIPMENT_PROFILE_MODES[m][0],trigger:EQUIPMENT_PROFILE_MODES[m][1]}
+ const row=EQUIPMENT_CATALOG[index],families=EQUIPMENT_PROFILE_ABILITIES[index];if(!row||!Number.isInteger(slot)||slot<0||slot>=equipmentProfileCount(index))return null;
+ const a=EQUIPMENT_ABILITY_ROWS.find(r=>r[0]===families[slot%families.length]),m=(Math.floor(slot/families.length)+index)%EQUIPMENT_PROFILE_MODES.length;
+ return {id:'EQ-'+String(index+1).padStart(3,'0')+'-'+String(slot+1).padStart(2,'0'),ability:a[0],abilityLabel:a[1],description:a[2],mode:m,modeLabel:EQUIPMENT_PROFILE_MODES[m][0],trigger:EQUIPMENT_PROFILE_MODES[m][1]}
 }
 function equipmentFormLabel(type){return (type==='책'?'도서':type||'도구')+(String(type||'').endsWith('형')?'':'형')}
 function equipmentProfile(w,e){
  const index=EQUIPMENT_TYPE_INDEX.get(e.type);if(index===undefined)return null;
- const row=EQUIPMENT_CATALOG[index],role=combatType(w.role,w.tags),attr=warriorAttackLabel(w);
+ const role=combatType(w.role,w.tags),attr=warriorAttackLabel(w);
  const roles={'B-Type':['balance','shield','direct'],'N-Type':['direct','charge'],'A-Type':['sweep','direct'],'S-Type':['support','charge'],'W-Type':['weak','charge'],'D-Type':['shield','rescue'],'H-Type':['heal','rescue'],'J-Type':['balance','support'],'F-Type':['charge','support'],'C-Type':['summon','support']};
- const preferred=roles[role]||roles['J-Type'];
- const form=e.type==='엽총'?['support']:e.type==='거울'?['weak','shield','support']:['책','마도서','경전','두루마리','악보'].includes(e.type)?['charge','support','weak','heal','summon']:row.group==='공격'?['direct','sweep','balance','charge','support']:row.group==='방어'?['shield','rescue','balance']:row.group==='회복'?['heal','rescue','shield']:['support','weak','charge','heal','summon','balance','shield'];
- let best=[],max=-Infinity;
+ const preferred=roles[role]||roles['J-Type'],candidates=[];
  for(let slot=0;slot<equipmentProfileCount(index);slot++){
   const p=equipmentProfileAt(index,slot),a=p.ability;
   if(a==='summon'&&role!=='C-Type'||role==='F-Type'&&['direct','sweep','summon'].includes(a))continue;
-  if(e.type==='엽총'&&a!=='support')continue;
-  const score=(preferred.includes(a)?4:0)+(form.includes(a)?5:0)+(role==='C-Type'&&a==='summon'?3:0)+(/빛|생명|정화/.test(attr)&&a==='heal'?1:0)+(/어둠|독|정신|이공간/.test(attr)&&a==='weak'?1:0);
-  if(score>max){best=[];max=score}if(score===max)best.push(p)
+  const weight=1+(preferred.includes(a)?16:0)+(role==='C-Type'&&a==='summon'?6:0)+(/빛|생명|정화/.test(attr)&&a==='heal'?4:0)+(/어둠|독|정신|이공간/.test(attr)&&a==='weak'?4:0);
+  candidates.push({p,weight})
  }
- return best.length?equipmentPick(best,w,'equipment-profile-v1|'+e.type+'|'+(w.coldronResetLife||0)):null
+ if(!candidates.length)return null;
+ let cursor=smallHash(w.id,'equipment-profile-v1|'+e.type+'|'+(w.coldronResetLife||0))*candidates.reduce((n,c)=>n+c.weight,0);
+ for(const c of candidates){cursor-=c.weight;if(cursor<0)return c.p}return candidates.at(-1).p
 }
 function enrichPersonalEquipment(w,e){
- if(!e||e.canonical||s.solarEasterEgg||e.profileVersion===1)return e;
+ if(!e||e.canonical||s.solarEasterEgg||e.profileVersion===2)return e;
  const p=equipmentProfile(w,e);if(!p)return e;
- return {...e,profileVersion:1,profileId:p.id,ability:p.ability,abilityLabel:p.abilityLabel,mode:p.mode,modeLabel:p.modeLabel,trigger:p.trigger,effect:p.abilityLabel+' · '+warriorAttackLabel(w)+' 속성 · '+p.description+' ('+p.trigger+')'}
+ return {...e,profileVersion:2,profileId:p.id,ability:p.ability,abilityLabel:p.abilityLabel,mode:p.mode,modeLabel:p.modeLabel,trigger:p.trigger,effect:p.abilityLabel+' · '+warriorAttackLabel(w)+' 속성 · '+p.description+' ('+p.trigger+')'}
 }
 function equipmentTypeLabel(e){return equipmentFormLabel(e?.type)+(e?.modeLabel?' · '+e.modeLabel+'식':'')}
 function equipmentTurnBonus(u,b,x,tactic,v){
@@ -5847,7 +5858,7 @@ function migratePendingBattleBalance(){
  if(b.ctx){b.ctx.d=Math.max(0,b.ctx.d-Math.max(0,oldDefense-newDefense));b.ctx.noLocalWarriors=!b.units.length;b.ctx.combatantIds=(b.ctx.combatantIds||[]).filter(id=>!ids.has(id));b.ctx.participantIds=(b.ctx.participantIds||[]).filter(id=>!ids.has(id));b.ctx.prob=combatOdds(b.ctx.d,b.ctx.a,x.kind)}
 }
 function startBattleSimulation(key,x,ctx){
- let units=formationWarriors(x).filter(w=>ctx.combatantIds.includes(w.id)).map(w=>({id:w.id,name:w.name,role:w.role,...(w.role==='C-Type'?{summonAction:summonActionKind(w)}:{}),attack:warriorAttackLabel(w),attribute:w.attribute,rare:canonicalRare(w.rare),special:chaosSpecialAttack(w)?'카오스':null,hp:w.hp,power:sourcePower(w),equipment:equippedForBattle(w)?.name||null,equipmentProfile:equippedForBattle(w)?.profileVersion===1?{ability:w.equipment.ability,mode:w.equipment.mode,abilityLabel:w.equipment.abilityLabel}:null,princess:princessLineage(w),trainingRole:trainingLevel(w,'role'),trainingDefense:trainingLevel(w,'defense')}));
+ let units=formationWarriors(x).filter(w=>ctx.combatantIds.includes(w.id)).map(w=>({id:w.id,name:w.name,role:w.role,...(w.role==='C-Type'?{summonAction:summonActionKind(w)}:{}),attack:warriorAttackLabel(w),attribute:w.attribute,rare:canonicalRare(w.rare),special:chaosSpecialAttack(w)?'카오스':null,hp:w.hp,power:sourcePower(w),equipment:equippedForBattle(w)?.name||null,equipmentProfile:equippedForBattle(w)?.profileVersion===2?{ability:w.equipment.ability,mode:w.equipment.mode,abilityLabel:w.equipment.abilityLabel}:null,princess:princessLineage(w),trainingRole:trainingLevel(w,'role'),trainingDefense:trainingLevel(w,'defense')}));
  let b={balanceVersion:2,rareBalanceVersion:2,specialistBalanceVersion:1,formation:x.formation.slice(),round:0,enemyHP:100,units,ctx,key,last:(ctx.purification||[]).slice(),turns:[],unionUsed:false,unionTurns:0,initialPower:units.reduce((sum,u)=>sum+u.power,0)};
  log(x.faction+' 전투 개시 — '+units.map(u=>u.name).join(', '));showBattleTurn(x,b)
 }
