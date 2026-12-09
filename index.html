@@ -2861,7 +2861,11 @@ function westernPlanetName(body,used,concept){
  if(!semantic&&existing&&!['ja','zh','ko'].includes(culture))for(const [name,en] of existing[2])add(name,en,existing[1]);
  const color=colorConceptRow(concept);
  const suffixes=[['리아','ria'],['리온','rion'],['니아','nia'],['렐','rel'],['벨','vel'],['엘라','ella'],['테라','terra'],['리스','ris'],['로스','ros'],['루스','rus'],['라스','ras'],['아르','ar'],['도르','dor'],['렌','ren'],['덴','den'],['에트','eth'],['움','um'],['린','ine'],['미어','mere'],['베일','vale'],['몬트','mont'],['베르','ver'],['오라','ora'],['에라','era'],['레아','rea'],['넬','nel']];
- const semanticRoots=(semantic||existing)?.[2].map(([ko,en])=>{const ends=[['리아나','riana'],['리온','rion'],['리아','ria'],['니아','nia'],['에리아','eria'],['테리아','teria'],['에온','eon'],['엘라','ella'],['렐','rel'],['넬','nel'],['벨','vel'],['테라','terra'],['리스','ris'],['오라','ora'],['에라','era'],['아','a']];const match=ends.find(([k,e])=>ko.endsWith(k)&&en.toLowerCase().endsWith(e)&&ko.length-k.length>=2&&en.length-e.length>=3);return match?[ko.slice(0,-match[0].length),en.slice(0,-match[1].length)]:[ko,en]})||[];
+ const semanticRoots=(semantic||existing)?.[2].flatMap(([ko,en])=>{
+  const ends=[['리아나','riana'],['에리아','eria'],['테리아','teria'],['리온','rion'],['레온','reon'],['리아','ria'],['니아','nia'],['에온','eon'],['엘라','ella'],['렐','rel'],['렐','el'],['넬','nel'],['벨','vel'],['테라','terra'],['리스','ris'],['오라','ora'],['에라','era'],['온','on'],['아','a'],['엘','el'],['스','s'],['라','ra']];
+  const match=ends.find(([k,e])=>ko.endsWith(k)&&en.toLowerCase().endsWith(e)&&ko.length-k.length>=2&&en.length-e.length>=2);
+  return match?[[ko.slice(0,-match[0].length),en.slice(0,-match[1].length)]]:[]
+ })||[];
  const aliases=PERSON_MOTIF_ALIASES.find(row=>matches([row[1]]))?.[1]?.split('|')||[];
  const parts=String(concept).normalize('NFKC').match(/[\p{L}\p{N}]+/gu)||[];
  const roots=[];
@@ -2870,7 +2874,7 @@ function westernPlanetName(body,used,concept){
   const ko=personTokens(color[0]).at(-1),en=String(color[1]).match(/[a-z]+/gi)?.at(-1);
   if(ko&&en)rootAdd(ko,en)
  }
- if(!semantic&&!color){
+ if(!semantic&&!color&&!semanticRoots.length){
   const meaningful=parts.filter(p=>!/^(?:캐릭터|등장인물|인물|주인공|character|person|hero)$/i.test(p)),all=[...(meaningful.length?meaningful:parts)].reverse();
   for(const part of all){
    if(/^[가-힣]+$/.test(part)){
@@ -2888,7 +2892,8 @@ function westernPlanetName(body,used,concept){
   // Work from one readable sound unit; elide repeated boundary sounds.
   const syllable=ko.charCodeAt(ko.length-1)-0xac00,open=syllable>=0&&syllable<11172&&syllable%28===0;
   if((open||/[aeiou]$/i.test(en))&&/^[aeiou]/i.test(tail))continue;
-  const n=ko.endsWith(end)?ko+'아':ko.at(-1)===end[0]?ko+end.slice(1):ko+end;
+  if(ko.endsWith(end)||en.toLowerCase().endsWith(tail))continue;
+  const n=ko.at(-1)===end[0]?ko+end.slice(1):ko+end;
   const stem=en.replace(/[^a-z]/gi,'').slice(0,14);
   if(!stem)continue;
   const roman=stem.charAt(0).toUpperCase()+stem.slice(1).toLowerCase()+tail;
