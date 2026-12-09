@@ -1306,7 +1306,7 @@ function freshWorldSeed(){try{const a=new Uint32Array(4);crypto.getRandomValues(
 function hash(x){let h=2166136261;for(const c of String(x))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0||1}function rnd(){let x=s.rng>>>0;x^=x<<13;x^=x>>>17;x^=x<<5;s.rng=x>>>0;return s.rng/4294967296}const pick=a=>a[Math.floor(rnd()*a.length)], roll=p=>rnd()<p;
 // v0.3.20: abbreviate energy labels, including historical display; preserve save keys and mechanics.
 // v0.3.7: normalize displayed prose without modifying historical save records or decimal numbers.
-function displayProse(x){return displayGreek(x).replaceAll('방어력','방위력').replaceAll('적 전투력','전투력').replaceAll('적 전력','전투력').replaceAll('컬'+'쳐','컬처').replaceAll('콘셉트','키워드').replace(/그릇화 (\d+)%/g,'카오스 오염 $1%').replace(/\s*\((?:게임 내 창작 설정|환생 아님)\)/g,'').replace(/\n*부활한 전사의 기존 생과 환생 횟수는 유지됩니다\.?/g,'').replaceAll('성계 정신 에너지','성계 에너지').replaceAll('특수 크리스탈 저장 에너지','크리스탈 에너지').replaceAll('동맹 성계의 정신 에너지 사용','동맹 성계의 성계 에너지 사용').replaceAll('이후 정신 에너지로 상환','이후 성계 에너지로 상환').replaceAll('공명 연구 — 정신 에너지 증가','공명 연구 — 성계 에너지 증가').replaceAll('문명 및 정신 에너지 성장','문명 및 성계 에너지 성장').replace(/(?<!정신 |공용 |성계 |크리스탈 )에너지 (60|80|100|120|150|200|300|500|900)(?![0-9])/g,'공용 에너지 $1').replaceAll('카오스 침공','카오스 진영 침공').replaceAll('카오스 인공 전사 침공','카오스 진영 인공 전사 침공').replaceAll('보조성계','보조 성계').replaceAll('정신에너지','정신 에너지').replace(/([가-힣%])\.\s+/g,'$1\n').replace(/\.(?=\s*$|\n)/g,'')}
+function displayProse(x){return displayPlanetType(displayGreek(x)).replaceAll('방어력','방위력').replaceAll('적 전투력','전투력').replaceAll('적 전력','전투력').replaceAll('컬'+'쳐','컬처').replaceAll('콘셉트','키워드').replace(/그릇화 (\d+)%/g,'카오스 오염 $1%').replace(/\s*\((?:게임 내 창작 설정|환생 아님)\)/g,'').replace(/\n*부활한 전사의 기존 생과 환생 횟수는 유지됩니다\.?/g,'').replaceAll('성계 정신 에너지','성계 에너지').replaceAll('특수 크리스탈 저장 에너지','크리스탈 에너지').replaceAll('동맹 성계의 정신 에너지 사용','동맹 성계의 성계 에너지 사용').replaceAll('이후 정신 에너지로 상환','이후 성계 에너지로 상환').replaceAll('공명 연구 — 정신 에너지 증가','공명 연구 — 성계 에너지 증가').replaceAll('문명 및 정신 에너지 성장','문명 및 성계 에너지 성장').replace(/(?<!정신 |공용 |성계 |크리스탈 )에너지 (60|80|100|120|150|200|300|500|900)(?![0-9])/g,'공용 에너지 $1').replaceAll('카오스 침공','카오스 진영 침공').replaceAll('카오스 인공 전사 침공','카오스 진영 인공 전사 침공').replaceAll('보조성계','보조 성계').replaceAll('정신에너지','정신 에너지').replace(/([가-힣%])\.\s+/g,'$1\n').replace(/\.(?=\s*$|\n)/g,'')}
 // v0.5.2: normalize visible prose without changing stored history, event titles or choice IDs.
 function bodySeparatorText(value){return String(value??'').replace(/[ \t]*—[ \t]*/g,': ')}
 function normalizeBodySeparators(root){
@@ -1663,7 +1663,9 @@ function viableOrbit(p){let hosts=orbitHosts(p);return hosts.length>0&&hosts.eve
 function inGoldilocks(p){let hosts=orbitHosts(p);if(!hosts.length||!Number.isFinite(p.orbitAU))return false;let z=habitableZone(hosts),b=stableOrbitLimits(hosts);return p.orbitAU>=z.inner&&p.orbitAU<=z.outer&&p.orbitAU>=b.min&&p.orbitAU<=b.max}
 function solidPlanet(p){return ['암석','해양','사막'].includes(p.physicalKind||p.kind)}
 function orbitLabel(p){let hosts=orbitHosts(p);return hosts.length?hosts.map(a=>Number.isFinite(a.namedAt)?a.name:a.id).join(' + ')+' 공전':'공전 대상 소실'}
-function planetKindLabel(p){return p.kind==='생명 후보'&&p.physicalKind&&p.physicalKind!==p.kind?p.kind+', '+p.physicalKind:p.kind}
+/* v0.6.128: natural Korean planet type labels; stored type keys remain unchanged. */
+function displayPlanetType(value){return String(value??'').replaceAll('가스 거대','거대 가스').replaceAll('얼음 거대','거대 얼음')}
+function planetKindLabel(p){return displayPlanetType(p.kind==='생명 후보'&&p.physicalKind&&p.physicalKind!==p.kind?p.kind+', '+p.physicalKind:p.kind)}
 function orbitInfo(p){if(!Number.isFinite(p.orbitAU))return '';return ' · '+Number(p.orbitAU.toPrecision(3))+' AU'}
 // Selection is uniform among eligible physical bodies; IDs and creation order are not inputs.
 function lifeCandidatePool(planets){return planets.filter(p=>viableOrbit(p)&&inGoldilocks(p)&&solidPlanet(p))}
