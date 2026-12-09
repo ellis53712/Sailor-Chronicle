@@ -2797,7 +2797,7 @@ function bodyNameRoots(concept){
 }
 // v0.6.60: Western-inspired planet names, with recognizable semantic or phonetic links.
 const WESTERN_PLANET_MOTIFS=[
- ['여포|Lü Bu|Lu Bu|Lyu Bu|呂布|吕布|봉선|Fengxian','적토마(Red Hare), 여포의 상징적 준마',[['루베퀴아','Rubequia'],['루브리아','Rubria'],['레드하리아','Redharia']]],
+ ['여포|Lü Bu|Lu Bu|Lyu Bu|呂布|吕布|봉선|Fengxian','적토마(Red Hare)의 붉은색과 준마의 상징, 영어 Red Hare 및 라틴어 ruber·equus를 변형',[['루베퀴아','Rubequia'],['레드하리아','Redharia'],['루브리아','Rubria']]],
  ['제갈량|Zhuge Liang|諸葛亮|诸葛亮|공명|Kongming|와룡|Wolong','와룡(Sleeping Dragon)이라는 별칭',[['도르미드라','Dormidra'],['드라코리아','Dracoria'],['볼롱테라','Volontera']]],
  ['아케미 호무라|호무라 아케미|Homura Akemi|Akemi Homura|暁美ほむら|晓美焰|호무라|Homura','호무라의 이름과 시간 조작 능력',[['호메리아','Homeria'],['크로노라','Chronora'],['호무렐','Homurel']]],
  ['카나메 마도카|마도카 카나메|Madoka Kaname|Kaname Madoka|鹿目まどか|마도카|Madoka','마도카의 이름과 희망의 상징',[['마도리아','Madoria'],['스페라리스','Speraris'],['마도리엘','Madoriel']]],
@@ -2840,7 +2840,7 @@ function westernPlanetName(body,used,concept){
  const color=colorConceptRow(concept);
  const suffixes=[['리아','ria'],['렐','rel'],['리온','rion'],['벨','vel'],['에라','era'],['니아','nia'],['엘라','ella'],['테라','terra'],['리스','ris'],['레아','rea'],['노라','nora'],['리아스','rias'],['넬','nel'],['리아나','riana']];
  const semanticRoots=semantic?semantic[2].map(([ko,en])=>[ko,en]):[];
- const aliases=PERSON_MOTIF_ALIASES.find(matches)?.[1]?.split('|')||[];
+ const aliases=PERSON_MOTIF_ALIASES.find(row=>matches([row[1]]))?.[1]?.split('|')||[];
  const parts=String(concept).normalize('NFKC').match(/[\p{L}\p{N}]+/gu)||[];
  const roots=[];
  const rootAdd=(ko,en)=>{if(ko&&en&&!roots.some(r=>r[0]===ko))roots.push([ko,en])};
@@ -2849,7 +2849,7 @@ function westernPlanetName(body,used,concept){
   if(ko&&en)rootAdd(ko,en)
  }
  if(!semantic&&!color){
-  const all=[...parts].reverse();
+  const meaningful=parts.filter(p=>!/^(?:캐릭터|등장인물|인물|주인공|character|person|hero)$/i.test(p)),all=[...(meaningful.length?meaningful:parts)].reverse();
   for(const part of all){
    if(/^[가-힣]+$/.test(part)){
     let ko=Array.from(part).slice(0,3).join('');
@@ -2864,6 +2864,8 @@ function westernPlanetName(body,used,concept){
  for(let i=0;i<suffixes.length;i++)for(const [ko,en] of [...semanticRoots,...roots]){
   const [end,tail]=suffixes[(i+sample)%suffixes.length];
   // Work from one readable sound unit; elide repeated boundary sounds.
+  const syllable=ko.charCodeAt(ko.length-1)-0xac00,open=syllable>=0&&syllable<11172&&syllable%28===0;
+  if((open||/[aeiou]$/i.test(en))&&/^[aeiou]/i.test(tail))continue;
   const n=ko.endsWith(end)?ko+'아':ko.at(-1)===end[0]?ko+end.slice(1):ko+end;
   const stem=en.replace(/[^a-z]/gi,'').slice(0,14);
   if(!stem)continue;
