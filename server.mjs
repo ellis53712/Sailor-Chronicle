@@ -1,4 +1,4 @@
-// Sailor Chronicle AI gateway v0.1.10. Node.js 22+, no external dependencies.
+// Sailor Chronicle AI gateway v0.1.13. Node.js 22+, no external dependencies.
 import http from 'node:http';
 import {timingSafeEqual,createHash} from 'node:crypto';
 
@@ -16,6 +16,7 @@ const origin = 'https://ellis53712.github.io';
 const port = Number(process.env.PORT || 10000);
 const ready = () => Boolean(groqKey || (key && /^gemini-[a-z0-9.-]+$/.test(model)));
 // Public endpoint: origin is a browser restriction, not authentication. Keep a global per-process quota.
+const FREE_DAILY_LIMIT=100;
 let day = '', calls = 0, paidCalls=0, lastCall = 0, busy = false;
 const cache = new Map();
 const banned = /히틀러|나치즘|나치|음란|포르노|테러리즘|인종차별|민족차별|정치인|정당|윤석열|이재명|문재인|박근혜|이명박|노무현|김대중|김영삼|전두환|노태우|이승만|박정희|한동훈|이준석|김정은|도널드트럼프|조바이든|블라디미르푸틴|시진핑|보지|자지|섹스|성교|성기|페도필리아|페도필리어|소아성애|아동성애|아동성착취|자위행위|성폭행|성폭력|강간|성인물|음란물|hitler|nazism|pornograph|pedophil|paedophil|\b(?:pussy|cock|dick|penis|vagina|sex)\b/i;
@@ -171,7 +172,7 @@ async function generate(theme,existingConcepts=null) {
   }
   let lastError;
   for(const attempt of attempts){
-    if(calls>=10){const e=new Error('quota');e.status=429;e.code='local_rate_limit';throw e;}
+    if(calls>=FREE_DAILY_LIMIT){const e=new Error('quota');e.status=429;e.code='local_rate_limit';throw e;}
     calls++;
     try{const generated=await attempt.run();console.info('AI generation succeeded:',attempt.provider,attempt.model);return {...generated,provider:attempt.provider};}
     catch(e){lastError=e;console.warn('AI model attempt failed:',attempt.provider,attempt.model,e.status||e.name,e.code||'generation_failed');}
@@ -188,7 +189,7 @@ const server = http.createServer(async(req,res)=>{
     res.setHeader('Access-Control-Allow-Methods','POST, GET, OPTIONS');
   }
   const path = (req.url || '').split('?')[0];
-  if(req.method==='GET' && (path==='/' || path==='/health')) return send(res,200,{service:'Sailor Chronicle AI',version:'0.1.12',configured:ready(),model,groqModel,groqConfigured:Boolean(groqKey),geminiConfigured:Boolean(key),openaiConfigured:openaiReady(),openaiModel,primaryProvider:groqKey?'Groq':'Gemini'});
+  if(req.method==='GET' && (path==='/' || path==='/health')) return send(res,200,{service:'Sailor Chronicle AI',version:'0.1.13',configured:ready(),model,groqModel,groqConfigured:Boolean(groqKey),geminiConfigured:Boolean(key),openaiConfigured:openaiReady(),openaiModel,primaryProvider:groqKey?'Groq':'Gemini'});
   if(path!=='/api/concepts') return send(res,404,{error:'not_found'});
   if(from!==origin) return send(res,403,{error:'origin_not_allowed'});
   if(req.method==='OPTIONS') {res.writeHead(204);return res.end();}
@@ -212,7 +213,7 @@ const server = http.createServer(async(req,res)=>{
   if(cache.has(id)) return send(res,200,{...cache.get(id),cached:true});
   const today=new Date().toISOString().slice(0,10);
   if(day!==today){day=today;calls=0;paidCalls=0;}
-  if(busy||Date.now()-lastCall<5000||(paid?paidCalls>=3:calls>=10)) return send(res,429,{error:'local_rate_limit'});
+  if(busy||Date.now()-lastCall<5000||(paid?paidCalls>=3:calls>=FREE_DAILY_LIMIT)) return send(res,429,{error:'local_rate_limit'});
   busy=true;lastCall=Date.now();
   try {
     if(paid)paidCalls++;
