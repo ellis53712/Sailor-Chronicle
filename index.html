@@ -563,7 +563,7 @@ function migrateColdronCrystalArchive(c){
  const owner=s.warriors.find(v=>v.id===(c.inheritancePending?.warriorId||c.currentOwnerId||c.originHolderId||c.archivedOwnerId));
  if(!owner)return;
  if(c.inheritancePending||c.archived&&c.archiveReason==='콜드론 재생으로 이전 시드 소멸'){archiveExtinguishedCrystal(c,owner,true);return}
- if(!c.archived&&(warriorSeedExtinguished(owner)||owner.coldronFreshBirthPending||Number.isFinite(owner.coldronResetAt)&&Number.isFinite(c.inheritedAt)&&c.inheritedAt>=owner.coldronResetAt&&c.bloomedAt<owner.coldronResetAt&&c.bloomMethod!=='miracle'))archiveExtinguishedCrystal(c,owner,!!owner.coldronResetAt&&!warriorSeedExtinguished(owner))
+ if(!c.archived&&(warriorSeedExtinguished(owner)||owner.coldronFreshBirthPending||Number.isFinite(owner.coldronResetAt)&&Number.isFinite(c.inheritedAt)&&c.inheritedAt>=owner.coldronResetAt&&c.bloomedAt<owner.coldronResetAt&&c.currentOwnerId===c.originHolderId&&c.bloomMethod!=='miracle'))archiveExtinguishedCrystal(c,owner,!!owner.coldronResetAt&&!warriorSeedExtinguished(owner))
 }
 function beginColdronCrystalInheritance(w){
  // Archive the lost object before seed restoration; never attach it to the new life.
@@ -626,7 +626,7 @@ function crystalAssignments(){
    if(!stored?.originHolderId&&!stored?.archived){
     const previous=s.warriors.find(w=>w.id===s.crystalHolders?.[i]&&!w.artificial&&!w.nonSailor&&!w.foreign);
     stored=previous?{...crystalIdentity(previous,i-specs.length,used),bloomedAt:s.age,legacy:true}:{name:'과거 크리스탈 기록'+(i-specs.length?' '+(i-specs.length+1):''),concept:'과거의 정신 에너지 결정',lore:'개인 스타 시드에 귀속되지 않은 이전 시대의 기록으로, 개화 효과는 없다.',archived:true,color:'#dce7ff'};
-    s.crystalIdentities[key]=stored
+    s.crystalIdentities[key]=stored;migrateColdronCrystalArchive(stored)
    }
    if(stored?.originHolderId){
     const origin=s.warriors.find(w=>w.id===stored.originHolderId);
@@ -1720,7 +1720,7 @@ function warriorSeedState(w){
  return w.seedStolenBy?'탈취됨: '+w.seedStolenBy:w.seedIntact===false?'소멸':!w.alive&&!w.exiled&&!w.detached?(w.supplyLost&&w.extinguishedSeed?.status==='restored'?'콜드론 재생 · 수호 천체 소실':'귀환 · 환생 대기'):'보존';
 }
 function crystalStatusSuffix(c){return c.stolenBy?' 탈취됨':c.holderId?' 소지':' 휴면'}
-function crystalCountSummary(crystals){const active=crystals.filter(c=>c.holderId&&!c.stolenBy).length,stolen=crystals.filter(c=>c.stolenBy).length,dormant=crystals.length-active-stolen;return active+'개'+(stolen?' · 탈취 '+stolen+'개':'')+(dormant?' · 휴면/기록 '+dormant+'개':'')}
+function crystalCountSummary(crystals){crystals=crystals.filter(c=>c.archiveReason!=='특수 크리스탈 실제 소멸');const active=crystals.filter(c=>c.holderId&&!c.stolenBy).length,stolen=crystals.filter(c=>c.stolenBy).length,dormant=crystals.length-active-stolen;return active+'개'+(stolen?' · 탈취 '+stolen+'개':'')+(dormant?' · 휴면/기록 '+dormant+'개':'')}
 function celestialSeedCrystalText(body){
  const guardians=celestialGuardians(body);
  const shared=guardians.filter(sharedSeedWarrior).sort((a,b)=>Number(!!b.alive)-Number(!!a.alive)||(b.born||0)-(a.born||0))[0]||s.warriors.find(w=>sharedSeedMatch(w,body));
@@ -4527,7 +4527,7 @@ function chooseRep(){
  const first=firstLocalGuardian(),pool=representativeCandidates(),previous=s.rep;
  if(previous)s.representativeEverElected=true;
  if(!a){
-  const firstCrystal=!s.representativeEverElected&&first&&pool.includes(first)&&warriorPersonalCrystal(first);
+  const firstCrystal=!s.representativeEverElected&&first&&pool.includes(first)&&warriorPersonalCrystal(first)?.holderId===first.id;
   if(firstCrystal)a=first;
   else if(s.representativeEverElected||pool.length>=2||pool.length===1&&Number.isFinite(s.firstGuardianBornAt)&&s.age>=s.firstGuardianBornAt+REPRESENTATIVE_WAIT_YEARS)a=electRepresentative(pool);
   if(a){s.representativeEverElected=true;s.representativeElectionCount=(s.representativeElectionCount||0)+1;log(a.name+' — '+(previous||s.representativeElectionCount>1?'대표전사 승계':'최초 대표전사 지정'))}
