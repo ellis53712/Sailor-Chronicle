@@ -4702,7 +4702,9 @@ function assignPersonalEquipment(w,representative=false){
 function syncWarriorEquipment(rep){if(s.dead)return;for(const w of s.warriors)assignPersonalEquipment(w,w===rep)}
 function equippedForBattle(w){return equipmentEligible(w)&&w.equipment&&!w.saturnInfant&&!w.supplyLost?w.equipment:null}
 function equipmentPowerMultiplier(w){return equippedForBattle(w)?1.1:1}
-function equipmentMarkup(w){const e=w.equipment;if(!e)return '';return '<div class="tags warrior-equipment"><span class="tag rare">전용 장비: '+esc(e.name)+'</span><small class="name-note">'+esc([e.type,e.effect,equippedForBattle(w)?'전투 기여 +10%':'현재 사용 불가'].join(' · '))+'</small></div>'}
+// v0.6.133: reuse the combat-type tooltip for equipment details.
+function equipmentHelpMarkup(w){const e=w.equipment;if(!e)return '';return memoryHelpMarkup(e.name+' · '+[e.type,e.effect,equippedForBattle(w)?'전투 기여 +10%':'현재 사용 불가'].filter(Boolean).join(' · '))}
+function equipmentMarkup(w){if(!w.equipment)return '';return '<div class="tags warrior-equipment"><span class="tag rare">전용 장비: '+equipmentHelpMarkup(w)+'</span></div>'}
 // v0.6.56: elective first representative and immediate succession.
 const REPRESENTATIVE_WAIT_YEARS=500;
 function representativeCandidates(){return normal().filter(w=>!queenRetired(w)&&!w.foreign&&!w.exiled&&!w.detached&&!w.saturnInfant&&!w.seedStolenBy&&w.seedIntact!==false&&!w.supplyLost&&w.id!==s.rebelId)}
