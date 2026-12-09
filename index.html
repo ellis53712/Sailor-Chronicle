@@ -129,7 +129,7 @@
 <div id="game" hidden><section class="panel"><div class="row between"><div><div id="system" class="eyebrow"></div><div class="age" id="age"></div><small id="era"></small></div><div id="status" class="status" aria-live="polite"></div></div><div class="controls" style="margin-top:14px"><button id="play" class="primary">▶ 진행</button><button id="pause">Ⅱ 일시정지</button><select id="speed" aria-label="배속"><option value="1">1배속</option><option value="2">2배속</option><option value="5">5배속</option><option value="10">10배속</option><option value="100">100배속</option></select><button id="next">다음 사건</button><button id="nextChoice">다음 선택지</button><input id="target" type="number" min="0" step="1" placeholder="목표 연령 (년)" style="width:150px"><button id="until">지정 시점까지</button></div><small id="rate"></small></section>
 <section id="choice" class="panel choice" hidden aria-live="polite"><div class="eyebrow">자동 일시정지 · DECISION</div><h2 id="choiceTitle"></h2><p id="choiceText"></p><div id="battleFormation" hidden></div><div id="options"></div></section>
 <div class="layout"><div><section class="panel"><div class="row between"><h2>행성계 관측</h2><div class="row sky-controls"><button id="skyMinus" type="button" aria-label="축소">−</button><button id="skyReset" type="button" aria-label="확대 초기화">100%</button><button id="skyPlus" type="button" aria-label="확대">+</button></div></div><small class="sky-hint">목록 이름과 관측 천체를 눌러 서로 이동 · 확대 후 드래그 · 관측 전 회색</small><svg id="sky" viewBox="0 0 560 310" role="img" aria-label="성계 궤도 개념도"></svg><div id="skyTooltip" role="tooltip" hidden></div><small class="sky-hint">● 행성　◇ 왜행성　● 위성　▪ 소행성　☄ 혜성 · 궤도 개념도</small><div id="stars" class="scroll"></div><div id="planets" class="scroll"></div><div id="minorBodies"><details class="celestial-count-section" id="minor-section-dwarf"><summary id="minor-summary-dwarf">왜행성</summary><div id="minor-list-dwarf" class="scroll"></div></details><details class="celestial-count-section" id="minor-section-largeMoon"><summary id="minor-summary-largeMoon">대형 위성</summary><div id="minor-list-largeMoon" class="scroll"></div></details><details class="celestial-count-section" id="minor-section-smallMoon"><summary id="minor-summary-smallMoon">소형 위성</summary><div id="minor-list-smallMoon" class="scroll"></div></details><details class="celestial-count-section" id="minor-section-asteroid"><summary id="minor-summary-asteroid">소행성</summary><div id="minor-list-asteroid" class="scroll"></div></details><details class="celestial-count-section" id="minor-section-comet"><summary id="minor-summary-comet">혜성</summary><div id="minor-list-comet" class="scroll"></div></details></div><details class="celestial-count-section"><summary id="lostBodySummary">소실 천체 기록</summary><small id="lostBodyCount" class="celestial-count-line"></small><div id="lostBodies" class="scroll"></div></details><details class="minor-notice-settings"><summary>소형 천체 알림 설정</summary><div class="minor-notice-options"><label><input id="minorNoticeAll" type="checkbox" checked>전체</label><label><input id="minorNoticeDwarf" type="checkbox" checked>왜행성</label><label><input id="minorNoticeLargeMoon" type="checkbox" checked>대형 위성</label><label><input id="minorNoticeSmallMoon" type="checkbox" checked>소형 위성</label><label><input id="minorNoticeAsteroid" type="checkbox" checked>소행성</label><label><input id="minorNoticeComet" type="checkbox" checked>혜성</label></div><small class="muted">천체 유형별 일반 자동 알림을 켜거나 끕니다. 항성·행성과 전사가 탄생한 천체, 생명 행성의 위성, 생명체가 존재할 때의 주요 물리적 천문 사건 및 태양계 고정 사건은 설정과 관계없이 표시합니다.</small></details></section><section class="panel"><h2>성계 현황</h2><div id="stats" class="stats"></div><p class="muted">공용 에너지 비용은 성계 에너지에서 먼저 차감하고 부족분은 크리스탈 에너지에서 차감<br>인공 전사 및 외교 유지비는 성계 에너지만 사용</p><div id="details" class="notice"></div><section id="kingdomSection" hidden><h3>독자 왕국</h3><div id="kingdoms"></div></section><div id="crystalNames"></div><details class="equipment-record"><summary>전용 무기 및 도구</summary><div id="equipmentNames"></div></details></section></div><div><section class="panel"><div class="row between"><h2>세일러 전사</h2><small id="counts"></small></div><div id="warriors" class="scroll"></div></section><section class="panel"><h2>외교 및 보조 성계</h2><div id="allies"></div></section><section class="panel" id="localPoliticsSection" hidden><h2>성계 내 국가 관계</h2><div id="localPolitics" class="scroll"></div><details><summary>행성 간 전쟁 기록</summary><div id="localWarRecords" class="scroll"></div></details></section><section class="panel"><h2>외부 세력</h2><div id="foreign" class="scroll"></div><details><summary>접촉 세력 기록</summary><div id="factionCatalog" class="scroll"></div></details></section><section class="panel"><h2>연구 및 관리</h2><div class="controls"><button id="warriorTraining" hidden>전사 육성</button><button id="culture" hidden>문화 교류</button><button id="research" hidden>인공 전사 연구</button><button id="migration" hidden>행성 이주</button><button id="purify" hidden>정화</button><button id="time" hidden>시간 여행</button><button id="rebuild" hidden>세계 복원</button></div><div id="operations" class="notice"></div><div id="branches" class="scroll"></div></section><details class="panel namebook"><summary>세계관 용어 사전</summary><p class="muted">세계관 개념과 게임 규칙을 설명합니다<br>천체·인물의 명칭 유래는 각 기록에서 확인할 수 있습니다</p><input id="nameSearch" type="search" placeholder="용어, 영문, 키워드, 분류 검색" aria-label="세계관 용어 검색"><div id="namebook" class="scroll"></div></details><section class="panel"><h2>전투 기록</h2><div id="wars" class="scroll"></div></section><section class="panel"><div class="row between"><h2>우주 연대기</h2><small>최근 80개 표시</small></div><div id="history" class="scroll"></div></section></div></div></div>
-<dialog id="planetDialog" aria-labelledby="planetTitle" aria-describedby="planetText"><div class="eyebrow">천체 사건 · CELESTIAL EVENT</div><h2 id="planetTitle"></h2><div id="birthSeed" hidden></div><svg id="lossPreview" viewBox="0 0 560 310" role="img" aria-label="천체 소실 과정" hidden></svg><div id="planetText"></div><button id="planetConfirm" class="primary" autofocus>확인</button><button id="debugModalReturn" type="button" hidden>디버그 종료 · 원래 성계로</button></dialog><dialog id="debugEventDialog" class="birth-dialog" aria-labelledby="debugEventTitle"><div class="eyebrow" id="debugEventEyebrow"></div><h2 id="debugEventTitle"></h2><div id="debugBirthSeed" hidden></div><div id="debugEventText"></div><div id="debugEventChoices"></div><button id="debugConfirm" class="primary" type="button">확인</button></dialog><footer>비공식 팬 프로젝트 · 외부 이미지 미사용 · 성계 생성 시 Groq, Gemini 또는 선택적 OpenAI API 이용 · 브라우저 저장은 기기별로 유지됩니다<br>규칙 기반 시뮬레이션 v0.6.55 · Groq / Gemini / 선택적 OpenAI 키워드 생성 · 세부 확률 및 비용은 게임용 모형입니다</footer></main>
+<dialog id="planetDialog" aria-labelledby="planetTitle" aria-describedby="planetText"><div class="eyebrow">천체 사건 · CELESTIAL EVENT</div><h2 id="planetTitle"></h2><div id="birthSeed" hidden></div><svg id="lossPreview" viewBox="0 0 560 310" role="img" aria-label="천체 소실 과정" hidden></svg><div id="planetText"></div><button id="planetConfirm" class="primary" autofocus>확인</button><button id="debugModalReturn" type="button" hidden>디버그 종료 · 원래 성계로</button></dialog><dialog id="debugEventDialog" class="birth-dialog" aria-labelledby="debugEventTitle"><div class="eyebrow" id="debugEventEyebrow"></div><h2 id="debugEventTitle"></h2><div id="debugBirthSeed" hidden></div><div id="debugEventText"></div><div id="debugEventChoices"></div><button id="debugConfirm" class="primary" type="button">확인</button></dialog><footer>비공식 팬 프로젝트 · 외부 이미지 미사용 · 성계 생성 시 Groq, Gemini 또는 선택적 OpenAI API 이용 · 브라우저 저장은 기기별로 유지됩니다<br>규칙 기반 시뮬레이션 v0.6.56 · Groq / Gemini / 선택적 OpenAI 키워드 생성 · 세부 확률 및 비용은 게임용 모형입니다</footer></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), esc=x=>displayGreek(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), fmt=n=>Math.round(n).toLocaleString('ko-KR'), agefmt=n=>{n=Math.round(n);if(n<1e8)return fmt(n)+'년';let a=Math.floor(n/1e8),b=Math.floor(n%1e8/1e4),d=n%1e4;return fmt(a)+'억'+(b?' '+fmt(b)+'만':'')+(d?' '+fmt(d):'')+' 년'};
@@ -1100,7 +1100,47 @@ function normalizeBodySeparators(root){
 function log(t){s.history.push({age:s.age,text:displayProse(t)})}function persist(){if(debugSession)return;try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){$('message').textContent='자동 저장 실패: 세이브 파일을 내보내 주세요'}}
 // v0.5.38: per-life age, hidden deterministic lifespan, and calendar-year missions.
 function mortalSailor(w){return !!(w&&!w.artificial&&!w.foreign&&!w.nonSailor&&!w.detached&&!w.exiled)}
-function lifeSpanYears(w){return 900+Math.floor(smallHash(w.id+'|'+(w.reincarnations||0)+'|'+w.born,'sailor-lifespan-v1')*201)}
+// v0.6.56: per-life mortality and exceptionally long lives.
+const GUARDIAN_LIFE_RULES={longChance:.005,longMin:2000,longMax:3000,childDeathChance:.01,earlyDeathChance:.07,seedRestoreDelay:100000,seedRestoreChance:.0001};
+function guardianLifeKey(w){return w.id+'|'+(w.reincarnations||0)+'|'+w.born}
+function lifeSpanYears(w){
+ const k=guardianLifeKey(w),r=GUARDIAN_LIFE_RULES;
+ return smallHash(k,'long-life-v1')<r.longChance?r.longMin+Math.floor(smallHash(k,'long-life-duration-v1')*(r.longMax-r.longMin+1)):900+Math.floor(smallHash(k,'sailor-lifespan-v1')*201)
+}
+function guardianMortality(w){
+ if(!mortalSailor(w)||!Number.isFinite(w.born))return null;
+ const k=guardianLifeKey(w),r=GUARDIAN_LIFE_RULES;
+ if(w.mortality?.key===k)return w.mortality;
+ const lifespan=lifeSpanYears(w),q=smallHash(k,'premature-death-v1'),u=smallHash(k,'premature-death-age-v1');
+ let age=lifespan,cause='natural';
+ if(q<r.childDeathChance){age=1+Math.floor(u*13);cause=['accident','illness','disaster'][Math.floor(smallHash(k,'death-cause-v1')*3)]}
+ else if(q<r.childDeathChance+r.earlyDeathChance){age=18+Math.floor(u*Math.max(1,lifespan-18));cause=['accident','illness','disaster','rescue'][Math.floor(smallHash(k,'death-cause-v1')*4)]}
+ // Do not retroactively kill a legacy character who already survived the sampled age.
+ if(cause!=='natural'&&w.born+age<s.age){age=lifespan;cause='natural'}
+ return w.mortality={key:k,at:w.born+age,cause};
+}
+const GUARDIAN_DEATH_CAUSES={natural:'자연사',accident:'사고사',illness:'질병',disaster:'자연재해',rescue:'구조 활동 중 사망'};
+function planExtinguishedSeed(w,at=s.age){
+ if(solarScriptActive()||!mortalSailor(w)||w.alive||w.seedIntact!==false||w.seedStolenBy)return false;
+ if(w.extinguishedSeed?.status==='waiting'||w.extinguishedSeed?.status==='failed')return false;
+ const lostAt=Number.isFinite(w.seedExtinguishedAt)?w.seedExtinguishedAt:at;
+ w.seedExtinguishedAt=lostAt;w.extinguishedSeed={lostAt,at:lostAt+GUARDIAN_LIFE_RULES.seedRestoreDelay,status:'waiting'};return true
+}
+function extinguishedSeedAge(w){return !w.alive&&w.seedIntact===false&&!w.seedStolenBy&&w.extinguishedSeed?.status==='waiting'?Math.max(s.age,w.extinguishedSeed.at):Infinity}
+function extinguishedSeedTick(w){
+ if(extinguishedSeedAge(w)>s.age)return false;
+ const record=w.extinguishedSeed,key=w.id+'|'+record.lostAt;
+ if(smallHash(key,'coldron-extinguished-regeneration-v1')>=GUARDIAN_LIFE_RULES.seedRestoreChance){record.status='failed';return true}
+ const b=sharedSeedBody(w),physical=!!(b&&b.formed!==false&&!b.lost);
+ record.status='restored';record.restoredAt=s.age;
+ if(physical){setSharedWarriorSeed(w,true);delete w.supplyLost}else{w.seedIntact=true;delete w.seedStolenBy;delete w.seedStolenAt;w.supplyLost=true}
+ delete w.seedExtinguishedAt;delete w.naturalRebirthAt;
+ if(physical)planSailorRebirth(w,s.age,true);
+ const detail=physical?'수호 천체의 스타 시드도 복원되었으며 정상적인 환생 조건을 충족하면 다시 태어납니다.':'기존 수호 천체는 소실되어 현재 육체의 환생은 불가능합니다. 스타 시드 자체는 콜드론에서 재생되었습니다.';
+ log(w.name+' — 소멸한 스타 시드의 콜드론 재생');
+ (s.evolutionNotices||(s.evolutionNotices=[])).push({title:'스타 시드 재생',text:w.name+'의 소멸한 스타 시드가 갤럭시 콜드론에서 극히 드문 확률로 다시 형성되었습니다.\n'+detail+'\n성계 연령: '+agefmt(s.age)});return true
+}
+
 function sailorAge(w){if(!Number.isFinite(w.born))return null;const end=w.alive?s.age:Number.isFinite(w.diedAt)&&w.diedAt>=w.born?w.diedAt:null;return end===null?null:Math.max(0,Math.floor(end-w.born))}
 function sailorAgeLabel(w){const age=sailorAge(w);return age===null?'나이 미확인':'나이 '+fmt(age)+'세'}
 function missionActive(w){return !!(w?.alive&&!w.detached&&!w.exiled&&Number.isFinite(w.missionReturnAt)&&w.missionReturnAt>s.age)}
@@ -1118,10 +1158,10 @@ function rebirthSeedAvailable(w){
  if(!mortalSailor(w)||w.seedIntact===false||w.seedStolenBy||w.supplyLost||s.starLost||s.dead)return false;
  const b=sharedSeedBody(w);return !!(b&&b.formed!==false&&(b.parent?moonSlot(b).moonSeedIntact:b.seedIntact)!==false&&!b.lost)
 }
-function planSailorRebirth(w,deathAt=s.age){
+function planSailorRebirth(w,deathAt=s.age,afterRestoration=false){
  if(solarScriptActive()||w.alive||!rebirthSeedAvailable(w))return false;
  if(w.rebirthTimingVersion===2&&Number.isFinite(w.naturalRebirthAt))return false;
- const at=Number.isFinite(w.diedAt)?w.diedAt:deathAt;w.diedAt=at;
+ const at=afterRestoration?deathAt:Number.isFinite(w.diedAt)?w.diedAt:deathAt;if(!Number.isFinite(w.diedAt))w.diedAt=at;
  const key=w.id+'|'+(w.reincarnations||0)+'|'+at;
  const age=Number.isFinite(w.born)?Math.max(0,at-w.born):null;
  w.naturalRebirthAt=at+rebirthDelayYears(age,smallHash(key,'rebirth-range-v2'),smallHash(key,'rebirth-duration-v2'));w.rebirthTimingVersion=2;
@@ -1135,11 +1175,11 @@ function tryInfantRegeneration(w){
  const key=w.id+'|'+(w.reincarnations||0)+'|'+s.age;
  if(smallHash(key,'infant-regeneration-v1')>=SELF_REGENERATION_CHANCE)return false;
  w.alive=true;w.hp=0;w.saturnInfant=true;w.regenerationMatureAt=s.age+14+Math.min(4,Math.floor(smallHash(key,'infant-growth-v1')*5));w.reincarnations=(w.reincarnations||0)+1;w.born=s.age;
- w.transform='미각성';delete w.awakenAt;delete w.awakenedAt;w.awakeningVersion=1;w.awakenedOnce=true;delete w.diedAt;delete w.naturalRebirthAt;delete w.deathCause;clearMission(w);
+ w.transform='미각성';delete w.awakenAt;delete w.awakenedAt;w.awakeningVersion=1;w.awakenedOnce=true;delete w.diedAt;delete w.naturalRebirthAt;delete w.deathCause;delete w.diedBeforeAwakening;clearMission(w);
  log(w.name+' — 자신의 특수한 힘으로 아기 환생 · 갤럭시 콜드론 귀환 없음');return true
 }
 function completeSailorRebirth(w){
- const b=sharedSeedBody(w);w.alive=true;w.hp=100;w.power=Math.round(w.basePower*.7);w.reincarnations=(w.reincarnations||0)+1;w.born=s.age;delete w.diedAt;delete w.naturalRebirthAt;delete w.deathCause;delete w.saturnInfant;delete w.regenerationMatureAt;clearMission(w);setSharedWarriorSeed(w,true);
+ const b=sharedSeedBody(w);w.alive=true;w.hp=100;w.power=Math.round(w.basePower*.7);w.reincarnations=(w.reincarnations||0)+1;w.born=s.age;delete w.diedAt;delete w.naturalRebirthAt;delete w.deathCause;delete w.diedBeforeAwakening;delete w.saturnInfant;delete w.regenerationMatureAt;clearMission(w);setSharedWarriorSeed(w,true);
  if(b?.parent)moonSlot(b).moonGuarded=true;else if(b)b.guarded=true;
  scheduleWarriorAwakening(w);
  log(w.name+' 스타 시드 환생 — 제 '+(w.reincarnations+1)+'생')
@@ -1152,7 +1192,7 @@ function warriorAwakeningAge(w){
 function scheduleWarriorAwakening(w){
  if(s.solarEasterEgg||!mortalSailor(w))return false;
  if(!w.awakeningVersion&&w.reincarnations)w.awakenedOnce=true;
- w.awakeningVersion=1;delete w.awakenedAt;w.awakenAt=w.born+warriorAwakeningAge(w);w.transform='미각성';
+ w.awakeningVersion=1;delete w.awakenedAt;w.awakenAt=w.born+warriorAwakeningAge(w);w.transform='미각성';guardianMortality(w);
  return true
 }
 function adolescentAwakeningEligible(w){return !!(w.alive&&awakeningPending(w)&&rebirthSeedAvailable(w))}
@@ -1168,24 +1208,37 @@ function infantMaturationEligible(w){return !!(w.alive&&w.saturnInfant&&Number.i
 function naturalRebirthEligible(w){return !!(!w.alive&&Number.isFinite(w.naturalRebirthAt)&&s.civ&&rebirthSeedAvailable(w))}
 function nextSailorLifeAge(){
  if(solarScriptActive())return Infinity;
- return s.warriors.reduce((min,w)=>{if(adolescentAwakeningEligible(w))return Math.min(min,Math.max(s.age,w.awakenAt));if(infantMaturationEligible(w))return Math.min(min,Math.max(s.age,w.regenerationMatureAt));if(mortalSailor(w)&&w.alive&&!w.saturnInfant&&Number.isFinite(w.born))return Math.min(min,Math.max(s.age,w.born+lifeSpanYears(w)));if(naturalRebirthEligible(w))return Math.min(min,Math.max(s.age,w.naturalRebirthAt));return min},Infinity)
+ let min=nextRepresentativeAge();
+ for(const w of s.warriors){
+  if(adolescentAwakeningEligible(w))min=Math.min(min,Math.max(s.age,w.awakenAt));
+  if(infantMaturationEligible(w))min=Math.min(min,Math.max(s.age,w.regenerationMatureAt));
+  if(mortalSailor(w)&&w.alive&&Number.isFinite(w.born)){const mortality=guardianMortality(w);if(mortality)min=Math.min(min,Math.max(s.age,mortality.at))}
+  if(naturalRebirthEligible(w))min=Math.min(min,Math.max(s.age,w.naturalRebirthAt));
+  min=Math.min(min,extinguishedSeedAge(w))
+ }
+ return min
 }
 function calendarWarriorTick(){
  let changed=false;const awakened=[];
  if(!solarScriptActive()){
   for(const w of s.warriors){
+   if(extinguishedSeedTick(w)){changed=true;continue}
+   const mortality=w.alive?guardianMortality(w):null;
+   if(mortality&&s.age>=mortality.at){
+    const beforeAwakening=awakeningPending(w)||w.saturnInfant;
+    if(mortality.cause==='natural'&&!beforeAwakening&&!missionActive(w)&&s.age-w.born>=1000)tryCrystalBloom('natural',[w],1000);
+    w.alive=false;w.hp=0;w.diedAt=s.age;w.deathCause=mortality.cause;w.diedBeforeAwakening=!!beforeAwakening;clearMission(w);delete w.awakenAt;delete w.regenerationMatureAt;planSailorRebirth(w);
+    log(w.name+' '+(GUARDIAN_DEATH_CAUSES[w.deathCause]||'사망')+' — '+sailorAgeLabel(w)+(beforeAwakening?' · 각성 전 사망':'')+' · 스타 시드 보존');changed=true;continue
+   }
    if(completeAdolescentAwakening(w)){awakened.push(w);changed=true;continue}
    if(infantMaturationEligible(w)&&s.age>=w.regenerationMatureAt){w.awakenAt=w.regenerationMatureAt;delete w.saturnInfant;delete w.regenerationMatureAt;w.power=Math.round(w.basePower*.7);if(completeAdolescentAwakening(w)){awakened.push(w);changed=true}continue}
-   if(!mortalSailor(w)||!w.alive||w.saturnInfant||!Number.isFinite(w.born)||s.age<w.born+lifeSpanYears(w))continue;
-   if(!missionActive(w)&&s.age-w.born>=1000)tryCrystalBloom('natural',[w],1000);
-   w.alive=false;w.hp=0;w.diedAt=s.age;clearMission(w);
-   w.deathCause='natural';planSailorRebirth(w);
-   log(w.name+' 자연사 — '+sailorAgeLabel(w)+' · 스타 시드 '+(w.seedIntact!==false&&!w.seedStolenBy?'보존':'상실'));changed=true
+
   }
   for(const w of s.warriors){if(!naturalRebirthEligible(w)||s.age<w.naturalRebirthAt)continue;completeSailorRebirth(w);changed=true}
  }
  for(const w of s.warriors){if(!Number.isFinite(w.missionReturnAt))continue;if(!w.alive||w.detached||w.exiled){clearMission(w);continue}if(w.missionReturnAt<=s.age){clearMission(w);log(w.name+' 동맹 지원 임무에서 귀환');changed=true}}
- if(awakened.length){chooseRep();const first=awakened.filter(w=>!w.reincarnations),reborn=awakened.filter(w=>w.reincarnations);if(first.length)tryCrystalBloom('birth',first);if(reborn.length)tryCrystalBloom('reincarnation',reborn);trainingOffer()}
+ if(awakened.length){const first=awakened.filter(w=>!w.reincarnations),reborn=awakened.filter(w=>w.reincarnations);if(first.length)tryCrystalBloom('birth',first);if(reborn.length)tryCrystalBloom('reincarnation',reborn);chooseRep();trainingOffer()}
+ const previousRep=s.rep;chooseRep();if(s.rep!==previousRep)changed=true;
  if(changed){chooseRep();if(!s.dead&&!s.starLost&&!solarScriptActive())s.next=Math.min(Math.max(s.age,s.next),nextSailorLifeAge())}return changed
 }
 // v0.6.07: restore the childhood interval for young reincarnated warriors in legacy saves.
@@ -1209,7 +1262,7 @@ function migrateRebornAwakening(){
 }
 function migrateWarriorCalendar(){
  migrateRebornAwakening();
- for(const w of s.warriors){if(!solarScriptActive()&&!w.alive){if(!Number.isFinite(w.diedAt)&&Number.isFinite(w.naturalRebirthAt)&&w.rebirthTimingVersion!==2)w.diedAt=Math.max(w.born||0,w.naturalRebirthAt-75);planSailorRebirth(w)}if(w.missionUntil!==undefined){if(w.alive&&!w.detached&&!w.exiled&&w.missionUntil>s.events&&!Number.isFinite(w.missionReturnAt))w.missionReturnAt=s.age+Math.max(1,Math.min(10,w.missionUntil-s.events));delete w.missionUntil}}
+ for(const w of s.warriors){if(!solarScriptActive()&&!w.alive){if(w.seedIntact===false&&!w.seedStolenBy)planExtinguishedSeed(w,Number.isFinite(w.seedExtinguishedAt)?w.seedExtinguishedAt:s.age);if(!Number.isFinite(w.diedAt)&&Number.isFinite(w.naturalRebirthAt)&&w.rebirthTimingVersion!==2)w.diedAt=Math.max(w.born||0,w.naturalRebirthAt-75);planSailorRebirth(w)}if(w.missionUntil!==undefined){if(w.alive&&!w.detached&&!w.exiled&&w.missionUntil>s.events&&!Number.isFinite(w.missionReturnAt))w.missionReturnAt=s.age+Math.max(1,Math.min(10,w.missionUntil-s.events));delete w.missionUntil}}
  if(s.pending?.type==='alliedDefense'){const w=s.warriors.find(v=>v.id===s.pending.extra?.warriorId);if(w){const x=s.pending.extra;x.missionYears=Number.isFinite(x.missionYears)?Math.max(1,Math.min(10,Math.floor(x.missionYears))):missionYears(w);s.pending.options=s.pending.options.map(([k,l])=>[k,k==='dispatch'?w.name+' 파견 — '+x.missionYears+'년':l])}}
  if(!s.dead&&!s.starLost)s.next=Math.min(s.next,nextMissionAge(),nextSailorLifeAge())
 }
@@ -1345,7 +1398,7 @@ function setSharedWarriorSeed(w,value,stolen=null){
 }
 function destroySharedSeed(w){
  if(!sharedSeedWarrior(w))return;
- w.alive=false;w.hp=0;setSharedWarriorSeed(w,false,w.seedStolenBy||null);
+ w.alive=false;w.hp=0;setSharedWarriorSeed(w,false,w.seedStolenBy||null);if(!w.seedStolenBy){if(w.extinguishedSeed?.status==='restored')delete w.extinguishedSeed;w.seedExtinguishedAt=s.age;planExtinguishedSeed(w,s.age)}
 }
 function migrateUnifiedSeeds(){
  if(s.unifiedSeedVersion===1)return;
@@ -1788,7 +1841,7 @@ function warriorBirthGrade(body,artificial=false){
  const g=Math.max(stellar?7:-1,Math.min(17,base+delta));
  return {base,g,moonGradeBranch:split?(stellar?'항성급 이상':'위성급'):null}
 }
-function makeWarrior(body,artificial=false,foreign=false,constellation=null){if(!artificial&&!namedGuardian(body))return null;if(!artificial&&!foreign){const existing=s.warriors.filter(w=>sharedSeedMatch(w,body)).sort((a,b)=>Number(!!b.alive)-Number(!!a.alive)||(b.born||0)-(a.born||0))[0];if(existing){if(!solarScriptActive()&&!existing.alive){planSailorRebirth(existing);if(!naturalRebirthEligible(existing)||s.age<existing.naturalRebirthAt)return null}if(existing.alive||existing.exiled||existing.detached||existing.seedStolenBy||existing.seedIntact===false||Number.isFinite(existing.naturalRebirthAt)&&s.age<existing.naturalRebirthAt)return null;existing.alive=true;existing.hp=100;existing.power=Math.round(existing.basePower*.7);existing.reincarnations=(existing.reincarnations||0)+1;existing.born=s.age;delete existing.diedAt;delete existing.naturalRebirthAt;delete existing.deathCause;clearMission(existing);setSharedWarriorSeed(existing,true);scheduleWarriorAwakening(existing);body.guarded=true;s.birthQueue=s.birthQueue||[];s.birthQueue.push(existing.id);log(existing.name+' 스타 시드 환생 — 제 '+(existing.reincarnations+1)+'생');return existing}}let {base,g,moonGradeBranch}=constellation?{base:10,g:10,moonGradeBranch:null}:warriorBirthGrade(body,artificial);let multiplier=[2,1,.5,.2][s.diff];let rare=artificial?'없음':pickWeighted(['없음','시공','파멸','창생'],[100-.35*multiplier,.1*multiplier,.05*multiplier,.2*multiplier]);if(live().some(w=>canonicalRare(w.rare)===rare))rare='없음';const character=artificial?null:characterCombatProfile(body.concept);let role=pickWeighted(ROLES,[11,11,10,12,12,12,10,10,12,2]);let tags=role[0]==='올라운더'?['공명','기동','회복']:role[1]==='딜러'?[pick(['관통','광역','집중','반격'])]:role[1]==='화력 서포터'?[pick(['공명','교란','지휘'])]:[pick(['회복','봉인','보호'])];if(character){role=ROLES.find(r=>r[0]===character.role)||role;tags=character.tags.slice()}let name='세일러 '+body.name;let attribute=artificial?'인공':roll(CHAOS_ATTRIBUTE_CHANCE)?'카오스':'코스모스';if(attribute==='카오스'&&rare==='창생')rare='없음';const w={attribute,attack:attackAttribute(body.concept,attribute==='카오스'),bodyId:body.id,id:'W-'+(s.warriors.length+1),name,body:body.name,concept:body.concept,color:warriorThemeColor(body),base,g,...(constellation?{constellation:true,constellationLinks:constellation.links}:{}),...(moonGradeBranch?{moonGradeBranch}:{}),role:role[0],family:role[1],tags,rare,artificial,foreign,alive:true,power:Math.round(100*2.5**Math.max(0,g)),born:s.age,seedIntact:!artificial,maxGrade:g,basePower:Math.round(100*2.5**Math.max(0,g)),hp:100,transform:'기본',special:rare==='창생'?'카오스':null};if(!artificial&&!s.solarEasterEgg){const secondary=rollCompoundAttack(w.concept,w.attack,w.id+'|'+body.id);if(secondary){w.attackSecondary=secondary;w.attack=combinedAttackLabel(w.attack,secondary)}}alignWarriorAttack(w);const inherited=!artificial&&!foreign?s.cultureAccumulation?.[body.id]?.inheritedSymbol:null;if(inherited)w.inheritedSymbolBirth={...inherited};s.warriors.push(w);if(!artificial){setSharedWarriorSeed(w,true);s.everWarrior=true;body.guarded=true;scheduleWarriorAwakening(w);assignPersonalEquipment(w,!normal().some(v=>v!==w))}log(name+' '+(artificial?'인공 창조':awakeningPending(w)?'탄생 · 각성 대기':'각성')+' — '+grade(g)+' / '+role[0]+' / '+attribute+' 속성');if(!artificial){s.birthQueue=s.birthQueue||[];s.birthQueue.push(w.id)}return w}
+function makeWarrior(body,artificial=false,foreign=false,constellation=null){if(!artificial&&!namedGuardian(body))return null;if(!artificial&&!foreign){const existing=s.warriors.filter(w=>sharedSeedMatch(w,body)).sort((a,b)=>Number(!!b.alive)-Number(!!a.alive)||(b.born||0)-(a.born||0))[0];if(existing){if(!solarScriptActive()&&!existing.alive){planSailorRebirth(existing);if(!naturalRebirthEligible(existing)||s.age<existing.naturalRebirthAt)return null}if(existing.alive||existing.exiled||existing.detached||existing.seedStolenBy||existing.seedIntact===false||Number.isFinite(existing.naturalRebirthAt)&&s.age<existing.naturalRebirthAt)return null;existing.alive=true;existing.hp=100;existing.power=Math.round(existing.basePower*.7);existing.reincarnations=(existing.reincarnations||0)+1;existing.born=s.age;delete existing.diedAt;delete existing.naturalRebirthAt;delete existing.deathCause;delete existing.diedBeforeAwakening;clearMission(existing);setSharedWarriorSeed(existing,true);scheduleWarriorAwakening(existing);body.guarded=true;s.birthQueue=s.birthQueue||[];s.birthQueue.push(existing.id);log(existing.name+' 스타 시드 환생 — 제 '+(existing.reincarnations+1)+'생');return existing}}let {base,g,moonGradeBranch}=constellation?{base:10,g:10,moonGradeBranch:null}:warriorBirthGrade(body,artificial);let multiplier=[2,1,.5,.2][s.diff];let rare=artificial?'없음':pickWeighted(['없음','시공','파멸','창생'],[100-.35*multiplier,.1*multiplier,.05*multiplier,.2*multiplier]);if(live().some(w=>canonicalRare(w.rare)===rare))rare='없음';const character=artificial?null:characterCombatProfile(body.concept);let role=pickWeighted(ROLES,[11,11,10,12,12,12,10,10,12,2]);let tags=role[0]==='올라운더'?['공명','기동','회복']:role[1]==='딜러'?[pick(['관통','광역','집중','반격'])]:role[1]==='화력 서포터'?[pick(['공명','교란','지휘'])]:[pick(['회복','봉인','보호'])];if(character){role=ROLES.find(r=>r[0]===character.role)||role;tags=character.tags.slice()}let name='세일러 '+body.name;let attribute=artificial?'인공':roll(CHAOS_ATTRIBUTE_CHANCE)?'카오스':'코스모스';if(attribute==='카오스'&&rare==='창생')rare='없음';const w={attribute,attack:attackAttribute(body.concept,attribute==='카오스'),bodyId:body.id,id:'W-'+(s.warriors.length+1),name,body:body.name,concept:body.concept,color:warriorThemeColor(body),base,g,...(constellation?{constellation:true,constellationLinks:constellation.links}:{}),...(moonGradeBranch?{moonGradeBranch}:{}),role:role[0],family:role[1],tags,rare,artificial,foreign,alive:true,power:Math.round(100*2.5**Math.max(0,g)),born:s.age,seedIntact:!artificial,maxGrade:g,basePower:Math.round(100*2.5**Math.max(0,g)),hp:100,transform:'기본',special:rare==='창생'?'카오스':null};if(!artificial&&!s.solarEasterEgg){const secondary=rollCompoundAttack(w.concept,w.attack,w.id+'|'+body.id);if(secondary){w.attackSecondary=secondary;w.attack=combinedAttackLabel(w.attack,secondary)}}alignWarriorAttack(w);const inherited=!artificial&&!foreign?s.cultureAccumulation?.[body.id]?.inheritedSymbol:null;if(inherited)w.inheritedSymbolBirth={...inherited};s.warriors.push(w);if(!artificial){setSharedWarriorSeed(w,true);s.everWarrior=true;body.guarded=true;scheduleWarriorAwakening(w);assignPersonalEquipment(w,w.id===s.rep)}log(name+' '+(artificial?'인공 창조':awakeningPending(w)?'탄생 · 각성 대기':'각성')+' — '+grade(g)+' / '+role[0]+' / '+attribute+' 속성');if(!artificial){s.birthQueue=s.birthQueue||[];s.birthQueue.push(w.id)}return w}
 function grade(g){return GRADES[g]||'위성급 미만'}
 // v0.3.93: encyclopedia-inspired score scale; keep existing force units for historical compatibility.
 // Solar values: user's supplied 1–5 season aggregate (Dec 7, 2026), numeric EX part only.
@@ -3733,7 +3786,55 @@ function syncWarriorEquipment(rep){if(s.dead)return;for(const w of s.warriors)as
 function equippedForBattle(w){return equipmentEligible(w)&&w.equipment&&!w.saturnInfant&&!w.supplyLost?w.equipment:null}
 function equipmentPowerMultiplier(w){return equippedForBattle(w)?1.1:1}
 function equipmentMarkup(w){const e=w.equipment;if(!e)return '';return '<div class="tags warrior-equipment"><span class="tag rare">전용 장비: '+esc(e.name)+'</span><small class="name-note">'+esc([e.type,e.effect,equippedForBattle(w)?'전투 기여 +10%':'현재 사용 불가'].join(' · '))+'</small></div>'}
-function chooseRep(){let a=normal().find(w=>w.id===s.rep);if(!a){a=normal().sort((a,b)=>b.g-a.g||combatForce(b)-combatForce(a))[0];s.rep=a?.id||null}syncCrystalHolders();syncWarriorEquipment(a);return a}
+// v0.6.56: elective first representative and immediate succession.
+const REPRESENTATIVE_WAIT_YEARS=500;
+function representativeCandidates(){return normal().filter(w=>!w.foreign&&!w.exiled&&!w.detached&&!w.saturnInfant&&!w.seedStolenBy&&w.seedIntact!==false&&!w.supplyLost&&w.id!==s.rebelId)}
+function firstLocalGuardian(){
+ const first=s.warriors.find(w=>!w.artificial&&!w.foreign&&!w.nonSailor);
+ if(first&&!Number.isFinite(s.firstGuardianBornAt))s.firstGuardianBornAt=Number.isFinite(first.firstBornAt)?first.firstBornAt:first.born;
+ return first
+}
+function representativeBodyTier(w){
+ const b=sharedSeedBody(w);if(!b)return 7;
+ if(String(b.id).startsWith('S-'))return 0;
+ if(homeLifeMoon(b))return b.smallType==='largeMoon'?1:2;
+ if(!b.parent&&!b.smallType&&livingPlanet(b))return 3;
+ if(!b.parent&&!b.smallType)return 4;
+ if(!b.parent&&b.smallType==='dwarf')return 5;
+ return 6
+}
+function representativeDistance(w){
+ const b=sharedSeedBody(w);if(!b)return Infinity;
+ const homes=s.planets.filter(livingPlanet);if(!homes.length)return Infinity;
+ const profile=observationProfile(b);return Number.isFinite(profile.distance)?profile.distance:Infinity
+}
+function electRepresentative(pool){
+ if(!pool.length)return null;
+ const top=Math.max(...pool.map(w=>w.g||0));const leveled=pool.filter(w=>(w.g||0)===top);
+ const tier=Math.min(...leveled.map(representativeBodyTier)),finalists=leveled.filter(w=>representativeBodyTier(w)===tier);
+ if(finalists.length===1)return finalists[0];
+ const weights=finalists.map(w=>[4,5].includes(tier)?1/(1+(Number.isFinite(representativeDistance(w))?representativeDistance(w):1000)):1);
+ let draw=smallHash('representative|'+s.age+'|'+(s.representativeElectionCount||0),'representative-election-v1')*weights.reduce((x,y)=>x+y,0);
+ for(let i=0;i<finalists.length;i++){draw-=weights[i];if(draw<0)return finalists[i]}return finalists.at(-1)
+}
+function nextRepresentativeAge(){
+ if(!s||s.dead||s.solarEasterEgg||s.rep||s.representativeEverElected)return Infinity;
+ const first=firstLocalGuardian(),pool=representativeCandidates();
+ return first&&pool.length===1&&Number.isFinite(s.firstGuardianBornAt)?Math.max(s.age,s.firstGuardianBornAt+REPRESENTATIVE_WAIT_YEARS):Infinity
+}
+function chooseRep(){
+ let a=representativeCandidates().find(w=>w.id===s.rep);
+ if(s.solarEasterEgg){if(!a)a=normal().sort((a,b)=>b.g-a.g||combatForce(b)-combatForce(a))[0];s.rep=a?.id||null;syncCrystalHolders();syncWarriorEquipment(a);return a}
+ const first=firstLocalGuardian(),pool=representativeCandidates(),previous=s.rep;
+ if(previous)s.representativeEverElected=true;
+ if(!a){
+  const firstCrystal=!s.representativeEverElected&&first&&pool.includes(first)&&warriorPersonalCrystal(first);
+  if(firstCrystal)a=first;
+  else if(s.representativeEverElected||pool.length>=2||pool.length===1&&Number.isFinite(s.firstGuardianBornAt)&&s.age>=s.firstGuardianBornAt+REPRESENTATIVE_WAIT_YEARS)a=electRepresentative(pool);
+  if(a){s.representativeEverElected=true;s.representativeElectionCount=(s.representativeElectionCount||0)+1;log(a.name+' — '+(previous||s.representativeElectionCount>1?'대표전사 승계':'최초 대표전사 지정'))}
+ }
+ s.rep=a?.id||null;syncCrystalHolders();syncWarriorEquipment(a);return a
+}
 function active(){return live().filter(w=>!awakeningPending(w)&&solarSortieAllowed(w)&&(!w.artificial||w.active!==false&&w.core!==false)&&!missionActive(w))}
 const TREATIES={culture:{label:'문화 협정',cost:1,load:1},tech:{label:'기술 협정',cost:2,load:1},defense:{label:'상호 방위 동맹',cost:3,load:2},full:{label:'완전 동맹',cost:5,load:3},aux:{label:'보조 성계',cost:7,load:4}};
 function treaty(a){return a.aux?TREATIES.aux:TREATIES[a.treaty]||TREATIES.defense}
@@ -4426,7 +4527,7 @@ function catastropheRecovery(){
 // v0.3.98: five-slot sortie; center reserved for the current representative.
 function battleRepresentative(){
  if(s.destructiveRevolt){const pool=revoltDefenders(s.destructiveRevolt.warriorId);return pool.find(w=>w.id===s.rep)||pool.slice().sort((a,b)=>sourcePower(b)-sourcePower(a))[0]||null}
- const rep=normal().find(w=>w.id===s.rep)||chooseRep();
+ const rep=chooseRep();
  return battleSlotEligible(rep)&&rep.hp>0&&solarSortieAllowed(rep)&&!rep.exiled&&!rep.detached&&rep.id!==s.rebelId&&!rep.seedStolenBy?rep:null
 }
 function battleSlotEligible(w){return !!(w&&!awakeningPending(w)&&!w.nonSailor&&w.name!=='턱시도 가면')}
@@ -5463,7 +5564,7 @@ function lifeNotice(w,kind,solarAncient=false){
  const name=w.name,reborn=kind==='reborn';
  let title=!reborn&&kind==='return'&&w.deathCause==='natural'?'세일러 전사 자연사':reborn&&Number.isFinite(w.regenerationMatureAt)?'특수 재생 · 아기 환생':reborn?'스타 시드의 환생':kind==='stolen'?'스타 시드의 탈취':kind==='lost'?'스타 시드의 상실':'스타 시드의 귀환';
  let body=reborn?(awakeningPending(w)?name+'의 스타 시드가 새로운 생명으로 태어났습니다. 힘은 아직 잠들어 있으며 14~18세 사이에 다시 깨어납니다.':w.saturnInfant?name+'의 스타 시드가 새로운 생명으로 태어났습니다. 아직 어린 육체에 잠든 힘은 재각성의 때를 기다립니다.':name+'의 스타 시드가 새로운 생명으로 깨어났습니다. 꺼진 줄 알았던 빛이 다시 피어나, 새로운 생의 이야기를 시작합니다.\n\n환생: 제 '+((w.reincarnations||0)+1)+'생'):kind==='stolen'?name+'의 육체가 사라지고 스타 시드는 '+w.seedStolenBy+'에 빼앗겼습니다. 스타 시드를 탈환하기 전에는 환생할 수 없습니다.':kind==='lost'?name+'의 육체와 스타 시드의 빛이 사라졌습니다. 보존된 스타 시드가 확인되지 않아 현재 환생할 수 없습니다.':solarAncient?name+'의 육체는 사라졌으나 스타 시드는 은수정의 힘으로 보존되었습니다. 새로운 시대에 다시 태어날 날을 기다립니다.':name+'의 육체는 사라졌지만 스타 시드의 빛은 남아 있습니다.\n\n'+returnedSeedNarrative(name);
- if(title==='특수 재생 · 아기 환생')body=name+'은(는) 자신의 특수한 힘으로 스타 시드를 갤럭시 콜드론에 돌려보내지 않고 아기로 환생했습니다. 14~18세 사이에 힘이 다시 깨어날 때까지 전투에 참가할 수 없습니다.';if(title==='세일러 전사 자연사')body=sailorAgeLabel(w)+'\n\n'+(solarAncient?name+'의 육체는 수명을 다했으나 스타 시드는 은수정의 힘으로 보존되었습니다. 새로운 시대에 다시 태어날 날을 기다립니다.':returnedSeedNarrative(name,true));const crystal=warriorPersonalCrystal(w);if(crystal&&!s.solarEasterEgg){const crystalWords=t=>t.replace(/스타 시드가/g,'특수 크리스탈이').replace(/스타 시드는/g,'특수 크리스탈은').replace(/스타 시드를/g,'특수 크리스탈을').replace(/스타 시드로/g,'특수 크리스탈로').replace(/스타 시드/g,'특수 크리스탈');title=crystalWords(title);body=crystalWords(body)}return {kind,title,text:body,warriorId:w.id,color:w.color,...(crystal?{crystalColor:crystal.color}:{}),age:s.age,key:w.id+'|'+kind+'|'+s.age+'|'+(w.reincarnations||0)};
+ if(title==='특수 재생 · 아기 환생')body=name+'은(는) 자신의 특수한 힘으로 스타 시드를 갤럭시 콜드론에 돌려보내지 않고 아기로 환생했습니다. 14~18세 사이에 힘이 다시 깨어날 때까지 전투에 참가할 수 없습니다.';if(title==='세일러 전사 자연사')body=sailorAgeLabel(w)+'\n\n'+(solarAncient?name+'의 육체는 수명을 다했으나 스타 시드는 은수정의 힘으로 보존되었습니다. 새로운 시대에 다시 태어날 날을 기다립니다.':returnedSeedNarrative(name,true));if(kind==='return'&&w.deathCause&&w.deathCause!=='natural'){title=w.diedBeforeAwakening?'각성 전 사망':'세일러 전사 사망 — '+(GUARDIAN_DEATH_CAUSES[w.deathCause]||'기타');body='사인: '+(GUARDIAN_DEATH_CAUSES[w.deathCause]||'기타')+'\n'+sailorAgeLabel(w)+'\n\n'+(w.diedBeforeAwakening?'전사로 각성하기 전에 생을 마쳤습니다.\n':'')+returnedSeedNarrative(name)}const crystal=warriorPersonalCrystal(w);if(crystal&&!s.solarEasterEgg){const crystalWords=t=>t.replace(/스타 시드가/g,'특수 크리스탈이').replace(/스타 시드는/g,'특수 크리스탈은').replace(/스타 시드를/g,'특수 크리스탈을').replace(/스타 시드로/g,'특수 크리스탈로').replace(/스타 시드/g,'특수 크리스탈');title=crystalWords(title);body=crystalWords(body)}return {kind,title,text:body,warriorId:w.id,color:w.color,...(crystal?{crystalColor:crystal.color}:{}),age:s.age,key:w.id+'|'+kind+'|'+s.age+'|'+(w.reincarnations||0)};
 }
 function collectLifeNotices(before){
  if(!s||before.state!==s||s.age<before.age)return false;
@@ -5473,10 +5574,11 @@ function collectLifeNotices(before){
   const old=before.warriors.get(w.id);if(old?.stolen&&!old.alive&&w.alive&&w.shadowRevivedAt===s.age)continue;let kind=null;
   if(w.alive&&!old&&!(w.reincarnations||0)&&!awakeningPending(w))newborn.push(w);
   if(w.alive&&old&&!old.alive&&(w.reincarnations||0)>old.reincarnations&&!awakeningPending(w))reborn.push(w);
-  if(old?.alive&&!w.alive){w.diedAt=s.age;clearMission(w);delete w.awakenAt;if(old.infant){delete w.saturnInfant;delete w.regenerationMatureAt}if(!solarScriptActive()&&!old.infant&&tryInfantRegeneration(w)){kind='reborn'}else{planSailorRebirth(w);kind=w.seedStolenBy?'stolen':w.seedIntact===false?'lost':'return';}}
+  if(old?.alive&&!w.alive){w.diedAt=s.age;clearMission(w);delete w.awakenAt;if(old.infant){delete w.saturnInfant;delete w.regenerationMatureAt}if(!solarScriptActive()&&!old.infant&&!w.diedBeforeAwakening&&tryInfantRegeneration(w)){kind='reborn'}else{planSailorRebirth(w);kind=w.seedStolenBy?'stolen':w.seedIntact===false?'lost':'return';}}
   else if(old&&!old.lost&&warriorSeedExtinguished(w))kind='lost';
   else if(!w.alive&&old&&!old.stolen&&w.seedStolenBy)kind='stolen';
   else if(w.alive&&(old&&!old.alive||w.saturnInfant&&!old?.infant)&&w.seedIntact!==false&&!w.seedStolenBy)kind='reborn';
+  if(!w.alive&&w.seedIntact===false&&!w.seedStolenBy){if(old&&!old.lost){delete w.extinguishedSeed;w.seedExtinguishedAt=s.age}planExtinguishedSeed(w,s.age)}
   if(!kind)continue;
   // Scripted solar reincarnations that already have an individual birth notice use that notice instead.
   if(kind==='reborn'&&!w.saturnInfant&&(s.birthQueue?.includes(w.id)||s.pending?.type==='warriorBirth'&&s.pending.extra?.warriorId===w.id))continue;
