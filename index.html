@@ -6747,7 +6747,7 @@ function showMemoryHelp(trigger){
  tip.style.left=p.left+'px';tip.style.top=p.top+'px'
 }
 document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const t=e.target.closest?.('.memory-help-trigger');if(t&&!t.contains(e.relatedTarget)){if(!memoryHelpPinned||activeMemoryHelp!==t)showMemoryHelp(t)}});
-document.addEventListener('pointerout',e=>{const t=e.target.closest?.('.memory-help-trigger');if(t===activeMemoryHelp&&!t.contains(e.relatedTarget)&&!memoryHelpPinned&&!t.matches(':focus-visible'))hideMemoryHelp()});
+document.addEventListener('pointerout',e=>{const t=e.target.closest?.('.memory-help-trigger');if(t&&t===activeMemoryHelp&&!t.contains(e.relatedTarget)&&!memoryHelpPinned&&!t.matches(':focus-visible'))hideMemoryHelp()});
 document.addEventListener('focusin',e=>{const t=e.target.closest?.('.memory-help-trigger');if(t?.matches(':focus-visible'))showMemoryHelp(t)});
 document.addEventListener('focusout',e=>{if(e.target===activeMemoryHelp)hideMemoryHelp()});
 document.addEventListener('click',e=>{const t=e.target.closest?.('.memory-help-trigger');if(!t){hideMemoryHelp();return}if(activeMemoryHelp===t&&memoryHelpPinned){hideMemoryHelp();t.blur()}else{showMemoryHelp(t);memoryHelpPinned=true}});
