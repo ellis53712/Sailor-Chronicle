@@ -7328,26 +7328,35 @@ function bgmScene(p,coronation=false){
  if(coronation&&!p)return 'queen';
  return null
 }
-let bgmEnabled=false,bgmUnlocked=false,bgmVolume=.4,bgmDB=null,bgmFiles={},bgmAudio=null,bgmTrack=null,bgmWanted=null,bgmFade=null,bgmEpoch=0,bgmQueenWorld=null,bgmQueenUntil=0,bgmQueenTimer=null,bgmEndedScene=null,bgmSceneKey=null;
+let bgmEnabled=false,bgmUnlocked=false,bgmVolume=.4,bgmDB=null,bgmFiles={},bgmPlayer=null,bgmAudio=null,bgmTrack=null,bgmWanted=null,bgmFade=null,bgmEpoch=0,bgmQueenWorld=null,bgmQueenUntil=0,bgmQueenTimer=null,bgmEndedScene=null,bgmSceneKey=null;
 function openBgmDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(BGM_STORAGE,1);req.onupgradeneeded=()=>{req.result.createObjectStore('tracks')};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 function bgmDBAction(mode,action){return new Promise((resolve,reject)=>{const tx=bgmDB.transaction('tracks',mode),req=action(tx.objectStore('tracks'));tx.oncomplete=()=>resolve(req.result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)})}
 function bgmStatus(t){$('bgmStatus').textContent=t}
 function bgmSetFile(key,file){
  if(bgmFiles[key])URL.revokeObjectURL(bgmFiles[key].url);
- if(file){bgmFiles[key]={url:URL.createObjectURL(file),name:file.name||BGM_TITLES[key]+'.mp3'};$ (BGM_IDS[key][1]).textContent='등록: '+bgmFiles[key].name}
+ if(file){bgmFiles[key]={url:URL.createObjectURL(file),name:file.name||BGM_TITLES[key]+'.mp3'};$(BGM_IDS[key][1]).textContent='등록: '+bgmFiles[key].name}
  else{delete bgmFiles[key];$(BGM_IDS[key][1]).textContent='음원 등록 안 됨'}
 }
-function bgmStopNow(){clearInterval(bgmFade);bgmFade=null;bgmEpoch++;if(bgmAudio){bgmAudio.pause();bgmAudio.removeAttribute('src');bgmAudio.load()}bgmAudio=null;bgmTrack=null;bgmWanted=null}
+function bgmStopNow(){clearInterval(bgmFade);bgmFade=null;bgmEpoch++;if(bgmPlayer){bgmPlayer.onended=null;bgmPlayer.onerror=null;bgmPlayer.pause();bgmPlayer.removeAttribute('src');bgmPlayer.load()}bgmAudio=null;bgmTrack=null;bgmWanted=null}
+function bgmGetPlayer(){if(!bgmPlayer){bgmPlayer=new Audio();bgmPlayer.preload='auto';bgmPlayer.setAttribute('playsinline','')}return bgmPlayer}
+function bgmPrimePlayer(){
+ // A short silent PCM WAV acquires a user-gesture playback session for the reused element.
+ const bytes=new Uint8Array(44+800),v=new DataView(bytes.buffer);
+ const put=(offset,str)=>{for(let i=0;i<str.length;i++)bytes[offset+i]=str.charCodeAt(i)};
+ put(0,'RIFF');v.setUint32(4,bytes.length-8,true);put(8,'WAVE');put(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,16000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);put(36,'data');v.setUint32(40,800,true);
+ const a=bgmGetPlayer(),epoch=++bgmEpoch,url=URL.createObjectURL(new Blob([bytes],{type:'audio/wav'}));a.src=url;a.volume=0;a.loop=false;
+ Promise.resolve(a.play()).then(()=>{if(epoch===bgmEpoch&&!bgmAudio){a.pause();a.removeAttribute('src');a.load()}}).catch(()=>{if(epoch===bgmEpoch&&!bgmAudio)bgmStatus('브라우저에 따라 이벤트에서 추가 재생 클릭이 필요할 수 있습니다.')}).finally(()=>URL.revokeObjectURL(url))
+}
 function bgmFadeTo(audio,target,done){
  clearInterval(bgmFade);let step=0,from=audio.volume;
  bgmFade=setInterval(()=>{if(audio!==bgmAudio){clearInterval(bgmFade);bgmFade=null;return}audio.volume=Math.max(0,Math.min(1,from+(target-from)*++step/10));if(step>=10){clearInterval(bgmFade);bgmFade=null;if(done)done()}},50)
 }
 function bgmStart(track){
  if(!bgmEnabled||!bgmUnlocked||!track||!bgmFiles[track]){bgmStopNow();if(track&&bgmEnabled&&!bgmFiles[track])bgmStatus(BGM_TITLES[track]+' 음원을 먼저 등록해 주세요.');return}
- const epoch=++bgmEpoch,a=new Audio(bgmFiles[track].url);bgmAudio=a;bgmTrack=track;a.loop=track==='battle';a.volume=0;
+ const epoch=++bgmEpoch,a=bgmGetPlayer();a.src=bgmFiles[track].url;bgmAudio=a;bgmTrack=track;a.loop=track==='battle';a.volume=0;
  a.onended=()=>{if(a===bgmAudio){bgmEndedScene=bgmSceneKey;bgmStopNow();bgmStatus('재생 종료')}}
  a.onerror=()=>{if(a===bgmAudio){bgmStopNow();bgmStatus('음원을 재생할 수 없습니다. MP3 파일을 다시 등록해 주세요.')}};
- Promise.resolve(a.play()).then(()=>{if(epoch!==bgmEpoch||a!==bgmAudio){a.pause();return}bgmFadeTo(a,bgmVolume);bgmStatus('재생 중: '+BGM_TITLES[track])}).catch(()=>{if(a===bgmAudio){bgmStopNow();bgmUnlocked=false;bgmStatus('브라우저 자동재생 제한: BGM 켜기를 다시 눌러 주세요.');$('bgmToggle').textContent='BGM 다시 시작'}})
+ Promise.resolve(a.play()).then(()=>{if(epoch!==bgmEpoch||a!==bgmAudio)return;bgmFadeTo(a,bgmVolume);bgmStatus('재생 중: '+BGM_TITLES[track])}).catch(()=>{if(epoch===bgmEpoch&&a===bgmAudio){bgmStopNow();bgmUnlocked=false;bgmStatus('브라우저 자동재생 제한: BGM 켜기를 다시 눌러 주세요.');$('bgmToggle').textContent='BGM 다시 시작'}})
 }
 function syncGameBgm(){
  if(!bgmEnabled||!bgmUnlocked){if(bgmAudio)bgmStopNow();return}
@@ -7370,7 +7379,7 @@ function bgmUpdateControls(){$('bgmToggle').textContent=bgmEnabled?(bgmUnlocked?
 async function initGameBgm(){
  try{const prefs=JSON.parse(localStorage.getItem(BGM_STORAGE)||'{}');bgmEnabled=!!prefs.enabled;if(Number.isFinite(prefs.volume))bgmVolume=Math.max(0,Math.min(1,prefs.volume))}catch{}
  bgmUpdateControls();
- $('bgmToggle').onclick=()=>{if(bgmEnabled&&bgmUnlocked){bgmEnabled=false;bgmUnlocked=false;bgmStopNow();bgmStatus('BGM 꺼짐')}else{bgmEnabled=true;bgmUnlocked=true;bgmEndedScene=null;bgmStatus('BGM 켜짐 · 해당 이벤트에서 재생');syncGameBgm()}bgmSaveSettings();bgmUpdateControls()};
+ $('bgmToggle').onclick=()=>{if(bgmEnabled&&bgmUnlocked){bgmEnabled=false;bgmUnlocked=false;bgmStopNow();bgmStatus('BGM 꺼짐')}else{bgmEnabled=true;bgmUnlocked=true;bgmEndedScene=null;bgmStatus('BGM 켜짐 · 해당 이벤트에서 재생');if(bgmScene(s?.pending,bgmQueenWorld===s&&Date.now()<bgmQueenUntil)&&bgmFiles[bgmScene(s?.pending,bgmQueenWorld===s&&Date.now()<bgmQueenUntil)])syncGameBgm();else bgmPrimePlayer()}bgmSaveSettings();bgmUpdateControls()};
  $('bgmVolume').oninput=()=>{bgmVolume=Number($('bgmVolume').value)/100;bgmUpdateControls();bgmSaveSettings();if(bgmAudio&&bgmTrack===bgmWanted)bgmFadeTo(bgmAudio,bgmVolume)};
  for(const [key,ids] of Object.entries(BGM_IDS))$(ids[0]).onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;if(file.size>30*1024*1024||!(/\.mp3$/i.test(file.name)||file.type.startsWith('audio/'))){bgmStatus('30MB 이하의 오디오 파일을 선택해 주세요.');return}if(bgmTrack===key)bgmStopNow();bgmSetFile(key,file);try{if(!bgmDB)throw Error('storage');await bgmDBAction('readwrite',store=>store.put(file,key));bgmStatus('음원 등록 완료 · 브라우저에 저장됨')}catch{bgmStatus('현재 세션에 등록됨 · 브라우저 저장 실패')}bgmEndedScene=null;syncGameBgm()};
  $('bgmClear').onclick=async()=>{bgmStopNow();for(const key of Object.keys(BGM_IDS))bgmSetFile(key,null);try{if(bgmDB)await bgmDBAction('readwrite',store=>store.clear());bgmStatus('등록 음원 제거 완료')}catch{bgmStatus('현재 재생은 중지했지만 저장 음원 제거에 실패했습니다.')}};
