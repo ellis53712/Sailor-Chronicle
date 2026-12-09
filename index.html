@@ -151,7 +151,7 @@
 <dialog id="planetDialog" aria-labelledby="planetTitle" aria-describedby="planetText"><div class="eyebrow">천체 사건 · CELESTIAL EVENT</div><h2 id="planetTitle"></h2><div id="birthSeed" hidden></div><svg id="lossPreview" viewBox="0 0 560 310" role="img" aria-label="천체 소실 과정" hidden></svg><div id="planetText"></div><button id="planetConfirm" class="primary" autofocus>확인</button><button id="debugModalReturn" type="button" hidden>디버그 종료 · 원래 성계로</button></dialog><dialog id="debugEventDialog" class="birth-dialog" aria-labelledby="debugEventTitle"><div class="eyebrow" id="debugEventEyebrow"></div><h2 id="debugEventTitle"></h2><div id="debugBirthSeed" hidden></div><div id="debugEventText"></div><div id="debugEventChoices"></div><button id="debugConfirm" class="primary" type="button">확인</button></dialog><footer>비공식 팬 프로젝트 · 외부 이미지 미사용 · 성계 생성 시 Groq, Gemini 또는 선택적 OpenAI API 이용 · 브라우저 저장은 기기별로 유지됩니다<br>규칙 기반 시뮬레이션 v0.6.123 · Groq / Gemini / 선택적 OpenAI 키워드 생성 · 세부 확률 및 비용은 게임용 모형입니다</footer></main>
 <script>
 'use strict';
-const $=id=>document.getElementById(id), esc=x=>displayGreek(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), fmt=n=>Math.round(n).toLocaleString('ko-KR'), agefmt=n=>{n=Math.round(n);if(n<1e8)return fmt(n)+'년';let a=Math.floor(n/1e8),b=Math.floor(n%1e8/1e4),d=n%1e4;return fmt(a)+'억'+(b?' '+fmt(b)+'만':'')+(d?' '+fmt(d):'')+' 년'};
+const $=id=>document.getElementById(id), esc=x=>displayGreek(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), fmt=n=>Math.round(n).toLocaleString('ko-KR'), agefmt=n=>{let months=0;if(s?.solarEasterEgg&&n>=SOLAR_PRESENT-19&&n<SOLAR_PRESENT+100){const m=Math.round((n-Math.floor(n))*12);n=Math.floor(n)+(m===12?1:0);months=m%12}else n=Math.round(n);if(n<1e8)return fmt(n)+'년';let a=Math.floor(n/1e8),b=Math.floor(n%1e8/1e4),d=n%1e4;return fmt(a)+'억'+(b?' '+fmt(b)+'만':'')+(d?' '+fmt(d):'')+' 년'+(months?' '+months+'개월':'')};
 const DIFF=['쉬움','보통','어려움','극한'],CHANCE=[.45,.15,.05,.01],STAR_ADD=[.60,.50,.10,.05],PADD=[.60,.40,.10,.05],MOON=[.25,.05,.02,.005],GRADES=['준위성급','위성급','초위성급','준행성급','행성급','초행성급','준항성급','항성급','초항성급','준성좌급','성좌급','초성좌급','준은하급','은하급','초은하급','준우주급','우주급','초우주급'];
 const STAGES=[['성운 및 항성 형성기',0,1e6],['행성 형성 및 안정화',1e7,5e6],['생명체 발생 이전',1e8,1e8],['생명체 진화기',6e8,5e6],['원시 문명',4e9,1e4],['고대 문명',4e9+50000,1000],['중세 문명',4e9+55000,500],['근대 문명',4e9+57000,100],['현대 문명',4e9+57500,50],['우주 문명',4e9+58000,20],['성간 문명',4e9+58500,20],['초월 문명',4e9+70000,10]];
 // v0.3.42: civilization transitions are relative to actual entry, not fixed world ages.
@@ -1910,7 +1910,7 @@ function solarArcEvent(){
  if(!battleOffer(arc.name+' 침공',power,arc.name,'카오스',null,shadow?'solarShadowRaid':'solarArc')){s.solarArcIndex=(s.solarArcIndex||0)+1;log(arc.name+' — 출현, 전투 성립 조건 미충족');schedule();return true}
  s.solarArcIndex=(s.solarArcIndex||0)+1;
  if(shadow){let q=shadowState();q.started=true;q.power=power;q.raids=1;shadowCooldown(q)}
- s.pending.text+='\n'+arc.detail;log(arc.name+' — 현대 태양계 침공');schedule();return true
+ const elapsed=Math.round(Math.max(0,s.age-SOLAR_PRESENT)*12);s.pending.text+='\n'+arc.detail+'\n세일러 문 각성 후 '+elapsed+'개월';log(arc.name+' — 현대 태양계 침공 · 세일러 문 각성 후 '+elapsed+'개월');schedule();return true
 }
 function migrateSolarArcs(){
  if(!s.solarEasterEgg)return;
