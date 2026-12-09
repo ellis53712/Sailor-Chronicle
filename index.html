@@ -158,7 +158,7 @@
 <section class="panel"><details id="bgmSettings"><summary>배경 음악 설정 · BGM</summary><div class="row" style="margin-top:10px;flex-wrap:wrap"><button id="bgmToggle" type="button" aria-pressed="false">BGM 켜기</button><label>음량 <input id="bgmVolume" type="range" min="0" max="100" value="40" aria-label="배경 음악 음량"></label><span id="bgmVolumeText">40%</span></div><small class="muted" style="display:block;margin-top:8px">원시 우주: Suspense &amp; Illusion · 전투: Battle · 크리스탈 및 퀸 즉위: Queen Serenity<br>공용 배경 음악은 자동으로 불러오며 곡별 음량은 자동 보정됩니다.</small><small id="bgmStatus" style="display:block;margin-top:6px" aria-live="polite">첫 화면 조작 후 BGM이 시작됩니다.</small></details></section><div id="game" hidden><section class="panel"><div class="row between"><div><div id="system" class="eyebrow"></div><div class="age" id="age"></div><small id="era"></small></div><div id="status" class="status" aria-live="polite"></div></div><div class="controls" style="margin-top:14px"><button id="play" class="primary">▶ 진행</button><button id="pause">Ⅱ 일시정지</button><select id="speed" aria-label="배속"><option value="1">1배속</option><option value="2">2배속</option><option value="5">5배속</option><option value="10">10배속</option><option value="100">100배속</option></select><button id="next">다음 사건</button><button id="nextChoice">다음 선택지</button><input id="target" type="number" min="0" step="1" placeholder="목표 연령 (년)" style="width:150px"><button id="until">지정 시점까지</button></div><small id="rate"></small></section>
 <section id="choice" class="panel choice" hidden aria-live="polite"><div class="eyebrow">자동 일시정지 · DECISION</div><h2 id="choiceTitle"></h2><p id="choiceText"></p><div id="battleFormation" hidden></div><div id="options"></div></section>
 <div class="layout"><div><section class="panel"><div class="row between"><h2>행성계 관측</h2><div class="row sky-controls"><button id="skyMinus" type="button" aria-label="축소">−</button><button id="skyReset" type="button" aria-label="확대 초기화">100%</button><button id="skyPlus" type="button" aria-label="확대">+</button></div></div><small class="sky-hint">목록 이름과 관측 천체를 눌러 서로 이동 · 확대 후 드래그 · 관측 전 회색</small><svg id="sky" viewBox="0 0 560 310" role="img" aria-label="성계 궤도 개념도"></svg><div id="skyTooltip" role="tooltip" hidden></div><small class="sky-hint">● 행성　◇ 왜행성　● 위성　▪ 소행성　☄ 혜성 · 궤도 개념도</small><div id="stars" class="scroll"></div><div id="planets" class="scroll"></div><div id="minorBodies"><details class="celestial-count-section" id="minor-section-dwarf"><summary id="minor-summary-dwarf">왜행성</summary><div id="minor-list-dwarf" class="scroll"></div></details><details class="celestial-count-section" id="minor-section-largeMoon"><summary id="minor-summary-largeMoon">대형 위성</summary><div id="minor-list-largeMoon" class="scroll"></div></details><details class="celestial-count-section" id="minor-section-smallMoon"><summary id="minor-summary-smallMoon">소형 위성</summary><div id="minor-list-smallMoon" class="scroll"></div></details><details class="celestial-count-section" id="minor-section-asteroid"><summary id="minor-summary-asteroid">소행성</summary><div id="minor-list-asteroid" class="scroll"></div></details><details class="celestial-count-section" id="minor-section-comet"><summary id="minor-summary-comet">혜성</summary><div id="minor-list-comet" class="scroll"></div></details><details class="celestial-count-section" id="lostBodySection"><summary id="lostBodySummary">소실 천체 기록</summary><small id="lostBodyCount" class="celestial-count-line"></small><div id="lostBodies" class="scroll"></div></details><details class="celestial-count-section minor-notice-settings" id="minorNoticeSection"><summary>소형 천체 알림 설정</summary><div class="minor-notice-options"><label><input id="minorNoticeAll" type="checkbox" checked>전체</label><label><input id="minorNoticeDwarf" type="checkbox" checked>왜행성</label><label><input id="minorNoticeLargeMoon" type="checkbox" checked>대형 위성</label><label><input id="minorNoticeSmallMoon" type="checkbox" checked>소형 위성</label><label><input id="minorNoticeAsteroid" type="checkbox" checked>소행성</label><label><input id="minorNoticeComet" type="checkbox" checked>혜성</label></div><label class="minor-notice-position" for="minorNoticePosition">자동 팝업 위치 <select id="minorNoticePosition"><option value="auto">자동 (PC 오른쪽 하단 / 모바일 하단 중앙)</option><option value="bottom-right">오른쪽 하단</option><option value="bottom-center">하단 중앙</option><option value="bottom-left">왼쪽 하단</option><option value="top-right">오른쪽 상단</option><option value="top-center">상단 중앙</option><option value="top-left">왼쪽 상단</option></select></label><small class="muted">천체 유형별 일반 자동 알림을 켜거나 끕니다. 항성·행성과 전사가 탄생한 천체, 생명 행성의 위성, 생명체가 존재할 때의 주요 물리적 천문 사건 및 태양계 고정 사건은 설정과 관계없이 표시합니다.</small></details></div></section><section class="panel"><h2>성계 현황</h2><div id="stats" class="stats"></div><p class="muted">공용 에너지 비용은 성계 에너지에서 먼저 차감하고 부족분은 크리스탈 에너지에서 차감<br>인공 전사 및 외교 유지비는 성계 에너지만 사용</p><div id="details" class="notice"></div><section id="kingdomSection" hidden><h3>독자 왕국</h3><div id="kingdoms"></div></section><div id="crystalNames"></div><details class="equipment-record"><summary>전용 무기 및 도구</summary><div id="equipmentNames"></div></details></section></div><div><section class="panel"><div class="row between"><h2>세일러 전사</h2><small id="counts"></small></div><div id="warriors" class="scroll"></div></section><section class="panel"><h2>외교 및 보조 성계</h2><div id="allies"></div></section><section class="panel" id="localPoliticsSection" hidden><h2>성계 내 국가 관계</h2><div id="localPolitics" class="scroll"></div><details><summary>행성 간 전쟁 기록</summary><div id="localWarRecords" class="scroll"></div></details></section><section class="panel"><h2>외부 세력</h2><div id="foreign" class="scroll"></div><details><summary>접촉 세력 기록</summary><div id="factionCatalog" class="scroll"></div></details></section><section class="panel"><h2>연구 및 관리</h2><div class="controls"><button id="warriorTraining" hidden>전사 육성</button><button id="culture" hidden>문화 교류</button><button id="research" hidden>인공 전사 연구</button><button id="migration" hidden>행성 이주</button><button id="purify" hidden>정화</button><button id="time" hidden>시간 여행</button><button id="rebuild" hidden>세계 복원</button></div><div id="operations" class="notice"></div><div id="branches" class="scroll"></div></section><details class="panel namebook"><summary>세계관 용어 사전</summary><p class="muted">세계관 개념과 게임 규칙을 설명합니다<br>천체·인물의 명칭 유래는 각 기록에서 확인할 수 있습니다</p><input id="nameSearch" type="search" placeholder="용어, 영문, 키워드, 분류 검색" aria-label="세계관 용어 검색"><div id="namebook" class="scroll"></div></details><section class="panel"><h2>전투 기록</h2><div id="wars" class="scroll"></div></section><section class="panel"><div class="row between"><h2>우주 연대기</h2><small>최근 80개 표시</small></div><div id="history" class="scroll"></div></section></div></div></div>
-<dialog id="planetDialog" aria-labelledby="planetTitle" aria-describedby="planetText"><div class="eyebrow">천체 사건 · CELESTIAL EVENT</div><h2 id="planetTitle"></h2><div id="birthSeed" hidden></div><svg id="lossPreview" viewBox="0 0 560 310" role="img" aria-label="천체 소실 과정" hidden></svg><div id="planetText"></div><button id="planetConfirm" class="primary" autofocus>확인</button><button id="debugModalReturn" type="button" hidden>디버그 종료 · 원래 성계로</button></dialog><dialog id="debugEventDialog" class="birth-dialog" aria-labelledby="debugEventTitle"><div class="eyebrow" id="debugEventEyebrow"></div><h2 id="debugEventTitle"></h2><div id="debugBirthSeed" hidden></div><div id="debugEventText"></div><div id="debugEventChoices"></div><button id="debugConfirm" class="primary" type="button">확인</button></dialog><footer>비공식 팬 프로젝트 · 외부 이미지 미사용 · 성계 생성 시 Groq, Gemini 또는 선택적 OpenAI API 이용 · 브라우저 저장은 기기별로 유지됩니다<br>규칙 기반 시뮬레이션 v0.6.153 · Groq / Gemini / 선택적 OpenAI 키워드 생성 · 세부 확률 및 비용은 게임용 모형입니다</footer></main>
+<dialog id="planetDialog" aria-labelledby="planetTitle" aria-describedby="planetText"><div class="eyebrow">천체 사건 · CELESTIAL EVENT</div><h2 id="planetTitle"></h2><div id="birthSeed" hidden></div><svg id="lossPreview" viewBox="0 0 560 310" role="img" aria-label="천체 소실 과정" hidden></svg><div id="planetText"></div><button id="planetConfirm" class="primary" autofocus>확인</button><button id="debugModalReturn" type="button" hidden>디버그 종료 · 원래 성계로</button></dialog><dialog id="debugEventDialog" class="birth-dialog" aria-labelledby="debugEventTitle"><div class="eyebrow" id="debugEventEyebrow"></div><h2 id="debugEventTitle"></h2><div id="debugBirthSeed" hidden></div><div id="debugEventText"></div><div id="debugEventChoices"></div><button id="debugConfirm" class="primary" type="button">확인</button></dialog><footer>비공식 팬 프로젝트 · 외부 이미지 미사용 · 성계 생성 시 Groq, Gemini 또는 선택적 OpenAI API 이용 · 브라우저 저장은 기기별로 유지됩니다<br>규칙 기반 시뮬레이션 v0.6.154 · Groq / Gemini / 선택적 OpenAI 키워드 생성 · 세부 확률 및 비용은 게임용 모형입니다</footer></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), esc=x=>displayGreek(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), fmt=n=>Math.round(n).toLocaleString('ko-KR'), agefmt=n=>{let months=0;if(s?.solarEasterEgg&&n>=SOLAR_PRESENT-19&&n<SOLAR_PRESENT+100){const m=Math.round((n-Math.floor(n))*12);n=Math.floor(n)+(m===12?1:0);months=m%12}else n=Math.round(n);if(n<1e8)return fmt(n)+'년';let a=Math.floor(n/1e8),b=Math.floor(n%1e8/1e4),d=n%1e4;return fmt(a)+'억'+(b?' '+fmt(b)+'만':'')+(d?' '+fmt(d):'')+' 년'+(months?' '+months+'개월':'')};
@@ -4611,6 +4611,16 @@ EQUIPMENT_CATALOG.push(
  {group:'지원',type:'식물 매개체',en:'Botanical Focus',loan:'보태니컬 포커스'}
 );
 EQUIPMENT_CATALOG.push(...[{"group":"지원","type":"엽총","en":"Hunting Gun","loan":"헌팅 건"},{"group":"공격","type":"쌍권총","en":"Twin Pistols","loan":"트윈 피스톨"},{"group":"공격","type":"전투 우산","en":"Combat Parasol","loan":"컴뱃 파라솔"},{"group":"공격","type":"톱날검","en":"Serrated Blade","loan":"서레이티드 블레이드"},{"group":"공격","type":"광검","en":"Light Blade","loan":"라이트 블레이드"},{"group":"공격","type":"광창","en":"Light Spear","loan":"라이트 스피어"},{"group":"공격","type":"에너지 활","en":"Energy Bow","loan":"에너지 보우"},{"group":"공격","type":"전투 리본","en":"Battle Ribbon","loan":"배틀 리본"},{"group":"공격","type":"전투 요요","en":"Battle Yoyo","loan":"배틀 요요"},{"group":"공격","type":"에너지 채찍","en":"Energy Whip","loan":"에너지 휩"},{"group":"공격","type":"전투 원반","en":"Battle Disc","loan":"배틀 디스크"},{"group":"방어","type":"결계 구슬","en":"Barrier Orb","loan":"배리어 오브"},{"group":"방어","type":"보호 반지","en":"Ward Ring","loan":"워드 링"},{"group":"방어","type":"수호 목걸이","en":"Guardian Pendant","loan":"가디언 펜던트"},{"group":"방어","type":"방어 드론","en":"Guardian Drone","loan":"가디언 드론"},{"group":"방어","type":"방어 망토","en":"Ward Cloak","loan":"워드 클로크"},{"group":"지원","type":"공명 장치","en":"Resonance Device","loan":"레저넌스 디바이스"},{"group":"지원","type":"봉인 장치","en":"Seal Device","loan":"실 디바이스"},{"group":"지원","type":"소환석","en":"Summon Stone","loan":"서먼 스톤"},{"group":"지원","type":"소환문","en":"Summon Gate","loan":"서먼 게이트"},{"group":"지원","type":"별자리 지도","en":"Star Chart","loan":"스타 차트"},{"group":"지원","type":"천체의","en":"Orrery","loan":"오러리"},{"group":"지원","type":"천구의","en":"Celestial Globe","loan":"셀레스티얼 글로브"},{"group":"지원","type":"수정판","en":"Crystal Tablet","loan":"크리스털 태블릿"},{"group":"지원","type":"문양판","en":"Sigil Tablet","loan":"시질 태블릿"},{"group":"지원","type":"만년필","en":"Fountain Pen","loan":"파운틴 펜"},{"group":"지원","type":"붓","en":"Brush","loan":"브러시"},{"group":"지원","type":"봉인함","en":"Seal Box","loan":"실 박스"},{"group":"지원","type":"향수병","en":"Perfume Bottle","loan":"퍼퓸 보틀"},{"group":"지원","type":"리본","en":"Ribbon","loan":"리본"},{"group":"지원","type":"부채","en":"Fan","loan":"팬"},{"group":"지원","type":"장신구","en":"Charm","loan":"참"},{"group":"지원","type":"조개껍데기","en":"Shell","loan":"셸"},{"group":"지원","type":"기계 인형","en":"Automaton","loan":"오토마톤"},{"group":"지원","type":"모형 인형","en":"Doll","loan":"돌"},{"group":"지원","type":"영상 기록기","en":"Image Recorder","loan":"이미지 레코더"},{"group":"지원","type":"카메라","en":"Camera","loan":"카메라"},{"group":"지원","type":"망원경","en":"Telescope","loan":"텔레스코프"},{"group":"지원","type":"현미경","en":"Microscope","loan":"마이크로스코프"},{"group":"지원","type":"축음기","en":"Gramophone","loan":"그래머폰"},{"group":"지원","type":"악보","en":"Music Score","loan":"뮤직 스코어"},{"group":"지원","type":"오카리나","en":"Ocarina","loan":"오카리나"},{"group":"지원","type":"피리","en":"Pipe","loan":"파이프"},{"group":"지원","type":"타악기","en":"Percussion","loan":"퍼커션"},{"group":"회복","type":"치유 인장","en":"Healing Seal","loan":"힐링 실"},{"group":"회복","type":"치유 구슬","en":"Healing Orb","loan":"힐링 오브"},{"group":"회복","type":"회복 드론","en":"Healing Drone","loan":"힐링 드론"},{"group":"회복","type":"회복 향로","en":"Healing Censer","loan":"힐링 센서"},{"group":"회복","type":"생명 매개체","en":"Life Focus","loan":"라이프 포커스"},{"group":"지원","type":"에너지 조율기","en":"Energy Tuner","loan":"에너지 튜너"}]);
+// v0.6.154: concrete shapes replace functional-only legacy equipment labels, in place to preserve profile IDs.
+const EQUIPMENT_CONCRETE_REPLACEMENTS={"장벽 발생기":["결계 방패","Barrier Shield","배리어 실드"],"홀로그램 투영기":["투영 안경","Projection Glasses","프로젝션 글라스"],"탐지기":["탐지 안경","Scanner Glasses","스캐너 글라스"],"통신기":["손목 통신기","Wrist Communicator","리스트 커뮤니케이터"],"회복 장치":["치유 지팡이","Healing Staff","힐링 스태프"],"정화 장치":["정화 등불","Purifying Lantern","퓨리파잉 랜턴"],"기계 제어기":["조종 콘솔","Control Console","컨트롤 콘솔"],"에너지 매개체":["수정 펜던트","Crystal Pendant","크리스털 펜던트"],"에너지 증폭기":["증폭 건틀릿","Amplifier Gauntlet","앰플리파이어 건틀릿"],"전투 화구":["전투 붓","Battle Brush","배틀 브러시"],"조리 도구":["프라이팬","Frying Pan","프라이팬"],"식물 매개체":["꽃 지팡이","Flower Staff","플라워 스태프"],"공명 장치":["공명 종","Resonance Bell","레저넌스 벨"],"봉인 장치":["봉인 자물쇠","Seal Lock","실 록"],"장신구":["헤어핀","Hairpin","헤어핀"],"영상 기록기":["캠코더","Camcorder","캠코더"],"타악기":["탬버린","Tambourine","탬버린"],"생명 매개체":["생명 성배","Life Chalice","라이프 챌리스"],"에너지 조율기":["조율 완드","Tuning Wand","튜닝 완드"]};
+const EQUIPMENT_LEGACY_FORM_ALIASES=[];
+for(let i=0;i<EQUIPMENT_CATALOG.length;i++){
+ const row=EQUIPMENT_CATALOG[i],replacement=EQUIPMENT_CONCRETE_REPLACEMENTS[row.type];
+ if(!replacement)continue;
+ const [type,en,loan]=replacement;
+ EQUIPMENT_LEGACY_FORM_ALIASES.push([row,type]);
+ EQUIPMENT_CATALOG[i]={group:row.group,type,en,loan}
+}
 const EQUIPMENT_TYPE_INDEX=new Map(EQUIPMENT_CATALOG.map((row,i)=>[row.type,i]));
 const EQUIPMENT_TYPE_ALIASES=new Map();
 for(const row of EQUIPMENT_CATALOG)for(const label of [row.type,row.type+'형'])EQUIPMENT_TYPE_ALIASES.set(label.normalize('NFKC').trim().toLowerCase(),row.type);
@@ -4618,6 +4628,20 @@ for(const row of EQUIPMENT_CATALOG)for(const label of [row.en,row.loan,row.sino]
  const key=label.normalize('NFKC').trim().toLowerCase();if(!EQUIPMENT_TYPE_ALIASES.has(key))EQUIPMENT_TYPE_ALIASES.set(key,row.type)
 }
 for(const [alias,type] of [['도서','책'],['도서형','책'],['book type','책']])EQUIPMENT_TYPE_ALIASES.set(alias,type);
+for(const [row,type] of EQUIPMENT_LEGACY_FORM_ALIASES)for(const label of [row.type,row.type+'형',row.en,row.loan,row.sino].filter(Boolean)){
+ const key=label.normalize('NFKC').trim().toLowerCase();if(!EQUIPMENT_TYPE_ALIASES.has(key))EQUIPMENT_TYPE_ALIASES.set(key,type)
+}
+function concreteEquipmentType(type){
+ const k=String(type||'').normalize('NFKC').trim();
+ return EQUIPMENT_CONCRETE_REPLACEMENTS[k.replace(/형$/,'')]?.[0]||EQUIPMENT_TYPE_ALIASES.get(k.toLowerCase())||k
+}
+function concreteEquipmentRecord(e){
+ if(!e||e.canonical)return e;
+ const type=concreteEquipmentType(e.type);
+ if(!type||type===e.type||!EQUIPMENT_TYPE_INDEX.has(type))return e;
+ const lore=typeof e.lore==='string'&&e.type?e.lore.split(e.type).join(type):e.lore;
+ return {...e,type,lore}
+}
 const EQUIPMENT_PROFILE_TOTAL=10000;
 const EQUIPMENT_ABILITY_ROWS=[
  ['direct','집중 공격형','속성 공격을 보조하여 직접 공격 기여 증가'],
@@ -4673,12 +4697,13 @@ function equipmentProfile(w,e){
 }
 function enrichPersonalEquipment(w,e){
  if(!e||e.canonical||s.solarEasterEgg)return e;
+ e=concreteEquipmentRecord(e);
  if(e.profileVersion===2){const effect=equipmentEffectLabel(e);return effect===e.effect?e:{...e,effect}}
  const p=equipmentProfile(w,e);if(!p)return e;
  return {...e,profileVersion:2,profileId:p.id,ability:p.ability,abilityLabel:p.abilityLabel,mode:p.mode,modeLabel:p.modeLabel,trigger:p.trigger,effect:equipmentEffectLabel(p)}
 }
 const EQUIPMENT_SHORT_EFFECTS={"direct":"직접 공격을 강화한다.","sweep":"광역 공격을 강화한다.","support":"아군 화력을 높인다.","weak":"적의 반격을 약화한다.","shield":"방어 결계를 강화한다.","heal":"체력 회복을 돕는다.","balance":"공격과 방어를 돕는다.","charge":"화력과 교란을 강화한다.","summon":"소환수의 전투를 돕는다.","rescue":"방어와 회복을 돕는다."};
-function equipmentTypeLabel(e){return equipmentFormLabel(e?.type)}
+function equipmentTypeLabel(e){return equipmentFormLabel(e?.canonical?e.type:concreteEquipmentType(e?.type))}
 function equipmentEffectLabel(e){return EQUIPMENT_SHORT_EFFECTS[e?.ability]||e?.effect||''}
 function equipmentTurnBonus(u,b,x,tactic,v){
  const e=u.equipmentProfile,out={direct:0,fire:0,barrier:0,weak:0,heal:0};if(!e||!Number.isFinite(v)||v<=0)return out;
@@ -4742,39 +4767,39 @@ const EQUIPMENT_CHARACTER_MOTIFS=[
  [/^(와다츠미|와타츠미|오와다츠미|오와타츠미|watatsumi|綿津見)$/i,['오브']],
  [/^(닥터 스트레인지|doctor strange)$/i,['망토','부적']],
  [/^(아이언맨|iron man|토니 스타크)$/i,['갑옷','건틀릿']],
- [/^(슈퍼맨|superman|클라크 켄트|헐크|hulk|플래시|the flash|야가미 이오리|이오리 야가미|iori yagami|쿠사나기 쿄|kyo kusanagi|다이몬 고로|료 사카자키|테리 보가드|쿨라 다이아몬드)$/i,['에너지 매개체','에너지 증폭기']]
+ [/^(슈퍼맨|superman|클라크 켄트|헐크|hulk|플래시|the flash|야가미 이오리|이오리 야가미|iori yagami|쿠사나기 쿄|kyo kusanagi|다이몬 고로|료 사카자키|테리 보가드|쿨라 다이아몬드)$/i,['수정 펜던트','증폭 건틀릿']]
 ];
 const EQUIPMENT_CONCEPT_MOTIFS=[
  [/청소기|진공청소|vacuum cleaner|hoover|흡입기/i,['진공 흡입기']],
- [/정수기|공기청정|공기 청정|purifier|정화 장치/i,['정화 장치']],
- [/청소|세척|cleaning/i,['정화 장치','분사기']],
+ [/정수기|공기청정|공기 청정|purifier|정화 장치/i,['정화 등불']],
+ [/청소|세척|cleaning/i,['정화 등불','분사기']],
  [/소화기|분무기|스프레이|sprayer|fire extinguisher/i,['분사기']],
  [/바이올린|violin|비올라|viola|첼로|cello|콘트라베이스/i,['바이올린','첼로']],
  [/음악|악기|선율|화음|리듬|음정|협주|교향|소나타|하모니|음파|music|melody|rhythm|acoustic/i,['하프','리라','바이올린','플루트','소리굽쇠','오르골','북','오카리나','악보','축음기']],
- [/카메라|사진|망원경|현미경|광학|camera|telescope|microscope|optics/i,['렌즈','탐지기','카메라','망원경','현미경']],
- [/자동차|기차|열차|비행기|항공기|선박|기관차|엔진|모터|기어|피스톤|터빈|로봇|세탁기|냉장고|가전|컴퓨터|전자기기|vehicle|engine|motor|robot|computer/i,['기계 제어기','에너지 증폭기']],
- [/통신|전화|라디오|안테나|무선|전파|radio|telephone|communication/i,['통신기','탐지기']],
- [/요리|음식|수프|스프|국물|식재료|조리|주방|식기|cooking|food|soup|kitchen/i,['조리 도구']],
- [/회화|그림|채색|붓|팔레트|painting|palette/i,['전투 화구']],
- [/식물|꽃|나무|잎|덩굴|정원|plant|flower|botany/i,['식물 매개체']],
+ [/카메라|사진|망원경|현미경|광학|camera|telescope|microscope|optics/i,['렌즈','탐지 안경','카메라','망원경','현미경']],
+ [/자동차|기차|열차|비행기|항공기|선박|기관차|엔진|모터|기어|피스톤|터빈|로봇|세탁기|냉장고|가전|컴퓨터|전자기기|vehicle|engine|motor|robot|computer/i,['조종 콘솔','증폭 건틀릿']],
+ [/통신|전화|라디오|안테나|무선|전파|radio|telephone|communication/i,['손목 통신기','탐지 안경']],
+ [/요리|음식|수프|스프|국물|식재료|조리|주방|식기|cooking|food|soup|kitchen/i,['프라이팬']],
+ [/회화|그림|채색|붓|팔레트|painting|palette/i,['전투 붓']],
+ [/식물|꽃|나무|잎|덩굴|정원|plant|flower|botany/i,['꽃 지팡이']],
  [/시계|시간|모래시계|clock|hourglass|chronos/i,['시계','모래시계']],
  [/항해|나침반|navigation|compass/i,['나침반']],
  [/거울|반사경|mirror/i,['거울']],
  [/보석|수정|결정|gemstone|crystal/i,['수정구','오브']],
- [/의술|치유|약품|의료|medicine|healing/i,['의료 키트','치유봉','회복 장치']],
+ [/의술|치유|약품|의료|medicine|healing/i,['의료 키트','치유봉','치유 지팡이']],
  [/서적|책|문자|기록|문헌|book|script|literature/i,['책','두루마리','마도서','수정판','만년필']]
 ];
 const EQUIPMENT_NEUTRAL_BY_ROLE={
- 'B-Type':['에너지 증폭기','건틀릿','에너지 매개체','공명 장치'],
- 'N-Type':['에너지 증폭기','에너지 매개체','에너지 조율기'],
- 'A-Type':['에너지 증폭기','에너지 매개체','공명 장치'],
- 'S-Type':['에너지 매개체','오브','공명 장치','에너지 조율기'],
- 'W-Type':['에너지 매개체','오브','봉인 장치','공명 장치'],
- 'D-Type':['장벽 발생기','에너지 매개체','결계 구슬','보호 반지'],
- 'H-Type':['회복 장치','에너지 매개체','치유 구슬','생명 매개체'],
- 'J-Type':['에너지 매개체','오브','공명 장치'],
- 'F-Type':['에너지 증폭기','에너지 매개체','에너지 조율기'],
- 'C-Type':['에너지 매개체','오브','소환석','소환문']
+ 'B-Type':['증폭 건틀릿','건틀릿','수정 펜던트','공명 종'],
+ 'N-Type':['증폭 건틀릿','수정 펜던트','조율 완드'],
+ 'A-Type':['증폭 건틀릿','수정 펜던트','공명 종'],
+ 'S-Type':['수정 펜던트','오브','공명 종','조율 완드'],
+ 'W-Type':['수정 펜던트','오브','봉인 자물쇠','공명 종'],
+ 'D-Type':['결계 방패','수정 펜던트','결계 구슬','보호 반지'],
+ 'H-Type':['치유 지팡이','수정 펜던트','치유 구슬','생명 성배'],
+ 'J-Type':['수정 펜던트','오브','공명 종'],
+ 'F-Type':['증폭 건틀릿','수정 펜던트','조율 완드'],
+ 'C-Type':['수정 펜던트','오브','소환석','소환문']
 };
 function equipmentMotifTypes(w){
  const k=String(w.concept||'').normalize('NFKC').trim().toLowerCase(),theme=String(s.theme||'');
@@ -4785,7 +4810,7 @@ function equipmentMotifTypes(w){
  const motif=EQUIPMENT_CONCEPT_MOTIFS.find(([p])=>p.test(k));
  if(motif)return motif[1];
  // Unknown keywords are not evidence for an unrelated specialized weapon.
- return EQUIPMENT_NEUTRAL_BY_ROLE[combatType(w.role,w.tags)]||['에너지 매개체']
+ return EQUIPMENT_NEUTRAL_BY_ROLE[combatType(w.role,w.tags)]||['수정 펜던트']
 }
 function equipmentType(w){
  return equipmentPick(equipmentMotifTypes(w),w,'equipment-motif-type-v1')
@@ -4884,7 +4909,7 @@ function culturalEquipmentIdentity(w,row,attr,mod,used,culture){
 function createPersonalEquipment(w,previous=null,forcedType=null){return enrichPersonalEquipment(w,createPersonalEquipmentIdentity(w,previous,forcedType))}
 function createPersonalEquipmentIdentity(w,previous=null,forcedType=null){
  const culture=equipmentCulture(w),wadatsumi=culture?.[0]==='ja'&&/^(?:와다츠미|와타츠미|오와다츠미|오와타츠미|watatsumi|綿津見)$/i.test(w.concept||'');
- const allowed=equipmentMotifTypes(w),type=forcedType||(allowed.includes(previous?.type)?previous.type:(wadatsumi?'오브':equipmentType(w))),row=EQUIPMENT_CATALOG.find(e=>e.type===type)||(type==='악기'?{type,loan:'인스트루먼트',en:'Instrument',sino:'악기',han:'樂器'}:{type,loan:'인스트루먼트',en:'Instrument'});
+ const allowed=equipmentMotifTypes(w),type=(forcedType&&EQUIPMENT_TYPE_INDEX.has(concreteEquipmentType(forcedType))?concreteEquipmentType(forcedType):null)||(allowed.includes(concreteEquipmentType(previous?.type))?concreteEquipmentType(previous.type):(wadatsumi?'오브':equipmentType(w))),row=EQUIPMENT_CATALOG.find(e=>e.type===type)||(type==='악기'?{type,loan:'인스트루먼트',en:'Instrument',sino:'악기',han:'樂器'}:{type,loan:'인스트루먼트',en:'Instrument'});
  const attr=warriorAttackLabel(w),mods=type==='진공 흡입기'?[['보텍스','Vortex','소용돌이','渦流'],['사이클론','Cyclone','회오리','旋風']]:EQUIPMENT_MODIFIERS[attackEquipmentKey(attr)]||EQUIPMENT_MODIFIERS['에너지'],mod=equipmentPick(mods,w,'equipment-modifier-v2');
  const used=new Set(s.warriors.filter(v=>v!==w).map(v=>v.equipment?.name).filter(Boolean));
  const localized=culturalEquipmentIdentity(w,row,attr,mod,used,culture);
@@ -4909,6 +4934,7 @@ function migratePersonalEquipmentNames(){
   const e=w.equipment;if(!e)continue;
   if(e.name){const name=plainEquipmentName(e.name);if(name)e.name=name}
   if(e.canonical||s.solarEasterEgg)continue;
+  const concrete=concreteEquipmentRecord(e);if(concrete!==e){w.equipment=enrichPersonalEquipment(w,{...concrete,nameVersion:5});continue}
   if(e.nameVersion===5){w.equipment=enrichPersonalEquipment(w,e);continue}
   if(e.nameVersion===4&&equipmentMotifTypes(w).includes(e.type)){e.nameVersion=5;w.equipment=enrichPersonalEquipment(w,e);continue}
   w.equipment=createPersonalEquipment(w,e);
@@ -4916,7 +4942,7 @@ function migratePersonalEquipmentNames(){
 }
 function assignPersonalEquipment(w,representative=false){
  if(!equipmentEligible(w)||s.dead||w.equipment)return false;
- if(w.coldronOldEquipment&&!s.solarEasterEgg){const old=w.coldronOldEquipment,neutral=EQUIPMENT_NEUTRAL_BY_ROLE[w.role]||[],candidates=[...new Set([...equipmentMotifTypes(w),...neutral,'에너지 매개체','에너지 증폭기'])].filter(t=>t!==old.type&&EQUIPMENT_CATALOG.some(e=>e.type===t));const type=equipmentPick(candidates,w,'coldron-gear|'+w.coldronResetLife),proxy={...w,id:w.id+'|coldron|'+w.coldronResetLife};const e=createPersonalEquipment(proxy,null,type);if(e.name===old.name){e.name=plainEquipmentName('노바 '+e.name);e.en='Nova '+e.en;e.lore=e.en+' · 콜드론 재생 후 새롭게 형성된 전용 장비'}w.equipment=e;delete w.coldronOldEquipment;w.ordinaryEquipmentChecked=true;w.representativeEquipmentChecked=true;log(w.name+' — 새 전용 장비 '+e.name+' 획득');return true}
+ if(w.coldronOldEquipment&&!s.solarEasterEgg){const old=w.coldronOldEquipment,neutral=EQUIPMENT_NEUTRAL_BY_ROLE[w.role]||[],candidates=[...new Set([...equipmentMotifTypes(w),...neutral,'수정 펜던트','증폭 건틀릿'])].filter(t=>t!==concreteEquipmentType(old.type)&&EQUIPMENT_TYPE_INDEX.has(t));const type=equipmentPick(candidates,w,'coldron-gear|'+w.coldronResetLife),proxy={...w,id:w.id+'|coldron|'+w.coldronResetLife};const e=createPersonalEquipment(proxy,null,type);if(e.name===old.name){e.name=plainEquipmentName('노바 '+e.name);e.en='Nova '+e.en;e.lore=e.en+' · 콜드론 재생 후 새롭게 형성된 전용 장비'}w.equipment=e;delete w.coldronOldEquipment;w.ordinaryEquipmentChecked=true;w.representativeEquipmentChecked=true;log(w.name+' — 새 전용 장비 '+e.name+' 획득');return true}
  if(s.solarEasterEgg&&SOLAR_EQUIPMENT[w.name]){w.equipment={...SOLAR_EQUIPMENT[w.name],createdAt:s.age,canonical:true};log(w.name+' — 전용 장비 '+w.equipment.name+' 획득');return true}
  if(s.solarEasterEgg)return false;
  const key=representative?'representativeEquipmentChecked':'ordinaryEquipmentChecked';
