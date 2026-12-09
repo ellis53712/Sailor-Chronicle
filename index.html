@@ -1914,7 +1914,7 @@ function solarSortieAllowed(w){
 }
 function solarSaturnAwakening(){
  const w=solarModernWarrior(8);if(!w?.alive||!w.saturnInfant||w.seedIntact===false||w.seedStolenBy)return false;
- delete w.saturnInfant;delete w.awakenAt;w.transform='기본';w.hp=100;w.awakenedAt=s.age;w.solarSortieAt=s.age+.25;s.solarSaturnReawakened=true;
+ delete w.saturnInfant;delete w.awakenAt;w.transform='기본';w.hp=100;w.awakenedAt=s.age;w.awakenedOnce=true;w.solarSortieAt=s.age+.25;s.solarSaturnReawakened=true;
  log('토모에 호타루 — 급성장 후 세일러 새턴 재각성');
  celestialNotice('세일러 새턴 재각성',birthNoticeText(w),'warriorBirth');s.pending.extra={warriorId:w.id,guardianEvent:'awakening',solarContext:'환생 후 급성장한 토모에 호타루가 세일러 새턴의 힘을 되찾았습니다. 3개월 후 전투에 편성할 수 있습니다.'};schedule();return true
 }
@@ -1961,7 +1961,7 @@ function migrateSolarSaturnBattleAwakening(){
  if(s.solarChapter>=2&&s.solarChapter<5&&!s.solarSaturnRescueDone&&w?.alive&&w.solarModernBorn&&w.seedIntact!==false&&!w.seedStolenBy&&!w.saturnInfant&&!s.warRecords.some(r=>r.faction==='데스 버스터즈'&&r.age>=SOLAR_PRESENT)){
   w.awakenAt=SOLAR_PRESENT+1.5;w.transform='미각성';delete w.awakenedAt;delete w.solarSortieAt;
   if(s.pending?.type==='warriorBirth'&&s.pending.extra?.warriorId===w.id&&guardianEventKind(s.pending,w)==='awakening'&&!s.pending.extra?.solarSaturnBattle)s.pending=null;
-  s.birthQueue=(s.birthQueue||[]).filter(id=>id!==w.id||!w.reincarnations);
+  // A queued Saturn notice now describes her unawakened incarnation; keep it rather than deleting a birth notice.
  }
  if(s.solarSaturnRescueDone&&w?.solarRapidGrowth){
   s.lifeNotices=(s.lifeNotices||[]).filter(n=>!(n.warriorId===w.id&&n.kind==='return'&&n.age===w.born+8));
@@ -2057,7 +2057,7 @@ function solarGuardian(row,ancient=false){
  let [name,body,concept,color,g,roleName,rare,attack,civilianName]=row,b=[...s.planets,...smallBodies()].find(x=>x.name===body);if(!b)return null;
  let w=s.warriors.find(w=>w.name===name&&!w.artificial);if(w){w.alive=true;w.hp=100;setSharedWarriorSeed(w,true);w.power=w.basePower;w.reincarnations=(w.reincarnations||0)+1;w.born=s.age}
  else {let role=ROLES.find(v=>v[0]===roleName),power=Math.round(100*2.5**g);w={attribute:'코스모스',attack,bodyId:b.id,id:'W-'+(s.warriors.length+1),name,body,concept,color,base:g,g,role:roleName,family:role[1],tags:role[1]==='딜러'?['집중']:role[1]==='화력 서포터'?['지휘']:['보호'],rare,artificial:false,foreign:false,alive:true,power,born:s.age,seedIntact:true,maxGrade:g,basePower:power,hp:100,transform:'기본',special:rare==='창생'?'카오스':null,civilianName};s.warriors.push(w)}
- w.color=color;w.nonSailor=name==='턱시도 가면';if(w.nonSailor){w.tags=[];delete w.equipment}else applySolarGuardianProfile(w,row,!Number.isInteger(w.birthGrade)||w.birthGrade!==g);setSharedWarriorSeed(w,true);if(!w.nonSailor)assignPersonalEquipment(w);b.guarded=true;s.everWarrior=true;if(!ancient){s.birthQueue.push(w.id);log(name+' ('+civilianName+') '+(w.reincarnations?'재각성':'각성')+' — '+concept)}return w
+ w.color=color;w.nonSailor=name==='턱시도 가면';if(w.nonSailor){w.tags=[];delete w.equipment}else applySolarGuardianProfile(w,row,!Number.isInteger(w.birthGrade)||w.birthGrade!==g);setSharedWarriorSeed(w,true);if(!w.nonSailor)assignPersonalEquipment(w);b.guarded=true;s.everWarrior=true;if(!ancient){if(!w.nonSailor){w.awakenedAt=s.age;w.awakenedOnce=true} s.birthQueue.push(w.id);log(name+' ('+civilianName+') '+(w.reincarnations?'재각성':'각성')+' — '+concept)}return w
 }
 function initSolarSystem(){
  Object.assign(s,{solarEasterEgg:true,solarOriginVersion:1,solarFormationStep:0,solarLateGuardiansAwakened:false,solarChapter:0,solarAncientPhase:0,solarAncientVersion:1,solarArcVersion:1,solarArcIndex:0,solarModernVersion:1,solarCrystalVersion:1,solarGoldenTimingVersion:1,solarGoldenBloomed:false,solarThemeColorVersion:3,solarCustomProfileVersion:1,name:'태양계',age:0,stage:0,civ:0,hasLife:true,habitable:false,systemLayout:'single',starSeparation:0,eraEnteredAt:0,civAttemptAt:null,civTimingVersion:1,themeConceptVersion:2,culturalConceptVersion:1,lifeOutcomeVersion:1,energy:0,crystals:0,crystalEnergy:0,bodyNameLore:{},birthQueue:[],minorBodies:[],planetPlan:[],natureNext:SOLAR_PRESENT+100000000});
@@ -2093,8 +2093,8 @@ function solarFormationEvent(){
   for(const b of [...s.stars,...s.planets,...smallBodies()]){s.bodyNameLore[b.name]=b.name+' · 태양계 '+(b.id==='S-001'?'중심 항성':b.parent?'지구의 위성':b.smallType?'소형 천체':'행성')+'\n상징: '+b.concept;recordCulturalInterpretation(b)}
   log('현대로부터 45억 1천만 년 전 — 달의 고대 문명 성립');log('달 문명이 태양계 천체를 관측하고 명명했다');celestialNotice('달의 고대 문명','달에 고대 문명이 성립했다\n태양계 천체에 이름과 문화적 상징이 부여되었다','solarHistory')
  }else if(step===20){
-  s.energy=5000;s.crystals=1;s.crystalEnergy=1500;const w=solarGuardian(SOLAR_GUARDIANS[0],true);s.rep=w.id;
-  log('현대로부터 45억 500만 년 전 — 은수정 생성 및 최초 달의 세일러 전사 각성');celestialNotice('은수정과 달의 수호 전사','달의 고대 문명에서 은수정이 생성되었다\n달의 세일러 전사가 각성하여 은수정을 소지한다','solarHistory');chooseRep()
+  s.energy=5000;s.crystals=1;s.crystalEnergy=1500;const w=solarGuardian(SOLAR_GUARDIANS[0],true);s.rep=w.id;w.awakenedAt=s.age;w.awakenedOnce=true;s.birthQueue.push(w.id);
+  log('현대로부터 45억 500만 년 전 — 은수정 생성 및 최초 달의 세일러 전사 각성');celestialNotice('은수정과 달의 수호 전사','달의 고대 문명에서 은수정이 생성되었다\n달의 세일러 전사가 각성하여 은수정을 소지한다','solarHistory');s.pending.extra={solarBirth:true};chooseRep()
  }
  s.events++;schedule();return true
 }
@@ -2118,16 +2118,16 @@ function solarHistoryEvent(){
    celestialNotice('실버 밀레니엄 성립','달의 고대 문명이 실버 밀레니엄으로 이어졌다\n달의 수호 전사와 은수정은 이미 존재한다\n다른 태양계 수호 전사들의 각성은 먼 훗날 이루어진다','solarHistory');chooseRep();schedule();return true
   }
   s.crystals=2;s.crystalEnergy+=500;if(earth){if(earth.lifeOutcome!=='civilization')queueHumanCivilizationNotices([earth],true);earth.lifeOutcome='civilization';earth.moonCivilization='실버 밀레니엄'}
-  for(let row of SOLAR_GUARDIANS.slice(0,9))solarGuardian(row,true);solarGuardian(SOLAR_ENDYMION,true);s.rep=s.warriors[0].id;
-  log('달의 왕국 실버 밀레니엄 — 퀸 세레니티와 태양계 수호 전사들');log('지구의 왕자 엔디미온 — 골든 크리스탈 소지');celestialNotice('실버 밀레니엄','달의 왕국과 지구의 왕국이 존재하며 태양계 수호 전사들이 활약한다','solarHistory');chooseRep();schedule();return true
+  for(let row of SOLAR_GUARDIANS.slice(0,9)){const w=solarGuardian(row,true);if(w){w.awakenedAt=s.age;w.awakenedOnce=true;s.birthQueue.push(w.id)}}solarGuardian(SOLAR_ENDYMION,true);s.rep=s.warriors[0].id;
+  log('달의 왕국 실버 밀레니엄 — 퀸 세레니티와 태양계 수호 전사들');log('지구의 왕자 엔디미온 — 골든 크리스탈 소지');celestialNotice('실버 밀레니엄','달의 왕국과 지구의 왕국이 존재하며 태양계 수호 전사들이 활약한다','solarHistory');s.pending.extra={solarBirth:true};chooseRep();schedule();return true
  }
  if(solarPlanetGuardiansDue()&&s.age>=SOLAR_PLANET_GUARDIANS){
   s.solarLateGuardiansAwakened=true;s.events++;const earth=s.planets.find(p=>p.name==='지구');if(earth){if(earth.lifeOutcome!=='civilization')queueHumanCivilizationNotices([earth],true);earth.lifeOutcome='civilization'}
-  for(const row of SOLAR_GUARDIANS.slice(1,9))if(!s.warriors.some(w=>w.name===row[0]&&!w.artificial))solarGuardian(row,true);
+  for(const row of SOLAR_GUARDIANS.slice(1,9))if(!s.warriors.some(w=>w.name===row[0]&&!w.artificial)){const w=solarGuardian(row,true);if(w){w.awakenedAt=s.age;w.awakenedOnce=true;s.birthQueue.push(w.id)}}
   if(!s.warriors.some(w=>w.name===SOLAR_ENDYMION[0]&&!w.artificial))solarGuardian(SOLAR_ENDYMION,true);
   if(s.crystals<2){s.crystals++;s.crystalEnergy+=500}
   log('실버 밀레니엄 멸망 '+(SOLAR_MILESTONES[0]-s.age)+'년 전 — 내·외부 태양계 수호 전사 각성');log('지구의 왕자 엔디미온 — 골든 크리스탈 소지');
-  celestialNotice('태양계 수호 전사 각성','행성 수호 전사들과 명왕성의 수호 전사가 각성했다\n지구의 수호자 엔디미온과 골든 크리스탈이 등장했다','solarHistory');chooseRep();schedule();return true
+  celestialNotice('태양계 수호 전사 각성','행성 수호 전사들과 명왕성의 수호 전사가 각성했다\n지구의 수호자 엔디미온과 골든 크리스탈이 등장했다','solarHistory');s.pending.extra={solarBirth:true};chooseRep();schedule();return true
  }
  if(solarLifeAge()<=s.age)return solarLifeEvent();
  solarFutureCheck();
@@ -5892,7 +5892,7 @@ function solarSaturnRescue(x,ctx,b=null){
  s.solarSaturnRescueDone=true;
  const actions=['파라오 90의 힘에 밀려 태양계 전사들이 패배 직전에 이르렀다.','토모에 호타루가 사일런스 글레이브의 파멸의 힘을 해방했다.','새턴의 희생과 '+(solarModernWarrior(0)?.alive&&!solarModernWarrior(0).seedStolenBy?'세일러 문의 힘으로':'남은 수호 전사들의 힘으로')+' 지구는 가까스로 멸망을 피했다.','새턴은 파멸의 힘을 사용한 뒤에도 소멸하지 않고 기적적으로 아기로 환생했다.','환생한 토모에 호타루가 급성장하여 8세가 되었다.'];
  const w=saturn;
- if(w){w.saturnInfant=true;w.solarRapidGrowth=true;w.alive=true;w.hp=0;setSharedWarriorSeed(w,true);w.transform='미각성';delete w.awakenedAt;w.reincarnations=(w.reincarnations||0)+1;w.born=s.age-8}
+ if(w){w.saturnInfant=true;w.solarRapidGrowth=true;w.alive=true;w.hp=0;setSharedWarriorSeed(w,true);w.transform='미각성';delete w.awakenAt;delete w.awakenedAt;delete w.solarSortieAt;w.reincarnations=(w.reincarnations||0)+1;w.born=s.age-8}
  const units=(b?.units||[]).map(u=>{const v=s.warriors.find(v=>v.id===u.id);if(v&&v!==w){v.hp=Math.max(1,Math.min(30,u.hp));u.hp=v.hp}return {name:u.name,hp:u.hp}});
  s.damage=Math.min(65,(s.damage||0)+20);s.stability=Math.max(40,(s.stability||0)-15);
  for(const action of actions)log(action);
@@ -7253,7 +7253,7 @@ function listSeedAngle(now){return .28+(now%4000)*Math.PI*2/4000}
 function listSeedReducedMotion(){return !!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches}
 function warriorSeedExtinguished(w){return !!(w&&!w.artificial&&w.seedIntact===false&&!w.seedStolenBy)}
 function warriorVisibleInRoster(w){return !!w&&!warriorSeedExtinguished(w)&&!w.coldronFreshBirthPending}
-function rosterSeedCanRotate(w){return !!(w&&w.alive&&!awakeningPending(w)&&!w.saturnInfant&&w.seedIntact!==false&&!w.seedStolenBy&&!w.detached&&!w.exiled)}
+function rosterSeedCanRotate(w){return !!(w&&w.alive&&!awakeningPending(w)&&!w.saturnInfant&&w.seedIntact!==false&&!w.seedStolenBy&&!w.detached&&!w.exiled&&(!s.solarEasterEgg||solarSortieAllowed(w)))}
 function rosterSeedAngle(w,rotate){
  if(listSeedWorld!==s){listSeedWorld=s;listSeedAngles.clear()}
  if(!rotate){if(w.alive&&(awakeningPending(w)||w.saturnInfant))return .28;return listSeedAngles.get(w.id)??.28;}
