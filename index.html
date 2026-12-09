@@ -1005,7 +1005,7 @@ function themeKingdomIdentity(body,used){
   const west=!!roman||native==='west';
   const westernForms=forms.filter(([ko])=>/^(?:킹덤|엠파이어|모나키|다이너스티|도미니언|렐름)$/.test(ko)),localForms=forms.filter(([ko])=>!westernForms.some(([v])=>v===ko));
   const japaneseForms=[['오코쿠','王国'],['테이코쿠','帝国'],['코코쿠','公国']];
-  const [suffix,english]=free?(west&&Math.random()>=.15?pickName(standalone):['','']):west?pickName(westernForms):native==='ja'?pickName(japaneseForms):!native||['zh','ko'].includes(native)?pickName(localForms):['',''];
+  const [suffix,english]=free?(west&&Math.random()>=.15?pickName(standalone):['','']):west?pickName(westernForms):native==='ja'?pickName(japaneseForms):['zh','ko'].includes(native)||!native&&!namedMotifTheme(theme)&&strictThemePool(theme)?pickName(localForms):['',''];
   const name=[root,suffix].filter(Boolean).join(' '),latin=roman?[roman,english].filter(Boolean).join(' '):null;
   result={name,latin,meaning,theme,suffix,nameStyle:free?'고유명사':'국가 명칭',lore:(latin?latin+' · ':'')+meaning+'의 상징을 바탕으로 '+body.name+' 문명이 세운 '+(free?'독자 문명의 이름':suffix)+'.'};
   if(!used.has(name))return result;
@@ -2709,7 +2709,7 @@ function creativeBodyName(body,used){
  const concept=String(body.concept||'').normalize('NFKC').trim()||'별',key=bodyNameKey(concept);
  const motif=BODY_NAME_MOTIFS.find(row=>row[0].split('|').some(v=>bodyNameKey(v)===key));
  const theme=body.theme||s.theme||'',culture=personNamingCulture(concept,theme)||equipmentCulture({concept},theme)?.[0];
- if(culture&&culture!=='west'||namedMotifTheme(theme)&&!culture){
+ if(culture&&culture!=='west'||!culture&&(namedMotifTheme(theme)||!motif)){
   const same=new Set([...used].map(bodyNameKey));let name=concept,n=2;while(same.has(bodyNameKey(name)))name=concept+' '+n++;
   used.add(name);s.bodyNameOrigins=s.bodyNameOrigins||{};s.bodyNameOrigins[name]={concept,en:'',origin:'「'+concept+'」의 원형을 보존한 명칭',version:3,culture:culture||'unknown'};return name
  }
