@@ -129,7 +129,7 @@
 <div id="game" hidden><section class="panel"><div class="row between"><div><div id="system" class="eyebrow"></div><div class="age" id="age"></div><small id="era"></small></div><div id="status" class="status" aria-live="polite"></div></div><div class="controls" style="margin-top:14px"><button id="play" class="primary">▶ 진행</button><button id="pause">Ⅱ 일시정지</button><select id="speed" aria-label="배속"><option value="1">1배속</option><option value="2">2배속</option><option value="5">5배속</option><option value="10">10배속</option><option value="100">100배속</option></select><button id="next">다음 사건</button><button id="nextChoice">다음 선택지</button><input id="target" type="number" min="0" step="1" placeholder="목표 연령 (년)" style="width:150px"><button id="until">지정 시점까지</button></div><small id="rate"></small></section>
 <section id="choice" class="panel choice" hidden aria-live="polite"><div class="eyebrow">자동 일시정지 · DECISION</div><h2 id="choiceTitle"></h2><p id="choiceText"></p><div id="battleFormation" hidden></div><div id="options"></div></section>
 <div class="layout"><div><section class="panel"><div class="row between"><h2>행성계 관측</h2><div class="row sky-controls"><button id="skyMinus" type="button" aria-label="축소">−</button><button id="skyReset" type="button" aria-label="확대 초기화">100%</button><button id="skyPlus" type="button" aria-label="확대">+</button></div></div><small class="sky-hint">목록 이름과 관측 천체를 눌러 서로 이동 · 확대 후 드래그 · 관측 전 회색</small><svg id="sky" viewBox="0 0 560 310" role="img" aria-label="성계 궤도 개념도"></svg><div id="skyTooltip" role="tooltip" hidden></div><small class="sky-hint">● 행성　◇ 왜행성　● 위성　▪ 소행성　☄ 혜성 · 궤도 개념도</small><div id="stars" class="scroll"></div><div id="planets" class="scroll"></div><div id="minorBodies"><details class="celestial-count-section" id="minor-section-dwarf"><summary id="minor-summary-dwarf">왜행성</summary><div id="minor-list-dwarf" class="scroll"></div></details><details class="celestial-count-section" id="minor-section-largeMoon"><summary id="minor-summary-largeMoon">대형 위성</summary><div id="minor-list-largeMoon" class="scroll"></div></details><details class="celestial-count-section" id="minor-section-smallMoon"><summary id="minor-summary-smallMoon">소형 위성</summary><div id="minor-list-smallMoon" class="scroll"></div></details><details class="celestial-count-section" id="minor-section-asteroid"><summary id="minor-summary-asteroid">소행성</summary><div id="minor-list-asteroid" class="scroll"></div></details><details class="celestial-count-section" id="minor-section-comet"><summary id="minor-summary-comet">혜성</summary><div id="minor-list-comet" class="scroll"></div></details></div><details class="celestial-count-section"><summary id="lostBodySummary">소실 천체 기록</summary><small id="lostBodyCount" class="celestial-count-line"></small><div id="lostBodies" class="scroll"></div></details><details class="minor-notice-settings"><summary>소형 천체 알림 설정</summary><div class="minor-notice-options"><label><input id="minorNoticeAll" type="checkbox" checked>전체</label><label><input id="minorNoticeDwarf" type="checkbox" checked>왜행성</label><label><input id="minorNoticeLargeMoon" type="checkbox" checked>대형 위성</label><label><input id="minorNoticeSmallMoon" type="checkbox" checked>소형 위성</label><label><input id="minorNoticeAsteroid" type="checkbox" checked>소행성</label><label><input id="minorNoticeComet" type="checkbox" checked>혜성</label></div><small class="muted">천체 유형별 일반 자동 알림을 켜거나 끕니다. 항성·행성과 전사가 탄생한 천체, 생명 행성의 위성, 생명체가 존재할 때의 주요 물리적 천문 사건 및 태양계 고정 사건은 설정과 관계없이 표시합니다.</small></details></section><section class="panel"><h2>성계 현황</h2><div id="stats" class="stats"></div><p class="muted">공용 에너지 비용은 성계 에너지에서 먼저 차감하고 부족분은 크리스탈 에너지에서 차감<br>인공 전사 및 외교 유지비는 성계 에너지만 사용</p><div id="details" class="notice"></div><section id="kingdomSection" hidden><h3>독자 왕국</h3><div id="kingdoms"></div></section><div id="crystalNames"></div><details class="equipment-record"><summary>전용 무기 및 도구</summary><div id="equipmentNames"></div></details></section></div><div><section class="panel"><div class="row between"><h2>세일러 전사</h2><small id="counts"></small></div><div id="warriors" class="scroll"></div></section><section class="panel"><h2>외교 및 보조 성계</h2><div id="allies"></div></section><section class="panel" id="localPoliticsSection" hidden><h2>성계 내 국가 관계</h2><div id="localPolitics" class="scroll"></div><details><summary>행성 간 전쟁 기록</summary><div id="localWarRecords" class="scroll"></div></details></section><section class="panel"><h2>외부 세력</h2><div id="foreign" class="scroll"></div><details><summary>접촉 세력 기록</summary><div id="factionCatalog" class="scroll"></div></details></section><section class="panel"><h2>연구 및 관리</h2><div class="controls"><button id="warriorTraining" hidden>전사 육성</button><button id="culture" hidden>문화 교류</button><button id="research" hidden>인공 전사 연구</button><button id="migration" hidden>행성 이주</button><button id="purify" hidden>정화</button><button id="time" hidden>시간 여행</button><button id="rebuild" hidden>세계 복원</button></div><div id="operations" class="notice"></div><div id="branches" class="scroll"></div></section><details class="panel namebook"><summary>세계관 용어 사전</summary><p class="muted">세계관 개념과 게임 규칙을 설명합니다<br>천체·인물의 명칭 유래는 각 기록에서 확인할 수 있습니다</p><input id="nameSearch" type="search" placeholder="용어, 영문, 키워드, 분류 검색" aria-label="세계관 용어 검색"><div id="namebook" class="scroll"></div></details><section class="panel"><h2>전투 기록</h2><div id="wars" class="scroll"></div></section><section class="panel"><div class="row between"><h2>우주 연대기</h2><small>최근 80개 표시</small></div><div id="history" class="scroll"></div></section></div></div></div>
-<dialog id="planetDialog" aria-labelledby="planetTitle" aria-describedby="planetText"><div class="eyebrow">천체 사건 · CELESTIAL EVENT</div><h2 id="planetTitle"></h2><div id="birthSeed" hidden></div><svg id="lossPreview" viewBox="0 0 560 310" role="img" aria-label="천체 소실 과정" hidden></svg><div id="planetText"></div><button id="planetConfirm" class="primary" autofocus>확인</button><button id="debugModalReturn" type="button" hidden>디버그 종료 · 원래 성계로</button></dialog><dialog id="debugEventDialog" class="birth-dialog" aria-labelledby="debugEventTitle"><div class="eyebrow" id="debugEventEyebrow"></div><h2 id="debugEventTitle"></h2><div id="debugBirthSeed" hidden></div><div id="debugEventText"></div><div id="debugEventChoices"></div><button id="debugConfirm" class="primary" type="button">확인</button></dialog><footer>비공식 팬 프로젝트 · 외부 이미지 미사용 · 성계 생성 시 Groq, Gemini 또는 선택적 OpenAI API 이용 · 브라우저 저장은 기기별로 유지됩니다<br>규칙 기반 시뮬레이션 v0.6.59 · Groq / Gemini / 선택적 OpenAI 키워드 생성 · 세부 확률 및 비용은 게임용 모형입니다</footer></main>
+<dialog id="planetDialog" aria-labelledby="planetTitle" aria-describedby="planetText"><div class="eyebrow">천체 사건 · CELESTIAL EVENT</div><h2 id="planetTitle"></h2><div id="birthSeed" hidden></div><svg id="lossPreview" viewBox="0 0 560 310" role="img" aria-label="천체 소실 과정" hidden></svg><div id="planetText"></div><button id="planetConfirm" class="primary" autofocus>확인</button><button id="debugModalReturn" type="button" hidden>디버그 종료 · 원래 성계로</button></dialog><dialog id="debugEventDialog" class="birth-dialog" aria-labelledby="debugEventTitle"><div class="eyebrow" id="debugEventEyebrow"></div><h2 id="debugEventTitle"></h2><div id="debugBirthSeed" hidden></div><div id="debugEventText"></div><div id="debugEventChoices"></div><button id="debugConfirm" class="primary" type="button">확인</button></dialog><footer>비공식 팬 프로젝트 · 외부 이미지 미사용 · 성계 생성 시 Groq, Gemini 또는 선택적 OpenAI API 이용 · 브라우저 저장은 기기별로 유지됩니다<br>규칙 기반 시뮬레이션 v0.6.60 · Groq / Gemini / 선택적 OpenAI 키워드 생성 · 세부 확률 및 비용은 게임용 모형입니다</footer></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), esc=x=>displayGreek(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), fmt=n=>Math.round(n).toLocaleString('ko-KR'), agefmt=n=>{n=Math.round(n);if(n<1e8)return fmt(n)+'년';let a=Math.floor(n/1e8),b=Math.floor(n%1e8/1e4),d=n%1e4;return fmt(a)+'억'+(b?' '+fmt(b)+'만':'')+(d?' '+fmt(d):'')+' 년'};
@@ -2795,8 +2795,98 @@ function bodyNameRoots(concept){
  add(whole.slice(0,7).join(''));if(whole.length>4)add(whole.slice(0,2).concat(whole.slice(-3)).join(''));
  return roots
 }
+// v0.6.60: Western-inspired planet names, with recognizable semantic or phonetic links.
+const WESTERN_PLANET_MOTIFS=[
+ ['여포|Lü Bu|Lu Bu|Lyu Bu|呂布|吕布|봉선|Fengxian','적토마(Red Hare), 여포의 상징적 준마',[['루베퀴아','Rubequia'],['루브리아','Rubria'],['레드하리아','Redharia']]],
+ ['제갈량|Zhuge Liang|諸葛亮|诸葛亮|공명|Kongming|와룡|Wolong','와룡(Sleeping Dragon)이라는 별칭',[['도르미드라','Dormidra'],['드라코리아','Dracoria'],['볼롱테라','Volontera']]],
+ ['아케미 호무라|호무라 아케미|Homura Akemi|Akemi Homura|暁美ほむら|晓美焰|호무라|Homura','호무라의 이름과 시간 조작 능력',[['호메리아','Homeria'],['크로노라','Chronora'],['호무렐','Homurel']]],
+ ['카나메 마도카|마도카 카나메|Madoka Kaname|Kaname Madoka|鹿目まどか|마도카|Madoka','마도카의 이름과 희망의 상징',[['마도리아','Madoria'],['스페라리스','Speraris'],['마도리엘','Madoriel']]],
+ ['미키 사야카|사야카 미키|Sayaka Miki|Miki Sayaka|美樹さやか|사야카|Sayaka','사야카의 이름과 검술',[['사야렐','Sayarel'],['사야리아','Sayaria'],['글라디엘','Gladiel']]],
+ ['토모에 마미|마미 토모에|Mami Tomoe|Tomoe Mami|巴マミ|마미|Mami','마미의 이름과 리본',[['마미렐','Mamirel'],['토모리아','Tomoria'],['리보넬라','Ribonella']]],
+ ['사쿠라 쿄코|쿄코 사쿠라|Kyoko Sakura|Sakura Kyoko|佐倉杏子|쿄코|Kyoko','쿄코의 이름과 창술',[['키오라','Kyora'],['사쿠렐','Sakurel'],['란세리아','Lanceria']]],
+ ['관우|Guan Yu|關羽|关羽|운장|Yunchang','청룡언월도(Green Dragon Crescent Blade)의 상징',[['비리드라','Viridra'],['크레센티아','Crescentia'],['드라코베르','Dracover']]],
+ ['조조|Cao Cao|曹操|맹덕|Mengde','조조의 자 맹덕의 음형',[['멘데리아','Menderia'],['멘델리스','Mendelis'],['카오리온','Caorion']]],
+ ['유비|Liu Bei|劉備|刘备|현덕|Xuande','유비의 자 현덕 및 이름의 음형',[['리우베리아','Liuberia'],['루베온','Lubeon'],['수안델','Xuandel']]],
+ ['장비|Zhang Fei|張飛|张飞|익덕|Yide','장비의 이름과 장팔사모의 뱀 상징',[['페이론','Feiron'],['세르펜티아','Serpentia'],['페이렐','Feirel']]],
+ ['조운|Zhao Yun|趙雲|赵云|자룡|Zilong','조운의 자 자룡과 용의 상징',[['질로리아','Ziloria'],['드라코넬','Draconel'],['유네리아','Yuneria']]],
+ ['손권|Sun Quan|孫權|孙权|중모|Zhongmou','손권의 이름을 변형한 음형',[['수네리아','Suneria'],['콴테라','Quanterra'],['수넬','Sunel']]],
+ ['사마의|Sima Yi|司馬懿|司马懿|중달|Zhongda','사마의의 성씨 사마의 음형',[['시마리아','Simaria'],['시마렐','Simarel'],['시마리온','Simarion']]],
+ ['아마테라스|Amaterasu|天照大神','태양과 광휘의 상징',[['아마테리아','Amateria'],['솔라리스','Solaris'],['헬리오라','Heliora']]],
+ ['스사노오|Susanoo|須佐之男','폭풍의 상징과 이름의 음형',[['수사노라','Susanora'],['템페리아','Temperia'],['수사렐','Susarel']]],
+ ['츠쿠요미|쓰쿠요미|Tsukuyomi|月読','달의 상징',[['루나테라','Lunaterra'],['셀레니아','Selenia'],['츠쿠리아','Tsukuria']]],
+ ['손오공|Sun Wukong|孫悟空|孙悟空|제천대성|Monkey King','원숭이 왕과 여의봉의 상징',[['시미아라','Simiara'],['우코리아','Wukoria'],['오렐리온','Aurelion']]],
+ ['쿠사나기 쿄|쿄 쿠사나기|Kyo Kusanagi|草薙京|쿄|Kyo','쿄의 이름과 불꽃 능력',[['키오리온','Kyorion'],['이그네리아','Igneria'],['피레온','Pyreon']]],
+ ['야가미 이오리|이오리 야가미|Iori Yagami|八神庵|이오리|Iori','이오리의 이름과 불꽃 능력',[['이오리아','Ioria'],['이오렐','Iorel'],['피라벨','Pyravel']]],
+ ['시라누이 마이|마이 시라누이|Mai Shiranui|不知火舞|마이|Mai','마이의 이름과 불꽃 춤',[['마이렐','Mairel'],['마이리아','Mairia'],['플라메라','Flamera']]],
+ ['세종대왕|세종|Sejong|世宗','세종의 이름과 학문·문자의 상징',[['세조리아','Sejoria'],['렉시아','Lexia'],['리테리아','Literia']]],
+ ['이순신|Yi Sun-sin|Lee Sun Shin|李舜臣|충무공','이순신의 이름과 해전·거북선의 상징',[['마리텔라','Maritella'],['테스투리아','Testuria'],['수니엘','Suniel']]]
+];
+function westernPlanetBody(b){return !b.parent&&(/^P-\d/.test(String(b.id||''))||b.smallType==='dwarf')}
+function westernPlanetName(body,used,concept){
+ const key=bodyNameKey(concept),theme=body.theme||s.theme||'',reserved=new Set([...used,...(s.aiConcepts||[]),...establishedConcepts(),concept].map(bodyNameKey));
+ const aliasIndex=personMotifIndex([concept,...(s.aiConcepts||[])],theme),canonical=motifIdentityKey(concept,aliasIndex);
+ const matches=row=>row[0].split('|').some(v=>bodyNameKey(v)===key||bodyNameKey(v)===canonical);
+ const semantic=WESTERN_PLANET_MOTIFS.find(matches);
+ const existing=BODY_NAME_MOTIFS.find(matches);
+ const candidates=[],seen=new Set();
+ function add(name,en,origin){
+  const k=bodyNameKey(name),e=bodyNameKey(en);
+  if(!name||!en||!k||k===key||e===key||reserved.has(k)||reserved.has(e)||seen.has(k)||! /^[A-Za-z][A-Za-z'-]{2,25}$/.test(en))return;
+  seen.add(k);candidates.push({name,en,origin})
+ }
+ if(semantic)for(const [name,en] of semantic[2])add(name,en,semantic[1]);
+ const culture=personNamingCulture(concept,theme)||equipmentCulture({concept},theme)?.[0];
+ if(!semantic&&existing&&!['ja','zh','ko'].includes(culture))for(const [name,en] of existing[2])add(name,en,existing[1]);
+ const color=colorConceptRow(concept);
+ const suffixes=[['리아','ria'],['렐','rel'],['리온','rion'],['벨','vel'],['에라','era'],['니아','nia'],['엘라','ella'],['테라','terra'],['리스','ris'],['레아','rea'],['노라','nora'],['리아스','rias'],['넬','nel'],['리아나','riana']];
+ const semanticRoots=semantic?semantic[2].map(([ko,en])=>[ko,en]):[];
+ const aliases=PERSON_MOTIF_ALIASES.find(matches)?.[1]?.split('|')||[];
+ const parts=String(concept).normalize('NFKC').match(/[\p{L}\p{N}]+/gu)||[];
+ const roots=[];
+ const rootAdd=(ko,en)=>{if(ko&&en&&!roots.some(r=>r[0]===ko))roots.push([ko,en])};
+ if(color){
+  const ko=personTokens(color[0]).at(-1),en=String(color[1]).match(/[a-z]+/gi)?.at(-1);
+  if(ko&&en)rootAdd(ko,en)
+ }
+ if(!semantic&&!color){
+  const all=[...parts].reverse();
+  for(const part of all){
+   if(/^[가-힣]+$/.test(part)){
+    let ko=Array.from(part).slice(0,3).join('');
+    const latin=aliases.find(v=>/^[a-z]+$/i.test(v)&&bodyNameKey(v)!==key);
+    rootAdd(ko,latin||bodyNameRoman(ko))
+   }else if(/^[a-z]+$/i.test(part)){
+    const en=part.slice(0,7);rootAdd(en,en)
+   }
+  }
+ }
+ const sample=hash(s.seed+'|western-planet-v1|'+body.id+'|'+concept);
+ for(let i=0;i<suffixes.length;i++)for(const [ko,en] of [...semanticRoots,...roots]){
+  const [end,tail]=suffixes[(i+sample)%suffixes.length];
+  // Work from one readable sound unit; elide repeated boundary sounds.
+  const n=ko.endsWith(end)?ko+'아':ko.at(-1)===end[0]?ko+end.slice(1):ko+end;
+  const stem=en.replace(/[^a-z]/gi,'').slice(0,14);
+  if(!stem)continue;
+  const roman=stem.charAt(0).toUpperCase()+stem.slice(1).toLowerCase()+tail;
+  add(/^[a-z]+$/i.test(ko)?roman:n,roman,semantic?semantic[1]:color?'「'+concept+'」의 영문 색상명에서 변형한 음형':'「'+concept+'」의 이름·키워드 음형을 서양식으로 변형한 창작 명칭')
+ }
+ // Non-romanized symbols and previously unknown scripts: preserve the motif in the recorded origin,
+ // without claiming a translation or inventing an unrelated biographical detail.
+ if(!candidates.length){
+  const base=[['아스트','Astr'],['베스페','Vespe'],['루미','Lumi'],['아르카','Arca'],['세레스','Ceres'],['오리','Ori'],['벨라','Vela'],['노바','Nova'],['실바','Silva'],['에테르','Aether']];
+  for(let i=0;i<base.length* suffixes.length;i++){
+   const [ko,en]=base[(sample+i)%base.length], [end,tail]=suffixes[Math.floor(i/base.length)%suffixes.length];
+   add(ko+end,en+tail,'「'+concept+'」의 원문과 연결해 부여한 창작 음형(의미 번역 아님)')
+  }
+  if(!candidates.length){let n=1;while(reserved.has(bodyNameKey('아스트레아 '+n)))n++;candidates.push({name:'아스트레아 '+n,en:'Astrea '+n,origin:'「'+concept+'」에서 부여한 창작 명칭'})}
+ }
+ const chosen=candidates[0];used.add(chosen.name);s.bodyNameOrigins=s.bodyNameOrigins||{};
+ s.bodyNameOrigins[chosen.name]={concept,en:chosen.en,origin:chosen.origin,version:5,culture:'west'};return chosen.name
+}
+
 function creativeBodyName(body,used){
  const concept=String(body.concept||'').normalize('NFKC').trim()||'별',key=bodyNameKey(concept);
+ if(westernPlanetBody(body))return westernPlanetName(body,used,concept);
  const motif=BODY_NAME_MOTIFS.find(row=>row[0].split('|').some(v=>bodyNameKey(v)===key));
  const theme=body.theme||s.theme||'',culture=personNamingCulture(concept,theme)||equipmentCulture({concept},theme)?.[0];
  // Names are always distinct from their source concept, even when language is uncertain.
