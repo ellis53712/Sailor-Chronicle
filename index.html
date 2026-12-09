@@ -2747,8 +2747,8 @@ function creativeBodyName(body,used){
  const motif=BODY_NAME_MOTIFS.find(row=>row[0].split('|').some(v=>bodyNameKey(v)===key));
  const theme=body.theme||s.theme||'',culture=personNamingCulture(concept,theme)||equipmentCulture({concept},theme)?.[0];
  // Names are always distinct from their source concept, even when language is uncertain.
- const colorRow=colorConceptRow(concept),native=culture||(!colorRow&&!motif&&/^[가-힣\s]+$/.test(concept)&&!namedMotifTheme(theme)?'ko':null);
- if(native&&native!=='west'||!native&&!colorRow&&!motif&&namedMotifTheme(theme)){
+ const colorRow=colorConceptRow(concept),westernLoan=/^(?:피아노|하프|바이올린|첼로|플루트|오보에|클라리넷|트럼펫|기타|오르간|리라|류트|리듬|멜로디|소나타|심포니|왈츠|녹턴|세레나데|오페라|루비|사파이어|에메랄드|다이아몬드|토파즈|가넷|오팔|아메시스트|아쿠아마린|페리도트|스피넬|지르콘|라벤더|튤립|아이리스|달리아|프리지어|로즈마리|민트|아이비|코스모스|데이지)$/i.test(concept),native=culture||(!colorRow&&!motif&&!westernLoan&&/^[가-힣\s]+$/.test(concept)&&!!strictThemePool(theme)&&!namedMotifTheme(theme)?'ko':null);
+ if(native&&native!=='west'||!native&&!colorRow&&!motif&&!westernLoan&&!/^[a-z][a-z .'-]*$/i.test(concept)){
   const usedKeys=new Set([...used,...(s.aiConcepts||[]),...establishedConcepts(),concept].map(bodyNameKey));
   const sample=hash(s.seed+'|native-name-v4|'+body.id+'|'+concept);
   const words= native==='ja'?[
@@ -2758,9 +2758,6 @@ function creativeBodyName(body,used){
   native&&EQUIPMENT_CULTURE_WORDS[native]?EQUIPMENT_CULTURE_WORDS[native].map(([,ko,en])=>[ko,en]):[['아르','Ar'],['엘','El'],['네브','Nev'],['세라','Sera'],['미라','Mira'],['벨','Vel'],['오르','Or'],['루미','Lumi'],['테라','Terra'],['실바','Silva'],['에스','Es'],['리오','Rio']];
   const motifs=/호무라|homura/i.test(concept)?['토키','카게','호노']:/마도카|madoka/i.test(concept)?['호시','하나','히카리']:/저주|어둠|그림자/i.test(concept)?['카게','그림자','현']:[];
   const preferred=words.filter(([ko])=>motifs.includes(ko)),roots=preferred.length?preferred:words;
-  // Use a shortened native motif when its language is known; never copy the whole concept.
-  const source=personTokens(concept).at(-1)||'';const fragment=/^[가-힣]+$/.test(source)&&source.length>=2?source.slice(0,Math.min(3,source.length-1)):'';
-  if(fragment&&['ja','ko','zh'].includes(native)&&!preferred.length){const candidate=fragment+words[sample%words.length][0];if(bodyNameKey(candidate)!==key&&!usedKeys.has(bodyNameKey(candidate))){used.add(candidate);s.bodyNameOrigins=s.bodyNameOrigins||{};s.bodyNameOrigins[candidate]={concept,en:bodyNameRoman(candidate),origin:'「'+concept+'」의 음형과 동일 언어권 어근을 조합한 창작 이름',version:4,culture:native};return candidate}}
   let name='',en='';
   for(let i=0;i<words.length**3+1;i++){
    const x=roots[(sample+i)%roots.length],y=words[(Math.floor(sample/roots.length)+Math.floor(i/roots.length))%words.length],q=words[(Math.floor(sample/words.length)+Math.floor(i/(roots.length*words.length)))%words.length];
@@ -2774,8 +2771,8 @@ function creativeBodyName(body,used){
  const reserved=new Set([...used,...(s.aiConcepts||[]),...establishedConcepts(),concept].map(bodyNameKey)),candidates=[],candidateKeys=new Set();
  const add=(name,en,origin)=>{const k=bodyNameKey(name);if(name&&k!==key&&!candidateKeys.has(k)){candidateKeys.add(k);candidates.push({name,en,origin})}};
  if(motif)for(const [name,en] of motif[2])add(name,en,motif[1]);
- const stems=bodyNameRoots(colorRow?colorRow[1]:concept),endings=['리아','리온','에라','아스','엘','이온','아르','네아','우스','벨','에온','이아','아나','에리스','테라','루스','니아','오르','에르','시온','라스','비아','레아','리움'];
- const latinOnly=!!colorRow||/^[a-z][a-z .'-]*$/i.test(concept),latinEndings=['ia','ion','era','as','el','eon','ar','nea','us','vel','iris','terra','is','oria','ium'];
+ const colorStem=colorRow?personTokens(colorRow[0]).at(-1):'',stems=bodyNameRoots(colorStem||concept),endings=['리아','리온','에라','아스','엘','이온','아르','네아','우스','벨','에온','이아','아나','에리스','테라','루스','니아','오르','에르','시온','라스','비아','레아','리움'];
+ const latinOnly=/^[a-z][a-z .'-]*$/i.test(colorStem||concept),latinEndings=['ia','ion','era','as','el','eon','ar','nea','us','vel','iris','terra','is','oria','ium'];
  if(latinOnly&&!motif){for(const root of stems)for(const suffix of latinEndings){const name=root.charAt(0).toUpperCase()+root.slice(1).toLowerCase()+suffix;add(name,name,'「'+concept+'」의 원문을 변형한 음형')}}
  const sample=hash(s.seed+'|concept-name-v2|'+body.id+'|'+concept);
  for(let i=0;i<endings.length;i++)for(const stem of stems){
@@ -2793,7 +2790,7 @@ function creativeBodyName(body,used){
 }
 function bodyNameOriginText(name){
  const row=s?.bodyNameOrigins?.[name];
- return row&&typeof row.en==='string'&&typeof row.origin==='string'?'창작 표기: '+row.en+'\n작명 유래: '+row.origin+'을 바탕으로 만든 천체명':''
+ return row&&typeof row.en==='string'&&typeof row.origin==='string'?[row.en?'창작 표기: '+row.en:'','작명 유래: '+row.origin].filter(Boolean).join('\n'):''
 }
 // v0.3.45: observer concepts are visible without granting in-world observation.
 // [earliest era, minimum years since actual era entry, additional deterministic spread]
