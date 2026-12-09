@@ -6638,12 +6638,21 @@ function lifeExtinctionLabel(p){
 function viableLifeCandidate(p){return settlementActive(p)||p.lifeOutcome==='civilization'&&!!p.externalColony||!naturalLifeBlocked(p)&&!p.orbitalClimateBlocked&&p.kind==='생명 후보'&&!['noLife','noCivilization','extinct'].includes(p.lifeOutcome)&&!Number.isFinite(p.lifeRebirthAt)}
 function refreshHabitable(){s.habitable=[...s.planets,...s.planetPlan].some(viableLifeCandidate);return s.habitable}
 // v0.4.51: chronological biological and civilization milestone notifications.
-const QUIET_EVOLUTION_TITLES=new Set(['언어의 발달','도구 제작 기술 발전','집단생활과 사회 조직의 발달','농경과 정착 생활 시작','원시 문명 형성 실패','문명 재건 판정 실패','생명체 완전 절멸','생명 발생 가능성 영구 상실']);
+// v0.6.130: intermediate intelligence milestones use non-blocking notifications.
+const AUTO_EVOLUTION_TITLES=new Set(['언어의 발달','도구 제작 기술 발전','집단생활과 사회 조직의 발달','농경과 정착 생활 시작']);
+const QUIET_EVOLUTION_TITLES=new Set(['원시 문명 형성 실패','문명 재건 판정 실패','생명체 완전 절멸','생명 발생 가능성 영구 상실']);
+function queueAutoEvolutionNotice(title,text,bodies=[]){
+ const notice=queueMinorEvent(title,text,bodies[0]||null,true,'evolutionMilestone');
+ notice.category='evolution';notice.minorToggle=false;
+ if(bodies.length>1)notice.bodyIds=bodies.map(b=>b.id).filter(Boolean);
+ return true
+}
 function quietEvolutionNotice(n){return !!n&&QUIET_EVOLUTION_TITLES.has(n.title)}
 function queueEvolutionNotice(title,description,bodies){
  if(!bodies.length||quietEvolutionNotice({title}))return false;
  const names=bodies.map(bodyLabel).join(', ');
  const notice={title,text:description+'\n\n성계 연령: '+agefmt(s.age)+'\n해당 행성: '+names};
+ if(AUTO_EVOLUTION_TITLES.has(title))return queueAutoEvolutionNotice(title,notice.text,bodies);
  (s.evolutionNotices||(s.evolutionNotices=[])).push(notice);return true
 }
 function queueHumanCivilizationNotices(bodies,solar=false){
@@ -6653,7 +6662,7 @@ function queueHumanCivilizationNotices(bodies,solar=false){
 }
 function showNextEvolutionNotice(){
  if(!s||s.dead||s.pending||!s.evolutionNotices?.length)return false;
- s.evolutionNotices=s.evolutionNotices.filter(n=>!quietEvolutionNotice(n));if(!s.evolutionNotices.length)return false;
+ s.evolutionNotices=s.evolutionNotices.filter(n=>{if(AUTO_EVOLUTION_TITLES.has(n.title)){queueAutoEvolutionNotice(n.title,n.text);return false}return !quietEvolutionNotice(n)});if(!s.evolutionNotices.length)return false;
  const n=s.evolutionNotices.shift();celestialNotice(n.title,n.text,'evolutionMilestone');if(n.faithDomainId){s.pending.faithDomainId=n.faithDomainId;s.pending.faithWarriorId=n.faithWarriorId;s.pending.faithTier=n.faithTier;s.pending.faithEra=n.faithEra}return true
 }
 function lifeEvolution(){
