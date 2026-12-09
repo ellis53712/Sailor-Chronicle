@@ -4139,7 +4139,8 @@ const EQUIPMENT_CHARACTER_MOTIFS=[
 ];
 const EQUIPMENT_CONCEPT_MOTIFS=[
  [/청소기|진공청소|vacuum cleaner|hoover|흡입기/i,['진공 흡입기']],
- [/청소|세척|정수기|공기청정|공기 청정|purifier|cleaning|정화 장치/i,['정화 장치','분사기']],
+ [/정수기|공기청정|공기 청정|purifier|정화 장치/i,['정화 장치']],
+ [/청소|세척|cleaning/i,['정화 장치','분사기']],
  [/소화기|분무기|스프레이|sprayer|fire extinguisher/i,['분사기']],
  [/바이올린|violin|비올라|viola|첼로|cello|콘트라베이스/i,['바이올린','첼로']],
  [/음악|악기|선율|화음|리듬|음정|협주|교향|소나타|하모니|음파|music|melody|rhythm|acoustic/i,['하프','리라','바이올린','플루트','소리굽쇠','오르골','북']],
@@ -4283,8 +4284,8 @@ function createPersonalEquipment(w,previous=null){
  const nonWesternLoan=/^(?:카타나|쿠크리|카람빗|크리스|자마다르|언월도|쌍절곤|톤파|사이|차크람|표창|쿠나이|토마호크)$/.test(row.type);
  let form=type==='진공 흡입기'?'loan':nonWesternLoan?'proper':smallHash(w.id,'equipment-form-v2')<.25?'proper':row.sino&&smallHash(w.id,'equipment-language-v2')<.45?'sino':'loan';
  let name='',en='',meaning='';
- if(form==='sino'){name=mod[2]+row.sino;en=mod[3]+row.han;meaning=mod[2]+'과 '+row.type+'의 결합'}
- else if(form==='loan'){name=mod[0]+' '+row.loan;en=mod[1]+' '+row.en;meaning=mod[2]+'과 '+row.type+'의 결합'}
+ if(form==='sino'){name=mod[2]+row.sino;en=mod[3]+row.han;meaning=mod[2]+'의 이미지와 '+row.type+'의 결합'}
+ else if(form==='loan'){name=mod[0]+' '+row.loan;en=mod[1]+' '+row.en;meaning=mod[2]+'의 이미지와 '+row.type+'의 결합'}
  if(form==='proper'||used.has(name)){
   form='proper';
   const n=EQUIPMENT_PROPER_PREFIX.length*EQUIPMENT_PROPER_SUFFIX.length,base=Math.floor(smallHash(w.id,'equipment-proper-v2')*n);
