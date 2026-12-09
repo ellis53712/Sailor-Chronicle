@@ -2151,7 +2151,7 @@ function personNamingCulture(value,theme=''){
 function savedNamedPool(theme,values){return namedMotifTheme(theme)&&Array.isArray(values)?distinctMotifPool(values.filter(x=>typeof x==='string'&&x.trim()&&x.length<=24&&!bannedTheme(x)&&clearKeyword(x,theme)&&namedBeingKeywordAllowed(x,theme)),theme):null}
 
 const SOUP_THEME=/^(?:스프|수프|스프 종류|수프 종류|스프의 종류|수프의 종류|soups?|soup types?|types of soup)$/i;
-const SOUP_KEYWORDS=["콘스프","감자 수프","양파 수프","토마토 수프","버섯 수프","호박 수프","당근 수프","브로콜리 수프","콜리플라워 수프","렌틸콩 수프","완두콩 수프","병아리콩 수프","검은콩 수프","흰콩 수프","보리 수프","닭고기 수프","소고기 수프","닭고기 국수 수프","치킨 크림 수프","아스파라거스 수프","셀러리 수프","시금치 수프","비트 수프","리크 감자 수프","고구마 수프","체스트넛 수프","치즈 수프","브로콜리 체더 수프","마늘 수프","피망 수프","주키니 수프","사과 호박 수프","가스파초","살모레호","아호 블랑코","비시수아즈","미네스트로네","파스타 에 파졸리","리볼리타","파파 알 포모도로","스트라차텔라","아쿠아코타","부야베스","비스크","랍스터 비스크","클램 차우더","피시 차우더","콘 차우더","해산물 차우더","포토푀","콩소메","보르시","솔랸카","시치","우하","라솔니크","오크로시카","타라토르","쥬렉","로수우","플라키","굴라시 수프","에르텐수프","굴 수프","멀리거토니","달 수프","하리라","쇼르바","프레이케 수프","아시 레슈테","아브구슈트","메르지메크 초르바스","에조겔린 수프","야일라 수프","이스켐베 수프","아브골레모노","파솔라다","마기리차","피시 수프","미소시루","돈지루","겐친지루","오조니","완탕 수프","산라탕","계란 수프","동과탕","해초 수프","톰얌","톰카가이","포","분보후에","락사","시니강","티놀라","닐라가","소토 아얌","바쿠테","미역국","콩나물국","북엇국","무국","시래깃국","된장국","떡국","설렁탕","곰탕","갈비탕","삼계탕","매생이국","재첩국","순댓국","육개장","감자국","오징어국","아욱국","소고기뭇국","청경채 수프","두부 수프","피넛 수프","검보","칼도 베르데","소파 데 아호","소파 데 리마","토르티야 수프","포솔레","아히아코","산코초","멘우도","알본디가스 수프","로크로","칼도 데 폴로","옥수수 크림 수프"];
+const SOUP_KEYWORDS=["콘스프","감자 수프","양파 수프","토마토 수프","버섯 수프","호박 수프","당근 수프","브로콜리 수프","콜리플라워 수프","렌틸콩 수프","완두콩 수프","병아리콩 수프","검은콩 수프","흰콩 수프","보리 수프","닭고기 수프","소고기 수프","닭고기 국수 수프","치킨 크림 수프","아스파라거스 수프","셀러리 수프","시금치 수프","비트 수프","리크 감자 수프","고구마 수프","체스트넛 수프","치즈 수프","브로콜리 체더 수프","마늘 수프","피망 수프","주키니 수프","사과 호박 수프","가스파초","살모레호","아호 블랑코","비시수아즈","미네스트로네","파스타 에 파졸리","리볼리타","파파 알 포모도로","스트라차텔라","아쿠아코타","부야베스","랍스터 비스크","클램 차우더","피시 차우더","콘 차우더","해산물 차우더","포토푀","콩소메","보르시","솔랸카","시치","우하","라솔니크","오크로시카","타라토르","쥬렉","로수우","플라키","굴라시 수프","에르텐수프","굴 수프","멀리거토니","달 수프","하리라","쇼르바","프레이케 수프","아시 레슈테","메르지메크 초르바스","에조겔린 수프","야일라 수프","이스켐베 수프","아브골레모노","파솔라다","마기리차","미소시루","돈지루","겐친지루","오조니","완탕 수프","산라탕","계란 수프","동과탕","해초 수프","톰얌","톰카가이","포","분보후에","락사","시니강","티놀라","닐라가","소토 아얌","바쿠테","미역국","콩나물국","북엇국","무국","시래깃국","된장국","떡국","설렁탕","곰탕","갈비탕","삼계탕","매생이국","재첩국","순댓국","육개장","감자국","오징어국","아욱국","소고기뭇국","청경채 수프","두부 수프","피넛 수프","검보","칼도 베르데","소파 데 리마","토르티야 수프","포솔레","아히아코","멘우도","알본디가스 수프","칼도 데 폴로"];
 function themedConceptPool(){
  const fixed=strictThemePool(s.theme);
  const pool=fixed||(validAIConcepts(s.aiConcepts,s.theme)?s.aiConcepts:savedNamedPool(s.theme,s.aiConcepts))||(!namedBeingTheme(s.theme)?[String(s.theme||'').trim()]:[]);
@@ -2309,8 +2309,7 @@ function migrateFlowerColorAlignment(){
 function pureColorTheme(theme){const parts=themeParts(theme);return parts.length>0&&parts.every(t=>colorTheme(t))}
 function formCulturalConcept(b,used){
  const exactColor=/^#[0-9a-f]{6}$/i.test(b.color||'')?observedColorKeyword(b.color):'';
- let pool=strictThemePool(s.theme)||(validAIConcepts(s.aiConcepts,s.theme)?s.aiConcepts:savedNamedPool(s.theme,s.aiConcepts))||[String(s.theme||'').trim()];
- pool=distinctMotifPool(pool.map(v=>symbolicKeyword(v,s.theme)).filter(v=>v&&!bannedTheme(v)),s.theme);
+ let pool=themedConceptPool();
  if(colorTheme(s.theme)&&exactColor){pool=[...new Set([...pool,...(pureColorTheme(s.theme)?colorKeywordRows().map(r=>r[0]):[exactColor])])]}
  const idx=personMotifIndex([...pool,...(s.aiConcepts||[]),...used],s.theme);
  const identity=k=>{const row=colorTheme(s.theme)?colorConceptRow(k):null;return motifIdentityKey(row?row[0]:k,idx)};
@@ -3403,8 +3402,9 @@ function nameObservedBodies(){
   let b=e.body;const priority=earlySurveyPriority(b),early=priority<4,land=priority===3,closePass=closePassRequired(b);
   if(!s.solarEasterEgg){const tech=observationProfile(b).tech;s.nextSurveyAge=s.age+(tech>=9?Math.max(1,Math.round(3/(1+.5*(tech-9)))):Math.max(1,Math.round(25/(1+.5*Math.max(0,tech-5)))))}
   if(staggeredMinorDiscovery(b)&&priority===4)s.nextMinorDiscoveryAge=s.age+Math.max(1,minorDiscoveryGap(b));
+  if(b.smallType)assignObservedBodyColor(b);
   const candidate=formCulturalConcept(b,concepts);if(!candidate)continue;
-  b.namedAt=s.age;if(land)b.namingOrigin='land';if(b.smallType)assignObservedBodyColor(b);
+  b.namedAt=s.age;if(land)b.namingOrigin='land';
   b.concept=candidate;alignColorConcept(b);alignFlowerConcept(b);concepts.add(b.concept);b.name=creativeBodyName(b,used);b.conceptFormedAt=s.age;recordCulturalInterpretation(b);const cultureRecord=(s.cultureAccumulation||(s.cultureAccumulation={}))[b.id]={unconscious:0,symbolism:0,at:s.age};const inherited=inheritAncientSymbolCulture(b,cultureRecord);
   if(b.parent){moonSlot(b).moonName=b.name;moonSlot(b).moonNamedAt=b.namedAt;moonSlot(b).moonConcept=b.concept;moonSlot(b).moonConceptFormedAt=s.age}
   const line=b.id+' → '+b.name+' ('+b.concept+')'+(land?' · 대지 인식':early?' · 육안 인식':closePass?' · 거주 행성 근접 통과 관측':'')+(inherited?' · 고대 상징의 공명':'');
