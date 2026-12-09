@@ -451,7 +451,7 @@ function crystalIdentity(holder,index=0,used=new Set()){
  const valid=v=>v&&!forbidden.has(crystalNameKey(v))&&!/^[SPMDAC]-\d+$/i.test(v);
  const symbolic=concept||String(body?.concept||holder.attack||'');
  const names=[];
- if(valid(bodyName)){const native=personNamingCulture(concept,s.theme)||equipmentCulture({concept},s.theme)?.[0];names.push(native==='ja'?bodyName+'노 켓쇼':native==='zh'||native==='ko'?bodyName+' 수정':native&&native!=='west'?bodyName:bodyName+' 크리스탈')}
+ if(valid(bodyName)){const native=personNamingCulture(concept,s.theme)||equipmentCulture({concept},s.theme)?.[0];const stem=native&&native!=='west'?concept||bodyName:bodyName;names.push(native==='ja'?stem+'노 켓쇼':native==='zh'||native==='ko'?stem+' 수정':native&&native!=='west'?stem:stem+' 크리스탈')}
  if(/시공/.test(symbolic)||(/시간|time|chrono/i.test(symbolic)&&/공간|space|dimension/i.test(symbolic)))names.push('시공수정');
  for(const [pattern,options] of CRYSTAL_SYMBOL_NAMES)if(pattern.test(symbolic))names.push(...options);
  const color=themeColorLabel(holder.color,holder);
@@ -1001,7 +1001,7 @@ function themeKingdomIdentity(body,used){
  let result;
  for(let i=0;i<64;i++){
   const [root,roman,meaning]=pickName(roots),free=Math.random()<.35;
-  const native=personNamingCulture(root,theme)||equipmentCulture({concept:root},theme)?.[0];
+  const native=roman?'west':personNamingCulture(root,theme)||equipmentCulture({concept:root},theme)?.[0];
   const west=!!roman||native==='west';
   const westernForms=forms.filter(([ko])=>/^(?:킹덤|엠파이어|모나키|다이너스티|도미니언|렐름)$/.test(ko)),localForms=forms.filter(([ko])=>!westernForms.some(([v])=>v===ko));
   const japaneseForms=[['오코쿠','王国'],['테이코쿠','帝国'],['코코쿠','公国']];
@@ -1968,7 +1968,7 @@ const PERSON_MOTIF_ALIASES=[
  ['ja','니카이도 베니마루|베니마루 니카이도|Benimaru Nikaido|二階堂紅丸|베니마루'],
  ['ja','시라누이 마이|마이 시라누이|Mai Shiranui|不知火舞|마이'],
  ['ja','아사미야 아테나|아테나 아사미야|Athena Asamiya|麻宮アテナ'],
- ['west','아테나|Athena|Ἀθηνᾶ'],['west','슈퍼맨|Superman|클라크 켄트|Clark Kent|칼엘|칼 엘|Kal-El'],
+ ['west','테리 보가드|Terry Bogard|테리'],['west','앤디 보가드|Andy Bogard|앤디'],['west','쿨라 다이아몬드|Kula Diamond|쿨라'],['west','레오나 하이데른|Leona Heidern|레오나'],['west','아테나|Athena|Ἀθηνᾶ'],['west','슈퍼맨|Superman|클라크 켄트|Clark Kent|칼엘|칼 엘|Kal-El'],
  ['west','배트맨|Batman|브루스 웨인|Bruce Wayne'],['west','원더우먼|Wonder Woman|다이애나 프린스|Diana Prince'],
  ['west','아이언맨|Iron Man|토니 스타크|Tony Stark'],['west','스파이더맨|Spider-Man|피터 파커|Peter Parker'],
  ['west','헐크|Hulk|브루스 배너|Bruce Banner'],['west','닥터 스트레인지|Doctor Strange|스티븐 스트레인지|Stephen Strange'],
@@ -2017,7 +2017,7 @@ function personNamingCulture(value,theme=''){
  const key=personSpellingKey(value),known=namedMotifTheme(theme)&&PERSON_MOTIF_ALIASES.find(([id,raw])=>raw.split('|').some(a=>personSpellingKey(a)===key));
  if(known)return known[0];
  if(/[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(value))return 'ja';
- if(/마마마|마법소녀 마도카|madoka|일본|japanese|신토|신도 신화|킹오파|KOF|king of fighters/i.test(theme)&&namedMotifTheme(theme))return 'ja';
+ if(/마마마|마법소녀 마도카|madoka|일본|japanese|신토|신도 신화/i.test(theme)&&namedMotifTheme(theme))return 'ja';
  return null
 }
 
@@ -2173,7 +2173,14 @@ function formCulturalConcept(b,used){
  if(colorTheme(s.theme)&&exactColor){const colors=new Set(colorKeywordRows().map(r=>minorConceptKey(r[0])));pool=pool.filter(v=>!colors.has(minorConceptKey(v)));pool.push(exactColor)}
  if(!pool.length)pool=[String(s.theme||'').trim()||'성계'];
  const ranked=pool.map(value=>({value,score:celestialKeywordEvidence(b,value).reduce((n,f)=>n+f.weight,0)+(colorTheme(s.theme)&&value===exactColor?8:0)+(flowerTheme(s.theme)&&flowerHues(value)&&flowerColorMatches(value,b.color)?8:0)}));
- const idx=personMotifIndex([...pool,...(s.aiConcepts||[]),...used],s.theme),reserved=new Set([...used].map(k=>motifIdentityKey(k,idx)));const free=ranked.filter(r=>!reserved.has(motifIdentityKey(r.value,idx))),available=free.length?free:ranked;
+ const idx=personMotifIndex([...pool,...(s.aiConcepts||[]),...used],s.theme),reserved=new Set([...used].map(k=>motifIdentityKey(k,idx)));const free=ranked.filter(r=>!reserved.has(motifIdentityKey(r.value,idx)));
+ if(!free.length&&namedMotifTheme(s.theme)){
+  // The finite person pool is exhausted: use an actual physical keyword, not a duplicate person or a fabricated character.
+  const physical=[...(PLANET_CULTURE[b.kind]||[]),...STAR_CULTURE,...MOON_CULTURE];
+  const fresh=physical.filter(k=>!reserved.has(minorConceptKey(k)));let value=fresh[0]||'관측 '+b.id;
+  used.add(minorConceptKey(value));return value
+ }
+ const available=free.length?free:ranked;
  const best=Math.max(...available.map(r=>r.score)),choices=available.filter(r=>r.score>=Math.max(0,best-2));
  const value=choices[Math.floor(smallHash(b.id,'cultural-concept|'+s.age+'|'+s.stage)*choices.length)].value;
  used.add(minorConceptKey(value));return value
@@ -3586,6 +3593,8 @@ function equipmentCulture(w,theme=s.theme){
  const k=String(w.concept||'').normalize('NFKC').trim(),t=String(theme||'').normalize('NFKC').trim();
  const nativeCulture=personNamingCulture(k,t);if(nativeCulture==='ja')return EQUIPMENT_CULTURES.find(x=>x[0]==='ja');
  const explicit=EQUIPMENT_CULTURES.filter(x=>x[2].test(t)),byKeyword=EQUIPMENT_CULTURES.filter(x=>x[3]?.test(k)&&(!/^(?:라|세트|헬|라마|칼리|미트라|마르스|플루토)$/.test(k)||explicit.some(v=>v[0]===x[0])||/신화|myth/i.test(t)));
+ if(nativeCulture==='west'&&explicit[0]?.[0]==='ja'&&!byKeyword.length)return null;
+ if(byKeyword.length===1&&nativeCulture==='west')return byKeyword[0];
  if(explicit.length===1)return explicit[0];
  if(byKeyword.length===1&&(!explicit.length||explicit.some(x=>x[0]===byKeyword[0][0])))return byKeyword[0];
  if(explicit.some(x=>x[0]==='zh')&&typeof THREE_KINGDOMS_KEYWORDS!=='undefined'&&THREE_KINGDOMS_KEYWORDS.includes(k))return EQUIPMENT_CULTURES[0];
