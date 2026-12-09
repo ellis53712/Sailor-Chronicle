@@ -4613,7 +4613,8 @@ EQUIPMENT_CATALOG.push(
 EQUIPMENT_CATALOG.push(...[{"group":"지원","type":"엽총","en":"Hunting Gun","loan":"헌팅 건"},{"group":"공격","type":"쌍권총","en":"Twin Pistols","loan":"트윈 피스톨"},{"group":"공격","type":"전투 우산","en":"Combat Parasol","loan":"컴뱃 파라솔"},{"group":"공격","type":"톱날검","en":"Serrated Blade","loan":"서레이티드 블레이드"},{"group":"공격","type":"광검","en":"Light Blade","loan":"라이트 블레이드"},{"group":"공격","type":"광창","en":"Light Spear","loan":"라이트 스피어"},{"group":"공격","type":"에너지 활","en":"Energy Bow","loan":"에너지 보우"},{"group":"공격","type":"전투 리본","en":"Battle Ribbon","loan":"배틀 리본"},{"group":"공격","type":"전투 요요","en":"Battle Yoyo","loan":"배틀 요요"},{"group":"공격","type":"에너지 채찍","en":"Energy Whip","loan":"에너지 휩"},{"group":"공격","type":"전투 원반","en":"Battle Disc","loan":"배틀 디스크"},{"group":"방어","type":"결계 구슬","en":"Barrier Orb","loan":"배리어 오브"},{"group":"방어","type":"보호 반지","en":"Ward Ring","loan":"워드 링"},{"group":"방어","type":"수호 목걸이","en":"Guardian Pendant","loan":"가디언 펜던트"},{"group":"방어","type":"방어 드론","en":"Guardian Drone","loan":"가디언 드론"},{"group":"방어","type":"방어 망토","en":"Ward Cloak","loan":"워드 클로크"},{"group":"지원","type":"공명 장치","en":"Resonance Device","loan":"레저넌스 디바이스"},{"group":"지원","type":"봉인 장치","en":"Seal Device","loan":"실 디바이스"},{"group":"지원","type":"소환석","en":"Summon Stone","loan":"서먼 스톤"},{"group":"지원","type":"소환문","en":"Summon Gate","loan":"서먼 게이트"},{"group":"지원","type":"별자리 지도","en":"Star Chart","loan":"스타 차트"},{"group":"지원","type":"천체의","en":"Orrery","loan":"오러리"},{"group":"지원","type":"천구의","en":"Celestial Globe","loan":"셀레스티얼 글로브"},{"group":"지원","type":"수정판","en":"Crystal Tablet","loan":"크리스털 태블릿"},{"group":"지원","type":"문양판","en":"Sigil Tablet","loan":"시질 태블릿"},{"group":"지원","type":"만년필","en":"Fountain Pen","loan":"파운틴 펜"},{"group":"지원","type":"붓","en":"Brush","loan":"브러시"},{"group":"지원","type":"봉인함","en":"Seal Box","loan":"실 박스"},{"group":"지원","type":"향수병","en":"Perfume Bottle","loan":"퍼퓸 보틀"},{"group":"지원","type":"리본","en":"Ribbon","loan":"리본"},{"group":"지원","type":"부채","en":"Fan","loan":"팬"},{"group":"지원","type":"장신구","en":"Charm","loan":"참"},{"group":"지원","type":"조개껍데기","en":"Shell","loan":"셸"},{"group":"지원","type":"기계 인형","en":"Automaton","loan":"오토마톤"},{"group":"지원","type":"모형 인형","en":"Doll","loan":"돌"},{"group":"지원","type":"영상 기록기","en":"Image Recorder","loan":"이미지 레코더"},{"group":"지원","type":"카메라","en":"Camera","loan":"카메라"},{"group":"지원","type":"망원경","en":"Telescope","loan":"텔레스코프"},{"group":"지원","type":"현미경","en":"Microscope","loan":"마이크로스코프"},{"group":"지원","type":"축음기","en":"Gramophone","loan":"그래머폰"},{"group":"지원","type":"악보","en":"Music Score","loan":"뮤직 스코어"},{"group":"지원","type":"오카리나","en":"Ocarina","loan":"오카리나"},{"group":"지원","type":"피리","en":"Pipe","loan":"파이프"},{"group":"지원","type":"타악기","en":"Percussion","loan":"퍼커션"},{"group":"회복","type":"치유 인장","en":"Healing Seal","loan":"힐링 실"},{"group":"회복","type":"치유 구슬","en":"Healing Orb","loan":"힐링 오브"},{"group":"회복","type":"회복 드론","en":"Healing Drone","loan":"힐링 드론"},{"group":"회복","type":"회복 향로","en":"Healing Censer","loan":"힐링 센서"},{"group":"회복","type":"생명 매개체","en":"Life Focus","loan":"라이프 포커스"},{"group":"지원","type":"에너지 조율기","en":"Energy Tuner","loan":"에너지 튜너"}]);
 const EQUIPMENT_TYPE_INDEX=new Map(EQUIPMENT_CATALOG.map((row,i)=>[row.type,i]));
 const EQUIPMENT_TYPE_ALIASES=new Map();
-for(const row of EQUIPMENT_CATALOG)for(const label of [row.type,row.type+'형',row.en,row.loan,row.sino].filter(Boolean)){
+for(const row of EQUIPMENT_CATALOG)for(const label of [row.type,row.type+'형'])EQUIPMENT_TYPE_ALIASES.set(label.normalize('NFKC').trim().toLowerCase(),row.type);
+for(const row of EQUIPMENT_CATALOG)for(const label of [row.en,row.loan,row.sino].filter(Boolean)){
  const key=label.normalize('NFKC').trim().toLowerCase();if(!EQUIPMENT_TYPE_ALIASES.has(key))EQUIPMENT_TYPE_ALIASES.set(key,row.type)
 }
 for(const [alias,type] of [['도서','책'],['도서형','책'],['book type','책']])EQUIPMENT_TYPE_ALIASES.set(alias,type);
@@ -4746,8 +4747,8 @@ const EQUIPMENT_CONCEPT_MOTIFS=[
  [/청소|세척|cleaning/i,['정화 장치','분사기']],
  [/소화기|분무기|스프레이|sprayer|fire extinguisher/i,['분사기']],
  [/바이올린|violin|비올라|viola|첼로|cello|콘트라베이스/i,['바이올린','첼로']],
- [/음악|악기|선율|화음|리듬|음정|협주|교향|소나타|하모니|음파|music|melody|rhythm|acoustic/i,['하프','리라','바이올린','플루트','소리굽쇠','오르골','북']],
- [/카메라|사진|망원경|현미경|광학|camera|telescope|microscope|optics/i,['렌즈','탐지기']],
+ [/음악|악기|선율|화음|리듬|음정|협주|교향|소나타|하모니|음파|music|melody|rhythm|acoustic/i,['하프','리라','바이올린','플루트','소리굽쇠','오르골','북','오카리나','악보','축음기']],
+ [/카메라|사진|망원경|현미경|광학|camera|telescope|microscope|optics/i,['렌즈','탐지기','카메라','망원경','현미경']],
  [/자동차|기차|열차|비행기|항공기|선박|기관차|엔진|모터|기어|피스톤|터빈|로봇|세탁기|냉장고|가전|컴퓨터|전자기기|vehicle|engine|motor|robot|computer/i,['기계 제어기','에너지 증폭기']],
  [/통신|전화|라디오|안테나|무선|전파|radio|telephone|communication/i,['통신기','탐지기']],
  [/요리|음식|수프|스프|국물|식재료|조리|주방|식기|cooking|food|soup|kitchen/i,['조리 도구']],
@@ -4758,19 +4759,19 @@ const EQUIPMENT_CONCEPT_MOTIFS=[
  [/거울|반사경|mirror/i,['거울']],
  [/보석|수정|결정|gemstone|crystal/i,['수정구','오브']],
  [/의술|치유|약품|의료|medicine|healing/i,['의료 키트','치유봉','회복 장치']],
- [/서적|책|문자|기록|문헌|book|script|literature/i,['책','두루마리']]
+ [/서적|책|문자|기록|문헌|book|script|literature/i,['책','두루마리','마도서','수정판','만년필']]
 ];
 const EQUIPMENT_NEUTRAL_BY_ROLE={
- 'B-Type':['에너지 증폭기','건틀릿','에너지 매개체'],
- 'N-Type':['에너지 증폭기','에너지 매개체'],
- 'A-Type':['에너지 증폭기','에너지 매개체'],
- 'S-Type':['에너지 매개체','오브'],
- 'W-Type':['에너지 매개체','오브'],
- 'D-Type':['장벽 발생기','에너지 매개체'],
- 'H-Type':['회복 장치','에너지 매개체'],
- 'J-Type':['에너지 매개체','오브'],
- 'F-Type':['에너지 증폭기','에너지 매개체'],
- 'C-Type':['에너지 매개체','오브']
+ 'B-Type':['에너지 증폭기','건틀릿','에너지 매개체','공명 장치'],
+ 'N-Type':['에너지 증폭기','에너지 매개체','에너지 조율기'],
+ 'A-Type':['에너지 증폭기','에너지 매개체','공명 장치'],
+ 'S-Type':['에너지 매개체','오브','공명 장치','에너지 조율기'],
+ 'W-Type':['에너지 매개체','오브','봉인 장치','공명 장치'],
+ 'D-Type':['장벽 발생기','에너지 매개체','결계 구슬','보호 반지'],
+ 'H-Type':['회복 장치','에너지 매개체','치유 구슬','생명 매개체'],
+ 'J-Type':['에너지 매개체','오브','공명 장치'],
+ 'F-Type':['에너지 증폭기','에너지 매개체','에너지 조율기'],
+ 'C-Type':['에너지 매개체','오브','소환석','소환문']
 };
 function equipmentMotifTypes(w){
  const k=String(w.concept||'').normalize('NFKC').trim().toLowerCase(),theme=String(s.theme||'');
