@@ -129,7 +129,7 @@
 <div id="game" hidden><section class="panel"><div class="row between"><div><div id="system" class="eyebrow"></div><div class="age" id="age"></div><small id="era"></small></div><div id="status" class="status" aria-live="polite"></div></div><div class="controls" style="margin-top:14px"><button id="play" class="primary">▶ 진행</button><button id="pause">Ⅱ 일시정지</button><select id="speed" aria-label="배속"><option value="1">1배속</option><option value="2">2배속</option><option value="5">5배속</option><option value="10">10배속</option><option value="100">100배속</option></select><button id="next">다음 사건</button><button id="nextChoice">다음 선택지</button><input id="target" type="number" min="0" step="1" placeholder="목표 연령 (년)" style="width:150px"><button id="until">지정 시점까지</button></div><small id="rate"></small></section>
 <section id="choice" class="panel choice" hidden aria-live="polite"><div class="eyebrow">자동 일시정지 · DECISION</div><h2 id="choiceTitle"></h2><p id="choiceText"></p><div id="battleFormation" hidden></div><div id="options"></div></section>
 <div class="layout"><div><section class="panel"><div class="row between"><h2>행성계 관측</h2><div class="row sky-controls"><button id="skyMinus" type="button" aria-label="축소">−</button><button id="skyReset" type="button" aria-label="확대 초기화">100%</button><button id="skyPlus" type="button" aria-label="확대">+</button></div></div><small class="sky-hint">목록 이름과 관측 천체를 눌러 서로 이동 · 확대 후 드래그 · 관측 전 회색</small><svg id="sky" viewBox="0 0 560 310" role="img" aria-label="성계 궤도 개념도"></svg><div id="skyTooltip" role="tooltip" hidden></div><small class="sky-hint">● 행성　◇ 왜행성　● 위성　▪ 소행성　☄ 혜성 · 궤도 개념도</small><div id="stars" class="scroll"></div><div id="planets" class="scroll"></div><div id="minorBodies"><details class="celestial-count-section" id="minor-section-dwarf"><summary id="minor-summary-dwarf">왜행성</summary><div id="minor-list-dwarf" class="scroll"></div></details><details class="celestial-count-section" id="minor-section-largeMoon"><summary id="minor-summary-largeMoon">대형 위성</summary><div id="minor-list-largeMoon" class="scroll"></div></details><details class="celestial-count-section" id="minor-section-smallMoon"><summary id="minor-summary-smallMoon">소형 위성</summary><div id="minor-list-smallMoon" class="scroll"></div></details><details class="celestial-count-section" id="minor-section-asteroid"><summary id="minor-summary-asteroid">소행성</summary><div id="minor-list-asteroid" class="scroll"></div></details><details class="celestial-count-section" id="minor-section-comet"><summary id="minor-summary-comet">혜성</summary><div id="minor-list-comet" class="scroll"></div></details></div><details class="celestial-count-section"><summary id="lostBodySummary">소실 천체 기록</summary><small id="lostBodyCount" class="celestial-count-line"></small><div id="lostBodies" class="scroll"></div></details><details class="minor-notice-settings"><summary>소형 천체 알림 설정</summary><div class="minor-notice-options"><label><input id="minorNoticeAll" type="checkbox" checked>전체</label><label><input id="minorNoticeDwarf" type="checkbox" checked>왜행성</label><label><input id="minorNoticeLargeMoon" type="checkbox" checked>대형 위성</label><label><input id="minorNoticeSmallMoon" type="checkbox" checked>소형 위성</label><label><input id="minorNoticeAsteroid" type="checkbox" checked>소행성</label><label><input id="minorNoticeComet" type="checkbox" checked>혜성</label></div><small class="muted">천체 유형별 일반 자동 알림을 켜거나 끕니다. 항성·행성과 전사가 탄생한 천체, 생명 행성의 위성, 생명체가 존재할 때의 주요 물리적 천문 사건 및 태양계 고정 사건은 설정과 관계없이 표시합니다.</small></details></section><section class="panel"><h2>성계 현황</h2><div id="stats" class="stats"></div><p class="muted">공용 에너지 비용은 성계 에너지에서 먼저 차감하고 부족분은 크리스탈 에너지에서 차감<br>인공 전사 및 외교 유지비는 성계 에너지만 사용</p><div id="details" class="notice"></div><section id="kingdomSection" hidden><h3>독자 왕국</h3><div id="kingdoms"></div></section><div id="crystalNames"></div><details class="equipment-record"><summary>전용 무기 및 도구</summary><div id="equipmentNames"></div></details></section></div><div><section class="panel"><div class="row between"><h2>세일러 전사</h2><small id="counts"></small></div><div id="warriors" class="scroll"></div></section><section class="panel"><h2>외교 및 보조 성계</h2><div id="allies"></div></section><section class="panel" id="localPoliticsSection" hidden><h2>성계 내 국가 관계</h2><div id="localPolitics" class="scroll"></div><details><summary>행성 간 전쟁 기록</summary><div id="localWarRecords" class="scroll"></div></details></section><section class="panel"><h2>외부 세력</h2><div id="foreign" class="scroll"></div><details><summary>접촉 세력 기록</summary><div id="factionCatalog" class="scroll"></div></details></section><section class="panel"><h2>연구 및 관리</h2><div class="controls"><button id="warriorTraining" hidden>전사 육성</button><button id="culture" hidden>문화 교류</button><button id="research" hidden>인공 전사 연구</button><button id="migration" hidden>행성 이주</button><button id="purify" hidden>정화</button><button id="time" hidden>시간 여행</button><button id="rebuild" hidden>세계 복원</button></div><div id="operations" class="notice"></div><div id="branches" class="scroll"></div></section><details class="panel namebook"><summary>세계관 용어 사전</summary><p class="muted">세계관 개념과 게임 규칙을 설명합니다<br>천체·인물의 명칭 유래는 각 기록에서 확인할 수 있습니다</p><input id="nameSearch" type="search" placeholder="용어, 영문, 키워드, 분류 검색" aria-label="세계관 용어 검색"><div id="namebook" class="scroll"></div></details><section class="panel"><h2>전투 기록</h2><div id="wars" class="scroll"></div></section><section class="panel"><div class="row between"><h2>우주 연대기</h2><small>최근 80개 표시</small></div><div id="history" class="scroll"></div></section></div></div></div>
-<dialog id="planetDialog" aria-labelledby="planetTitle" aria-describedby="planetText"><div class="eyebrow">천체 사건 · CELESTIAL EVENT</div><h2 id="planetTitle"></h2><div id="birthSeed" hidden></div><svg id="lossPreview" viewBox="0 0 560 310" role="img" aria-label="천체 소실 과정" hidden></svg><div id="planetText"></div><button id="planetConfirm" class="primary" autofocus>확인</button><button id="debugModalReturn" type="button" hidden>디버그 종료 · 원래 성계로</button></dialog><dialog id="debugEventDialog" class="birth-dialog" aria-labelledby="debugEventTitle"><div class="eyebrow" id="debugEventEyebrow"></div><h2 id="debugEventTitle"></h2><div id="debugBirthSeed" hidden></div><div id="debugEventText"></div><div id="debugEventChoices"></div><button id="debugConfirm" class="primary" type="button">확인</button></dialog><footer>비공식 팬 프로젝트 · 외부 이미지 미사용 · 성계 생성 시 Groq, Gemini 또는 선택적 OpenAI API 이용 · 브라우저 저장은 기기별로 유지됩니다<br>규칙 기반 시뮬레이션 v0.6.53 · Groq / Gemini / 선택적 OpenAI 키워드 생성 · 세부 확률 및 비용은 게임용 모형입니다</footer></main>
+<dialog id="planetDialog" aria-labelledby="planetTitle" aria-describedby="planetText"><div class="eyebrow">천체 사건 · CELESTIAL EVENT</div><h2 id="planetTitle"></h2><div id="birthSeed" hidden></div><svg id="lossPreview" viewBox="0 0 560 310" role="img" aria-label="천체 소실 과정" hidden></svg><div id="planetText"></div><button id="planetConfirm" class="primary" autofocus>확인</button><button id="debugModalReturn" type="button" hidden>디버그 종료 · 원래 성계로</button></dialog><dialog id="debugEventDialog" class="birth-dialog" aria-labelledby="debugEventTitle"><div class="eyebrow" id="debugEventEyebrow"></div><h2 id="debugEventTitle"></h2><div id="debugBirthSeed" hidden></div><div id="debugEventText"></div><div id="debugEventChoices"></div><button id="debugConfirm" class="primary" type="button">확인</button></dialog><footer>비공식 팬 프로젝트 · 외부 이미지 미사용 · 성계 생성 시 Groq, Gemini 또는 선택적 OpenAI API 이용 · 브라우저 저장은 기기별로 유지됩니다<br>규칙 기반 시뮬레이션 v0.6.54 · Groq / Gemini / 선택적 OpenAI 키워드 생성 · 세부 확률 및 비용은 게임용 모형입니다</footer></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), esc=x=>displayGreek(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), fmt=n=>Math.round(n).toLocaleString('ko-KR'), agefmt=n=>{n=Math.round(n);if(n<1e8)return fmt(n)+'년';let a=Math.floor(n/1e8),b=Math.floor(n%1e8/1e4),d=n%1e4;return fmt(a)+'억'+(b?' '+fmt(b)+'만':'')+(d?' '+fmt(d):'')+' 년'};
@@ -451,7 +451,7 @@ function crystalIdentity(holder,index=0,used=new Set()){
  const valid=v=>v&&!forbidden.has(crystalNameKey(v))&&!/^[SPMDAC]-\d+$/i.test(v);
  const symbolic=concept||String(body?.concept||holder.attack||'');
  const names=[];
- if(valid(bodyName))names.push(bodyName+' 크리스탈');
+ if(valid(bodyName)){const native=personNamingCulture(concept,s.theme)||equipmentCulture({concept},s.theme)?.[0];names.push(native==='ja'?bodyName+'노 켓쇼':native==='zh'||native==='ko'?bodyName+' 수정':native&&native!=='west'?bodyName:bodyName+' 크리스탈')}
  if(/시공/.test(symbolic)||(/시간|time|chrono/i.test(symbolic)&&/공간|space|dimension/i.test(symbolic)))names.push('시공수정');
  for(const [pattern,options] of CRYSTAL_SYMBOL_NAMES)if(pattern.test(symbolic))names.push(...options);
  const color=themeColorLabel(holder.color,holder);
@@ -1001,7 +1001,11 @@ function themeKingdomIdentity(body,used){
  let result;
  for(let i=0;i<64;i++){
   const [root,roman,meaning]=pickName(roots),free=Math.random()<.35;
-  const [suffix,english]=free?(Math.random()<.15?['','']:pickName(standalone)):pickName(forms);
+  const native=personNamingCulture(root,theme)||equipmentCulture({concept:root},theme)?.[0];
+  const west=!!roman||native==='west';
+  const westernForms=forms.filter(([ko])=>/^(?:킹덤|엠파이어|모나키|다이너스티|도미니언|렐름)$/.test(ko)),localForms=forms.filter(([ko])=>!westernForms.some(([v])=>v===ko));
+  const japaneseForms=[['오코쿠','王国'],['테이코쿠','帝国'],['코코쿠','公国']];
+  const [suffix,english]=free?(west&&Math.random()>=.15?pickName(standalone):['','']):west?pickName(westernForms):native==='ja'?pickName(japaneseForms):!native||['zh','ko'].includes(native)?pickName(localForms):['',''];
   const name=[root,suffix].filter(Boolean).join(' '),latin=roman?[roman,english].filter(Boolean).join(' '):null;
   result={name,latin,meaning,theme,suffix,nameStyle:free?'고유명사':'국가 명칭',lore:(latin?latin+' · ':'')+meaning+'의 상징을 바탕으로 '+body.name+' 문명이 세운 '+(free?'독자 문명의 이름':suffix)+'.'};
   if(!used.has(name))return result;
@@ -1952,7 +1956,72 @@ function namedBeingKeywordAllowed(value,theme){
  if(fixed)return fixed.some(k=>minorConceptKey(k)===minorConceptKey(v));
  return !!v&&minorConceptKey(v)!==minorConceptKey(theme)&&!NON_PERSON_KEYWORD.test(v)&&!/(?:신전|궁전|성벽|석상|석관|왕관|목걸이|칼집|전투|대전|유물|무덤|의 신|의 여신|\btemple|\bpalace|\bstatue|\bartifact|\bbattle|\bweapon)$/iu.test(v)
 }
-function savedNamedPool(theme,values){return namedBeingTheme(theme)&&Array.isArray(values)?[...new Set(values.filter(x=>typeof x==='string'&&x.trim()&&x.length<=24&&!bannedTheme(x)&&clearKeyword(x,theme)&&namedBeingKeywordAllowed(x,theme)))]:null}
+// v0.6.54: identity-level motif matching; do not collapse ambiguous names.
+const PERSON_MOTIF_ALIASES=[
+ ['ja','아케미 호무라|호무라 아케미|Homura Akemi|Akemi Homura|暁美ほむら|晓美焰|호무라|Homura'],
+ ['ja','카나메 마도카|마도카 카나메|Madoka Kaname|Kaname Madoka|鹿目まどか|鹿目圆|마도카|Madoka'],
+ ['ja','미키 사야카|사야카 미키|Sayaka Miki|美樹さやか|사야카'],
+ ['ja','토모에 마미|마미 토모에|Mami Tomoe|巴マミ|마미'],
+ ['ja','사쿠라 쿄코|쿄코 사쿠라|Kyoko Sakura|佐倉杏子|쿄코'],
+ ['ja','야가미 이오리|이오리 야가미|Iori Yagami|八神庵|이오리'],
+ ['ja','쿠사나기 쿄|쿄 쿠사나기|Kyo Kusanagi|草薙京|쿄'],
+ ['ja','니카이도 베니마루|베니마루 니카이도|Benimaru Nikaido|二階堂紅丸|베니마루'],
+ ['ja','시라누이 마이|마이 시라누이|Mai Shiranui|不知火舞|마이'],
+ ['ja','아사미야 아테나|아테나 아사미야|Athena Asamiya|麻宮アテナ'],
+ ['west','아테나|Athena|Ἀθηνᾶ'],['west','슈퍼맨|Superman|클라크 켄트|Clark Kent|칼엘|칼 엘|Kal-El'],
+ ['west','배트맨|Batman|브루스 웨인|Bruce Wayne'],['west','원더우먼|Wonder Woman|다이애나 프린스|Diana Prince'],
+ ['west','아이언맨|Iron Man|토니 스타크|Tony Stark'],['west','스파이더맨|Spider-Man|피터 파커|Peter Parker'],
+ ['west','헐크|Hulk|브루스 배너|Bruce Banner'],['west','닥터 스트레인지|Doctor Strange|스티븐 스트레인지|Stephen Strange'],
+ ['west','캡틴 아메리카|Captain America|스티브 로저스|Steve Rogers'],
+ ['west','헤라클레스|Heracles|Herakles|헤르쿨레스|Hercules'],
+ ['west','제우스|Zeus'],['west','포세이돈|Poseidon'],['west','하데스|Hades'],['west','아폴론|Apollo'],['west','아르테미스|Artemis'],
+ ['ja','츠키노 우사기|우사기 츠키노|Usagi Tsukino|月野うさぎ|세일러 문|Sailor Moon|우사기'],
+ ['ja','미즈노 아미|아미 미즈노|Ami Mizuno|水野亜美|세일러 머큐리|Sailor Mercury|아미'],
+ ['ja','히노 레이|레이 히노|Rei Hino|火野レイ|세일러 마스|Sailor Mars'],
+ ['ja','키노 마코토|마코토 키노|Makoto Kino|木野まこと|세일러 주피터|Sailor Jupiter|마코토'],
+ ['ja','아이노 미나코|미나코 아이노|Minako Aino|愛野美奈子|세일러 비너스|Sailor Venus|미나코']
+];
+function personSpellingKey(v){return String(v??'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'')}
+function personTokens(v){return String(v??'').normalize('NFKC').toLowerCase().trim().split(/[\s·-]+/).filter(Boolean)}
+function namedMotifTheme(theme){return namedBeingTheme(theme)||/(?:캐릭터|등장인물|인물|킹오파|마마마|마법소녀 마도카|마블|디씨|DC\b|KOF|king of fighters|marvel)/i.test(theme||'')}
+function personMotifIndex(values,theme){
+ const list=[...new Set(values.filter(v=>typeof v==='string'&&v.trim()))],index=new Map();
+ if(!namedMotifTheme(theme))return index;
+ for(const [culture,raw] of PERSON_MOTIF_ALIASES){
+  const aliases=raw.split('|'),keys=new Set(aliases.map(personSpellingKey));
+  const matching=list.filter(v=>keys.has(personSpellingKey(v)));
+  if(!matching.length)continue;
+  if(!matching.some(v=>personTokens(v).length>1||v===aliases[0])&&matching.length<2)continue;
+  for(const key of keys)if(!index.has(key))index.set(key,personSpellingKey(aliases[0]));
+ }
+ const full=list.filter(v=>personTokens(v).length>1),groups=new Map();
+ for(const name of full){const key=personTokens(name).sort().join('|');if(!groups.has(key))groups.set(key,[]);groups.get(key).push(name)}
+ for(const group of groups.values()){
+  const k=group.map(v=>index.get(personSpellingKey(v))).find(Boolean)||personSpellingKey(group[0]);
+  for(const name of group)if(!index.has(personSpellingKey(name)))index.set(personSpellingKey(name),k)
+ }
+ for(const name of list.filter(v=>personTokens(v).length===1)){
+  const key=personSpellingKey(name);if(index.has(key))continue;
+  const possible=new Set(full.filter(v=>personTokens(v).some(t=>personSpellingKey(t)===key)).map(v=>index.get(personSpellingKey(v))||personSpellingKey(v)));
+  if(possible.size===1)index.set(key,[...possible][0])
+ }
+ return index
+}
+function motifIdentityKey(v,idx){return idx.get(personSpellingKey(v))||minorConceptKey(v)}
+function distinctMotifPool(values,theme){
+ const list=values.filter(v=>typeof v==='string'&&v.trim()),idx=personMotifIndex(list,theme),chosen=new Map();
+ for(const v of list){const key=motifIdentityKey(v,idx),old=chosen.get(key);if(!old||personTokens(v).length>personTokens(old).length)chosen.set(key,v)}
+ return [...chosen.values()]
+}
+function personNamingCulture(value,theme=''){
+ const key=personSpellingKey(value),known=namedMotifTheme(theme)&&PERSON_MOTIF_ALIASES.find(([id,raw])=>raw.split('|').some(a=>personSpellingKey(a)===key));
+ if(known)return known[0];
+ if(/[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(value))return 'ja';
+ if(/마마마|마법소녀 마도카|madoka|일본|japanese|신토|신도 신화|킹오파|KOF|king of fighters/i.test(theme)&&namedMotifTheme(theme))return 'ja';
+ return null
+}
+
+function savedNamedPool(theme,values){return namedMotifTheme(theme)&&Array.isArray(values)?distinctMotifPool(values.filter(x=>typeof x==='string'&&x.trim()&&x.length<=24&&!bannedTheme(x)&&clearKeyword(x,theme)&&namedBeingKeywordAllowed(x,theme)),theme):null}
 
 function singleThemePool(theme){
  let t=String(theme||'').normalize('NFKC').trim();
@@ -2100,11 +2169,11 @@ function formCulturalConcept(b,used){
  const exactColor=/^#[0-9a-f]{6}$/i.test(b.color||'')?(colorTheme(s.theme)?observedColorKeyword(b.color):colorInfo(b.color).ko):'';
  if(pureColorTheme(s.theme)&&exactColor){used.add(minorConceptKey(exactColor));return exactColor}
  let pool=strictThemePool(s.theme)||(validAIConcepts(s.aiConcepts,s.theme)?s.aiConcepts:savedNamedPool(s.theme,s.aiConcepts))||[String(s.theme||'').trim()];
- pool=[...new Set(pool.map(v=>symbolicKeyword(v,s.theme)).filter(v=>v&&!bannedTheme(v)))];
+ pool=distinctMotifPool(pool.map(v=>symbolicKeyword(v,s.theme)).filter(v=>v&&!bannedTheme(v)),s.theme);
  if(colorTheme(s.theme)&&exactColor){const colors=new Set(colorKeywordRows().map(r=>minorConceptKey(r[0])));pool=pool.filter(v=>!colors.has(minorConceptKey(v)));pool.push(exactColor)}
  if(!pool.length)pool=[String(s.theme||'').trim()||'성계'];
  const ranked=pool.map(value=>({value,score:celestialKeywordEvidence(b,value).reduce((n,f)=>n+f.weight,0)+(colorTheme(s.theme)&&value===exactColor?8:0)+(flowerTheme(s.theme)&&flowerHues(value)&&flowerColorMatches(value,b.color)?8:0)}));
- const free=ranked.filter(r=>!used.has(minorConceptKey(r.value))),available=free.length?free:ranked;
+ const idx=personMotifIndex([...pool,...(s.aiConcepts||[]),...used],s.theme),reserved=new Set([...used].map(k=>motifIdentityKey(k,idx)));const free=ranked.filter(r=>!reserved.has(motifIdentityKey(r.value,idx))),available=free.length?free:ranked;
  const best=Math.max(...available.map(r=>r.score)),choices=available.filter(r=>r.score>=Math.max(0,best-2));
  const value=choices[Math.floor(smallHash(b.id,'cultural-concept|'+s.age+'|'+s.stage)*choices.length)].value;
  used.add(minorConceptKey(value));return value
@@ -2632,6 +2701,11 @@ function bodyNameRoots(concept){
 function creativeBodyName(body,used){
  const concept=String(body.concept||'').normalize('NFKC').trim()||'별',key=bodyNameKey(concept);
  const motif=BODY_NAME_MOTIFS.find(row=>row[0].split('|').some(v=>bodyNameKey(v)===key));
+ const theme=body.theme||s.theme||'',culture=personNamingCulture(concept,theme)||equipmentCulture({concept},theme)?.[0];
+ if(culture&&culture!=='west'||namedMotifTheme(theme)&&!culture){
+  const same=new Set([...used].map(bodyNameKey));let name=concept,n=2;while(same.has(bodyNameKey(name)))name=concept+' '+n++;
+  used.add(name);s.bodyNameOrigins=s.bodyNameOrigins||{};s.bodyNameOrigins[name]={concept,en:'',origin:'「'+concept+'」의 원형을 보존한 명칭',version:3,culture:culture||'unknown'};return name
+ }
  const reserved=new Set([...used].map(bodyNameKey)),candidates=[],candidateKeys=new Set();
  const add=(name,en,origin)=>{const k=bodyNameKey(name);if(name&&k!==key&&!candidateKeys.has(k)){candidateKeys.add(k);candidates.push({name,en,origin})}};
  if(motif)for(const [name,en] of motif[2])add(name,en,motif[1]);
@@ -3510,6 +3584,7 @@ const EQUIPMENT_JAPANESE_WORDS={light:[['히카리','光','빛'],['카가야키'
 const EQUIPMENT_JAPANESE_TYPES={검:['츠루기','剣'],장검:['츠루기','剣'],대검:['오다치','大太刀'],단검:['탄토','短刀'],카타나:['카타나','刀'],창:['야리','槍'],장창:['야리','槍'],활:['유미','弓'],장궁:['유미','弓'],방패:['타테','盾'],갑옷:['요로이','鎧'],거울:['카가미','鏡'],오브:['타마','珠'],수정구:['타마','珠'],치유수정:['타마','珠'],부적:['후다','札'],두루마리:['마키모노','巻物'],부채:['오오기','扇'],지팡이:['츠에','杖'],반지:['유비와','指輪'],종:['스즈','鈴'],북:['타이코','太鼓'],피리:['후에','笛'],인장:['인','印'],망토:['코로모','衣']};
 function equipmentCulture(w,theme=s.theme){
  const k=String(w.concept||'').normalize('NFKC').trim(),t=String(theme||'').normalize('NFKC').trim();
+ const nativeCulture=personNamingCulture(k,t);if(nativeCulture==='ja')return EQUIPMENT_CULTURES.find(x=>x[0]==='ja');
  const explicit=EQUIPMENT_CULTURES.filter(x=>x[2].test(t)),byKeyword=EQUIPMENT_CULTURES.filter(x=>x[3]?.test(k)&&(!/^(?:라|세트|헬|라마|칼리|미트라|마르스|플루토)$/.test(k)||explicit.some(v=>v[0]===x[0])||/신화|myth/i.test(t)));
  if(explicit.length===1)return explicit[0];
  if(byKeyword.length===1&&(!explicit.length||explicit.some(x=>x[0]===byKeyword[0][0])))return byKeyword[0];
@@ -3557,8 +3632,9 @@ function createPersonalEquipment(w,previous=null){
  const attr=warriorAttackLabel(w),mods=EQUIPMENT_MODIFIERS[attackEquipmentKey(attr)]||EQUIPMENT_MODIFIERS['에너지'],mod=equipmentPick(mods,w,'equipment-modifier-v2');
  const used=new Set(s.warriors.filter(v=>v!==w).map(v=>v.equipment?.name).filter(Boolean));
  const localized=culturalEquipmentIdentity(w,row,attr,mod,used,culture);
- if(localized){const energy=attr.endsWith('에너지')?attr:attr+' 에너지';return {...previous,name:plainEquipmentName(localized.name),en:localized.en,type,effect:previous?.effect||equipmentEffect(type),lore:localized.en+' · '+localized.meaning+'\n'+energy+'를 운용하는 '+w.name+'의 전용 '+type,createdAt:previous?.createdAt??s.age,canonical:false,nameVersion:3,nameForm:'cultural',culture:localized.culture,...(localized.source?{nameSource:localized.source}:{})}}
- let form=smallHash(w.id,'equipment-form-v2')<.25?'proper':row.sino&&smallHash(w.id,'equipment-language-v2')<.45?'sino':'loan';
+ if(localized){const energy=attr.endsWith('에너지')?attr:attr+' 에너지';return {...previous,name:plainEquipmentName(localized.name),en:localized.en,type,effect:previous?.effect||equipmentEffect(type),lore:localized.en+' · '+localized.meaning+'\n'+energy+'를 운용하는 '+w.name+'의 전용 '+type,createdAt:previous?.createdAt??s.age,canonical:false,nameVersion:4,nameForm:'cultural',culture:localized.culture,...(localized.source?{nameSource:localized.source}:{})}}
+ const nonWesternLoan=/^(?:카타나|쿠크리|카람빗|크리스|자마다르|언월도|쌍절곤|톤파|사이|차크람|표창|쿠나이|토마호크)$/.test(row.type);
+ let form=nonWesternLoan?'proper':smallHash(w.id,'equipment-form-v2')<.25?'proper':row.sino&&smallHash(w.id,'equipment-language-v2')<.45?'sino':'loan';
  let name='',en='',meaning='';
  if(form==='sino'){name=mod[2]+row.sino;en=mod[3]+row.han;meaning=mod[2]+'과 '+row.type+'의 결합'}
  else if(form==='loan'){name=mod[0]+' '+row.loan;en=mod[1]+' '+row.en;meaning=mod[2]+'과 '+row.type+'의 결합'}
@@ -3570,13 +3646,13 @@ function createPersonalEquipment(w,previous=null){
   meaning=mod[2]+'의 상징에서 영감을 얻은 창작 고유명'
  }
  const energy=attr.endsWith('에너지')?attr:attr+' 에너지';
- return {...previous,name:plainEquipmentName(name),en,type,effect:previous?.effect||equipmentEffect(type),lore:en+' · '+meaning+'\n'+energy+'를 운용하는 '+w.name+'의 전용 '+type,createdAt:previous?.createdAt??s.age,canonical:false,nameVersion:2,nameForm:form}
+ return {...previous,name:plainEquipmentName(name),en,type,effect:previous?.effect||equipmentEffect(type),lore:en+' · '+meaning+'\n'+energy+'를 운용하는 '+w.name+'의 전용 '+type,createdAt:previous?.createdAt??s.age,canonical:false,nameVersion:4,nameForm:form}
 }
 function migratePersonalEquipmentNames(){
  for(const w of s.warriors){
   const e=w.equipment;if(!e)continue;
   if(e.name){const name=plainEquipmentName(e.name);if(name)e.name=name}
-  if(e.canonical||s.solarEasterEgg||e.nameVersion===3||e.nameVersion===2&&!equipmentCulture(w))continue;
+  if(e.canonical||s.solarEasterEgg||e.nameVersion===4)continue;
   w.equipment=createPersonalEquipment(w,e);
  }
 }
@@ -3622,9 +3698,9 @@ function enrichExternalGuardians(f,used){
  p.theme=theme;const pool=externalThemeKeywords(theme),keywords=new Set();
  for(const w of p.units){
   const newlyGenerated=!w.concept;
-  if(!w.concept||!p.preserveEstablishedKeywords&&!pool.includes(w.concept)){const free=pool.filter(k=>!keywords.has(k)),choices=free.length?free:pool;w.concept=choices[hash(s.seed+'|external-keyword|'+f.name+'|'+w.id)%choices.length]||theme}
+  if(!w.concept||!p.preserveEstablishedKeywords&&!pool.includes(w.concept)){const idx=personMotifIndex([...pool,...keywords],theme),reserved=new Set([...keywords].map(k=>motifIdentityKey(k,idx))),unique=distinctMotifPool(pool,theme),free=unique.filter(k=>!reserved.has(motifIdentityKey(k,idx))),choices=free.length?free:unique;w.concept=choices[hash(s.seed+'|external-keyword|'+f.name+'|'+w.id)%choices.length]||theme}
   w.concept=symbolicKeyword(w.concept,theme);if(newlyGenerated){const character=characterCombatProfile(w.concept,theme);if(character){w.role=character.role;w.tags=character.tags.slice()}}keywords.add(w.concept);let body=String(w.name||'').replace(/^세일러\s+/,'');
-  if(!body||used.has(body)){body=creativeBodyName({id:'external|'+f.name+'|'+w.id,concept:w.concept},used);w.name='세일러 '+body}else used.add(body);
+  if(!body||used.has(body)){body=creativeBodyName({id:'external|'+f.name+'|'+w.id,concept:w.concept,theme},used);w.name='세일러 '+body}else used.add(body);
   if(!w.attribute)w.attribute=hash(s.seed+'|external-attribute|'+f.name+'|'+w.id)/4294967296<CHAOS_ATTRIBUTE_CHANCE?'카오스':'코스모스';const primary=attackAttribute(w.concept,w.attribute==='카오스',theme);if(newlyGenerated){const secondary=rollCompoundAttack(w.concept,primary,'external|'+f.name+'|'+w.id,theme);if(secondary)w.attackSecondary=secondary}w.attack=w.attribute==='카오스'&&!newlyGenerated?alignedAttackLabel(w.attribute,combinedAttackLabel(w.attack||primary,w.attackSecondary)):w.attackSecondary?combinedAttackLabel(primary,w.attackSecondary):primary;alignWarriorAttack(w);normalizeCreationTrait(w);
  }p.version=2;return p
 }
