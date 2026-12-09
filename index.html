@@ -574,7 +574,7 @@ function crystalAssignments(){
   }
   const stolenBy=owner?.seedStolenBy||null;
   const holder=!identity.archived&&!stolenBy&&crystalLivingOwner(owner)?owner:null;
-  const ownerName=owner?.name||spec?.owner||'최초 소지자 기록 없음';
+  const ownerName=owner?.name||identity.archivedOwnerName||spec?.owner||'최초 소지자 기록 없음';
   return {id,name:identity.name,kind:'특수 크리스탈',concept:identity.concept,lore:identity.lore||'',originHolderId:identity.originHolderId||owner?.id||null,currentOwnerId:owner?.id||identity.currentOwnerId||identity.originHolderId||null,holderId:holder?.id||null,holder:holder?.name||(stolenBy?'탈취됨 — '+stolenBy:warriorSeedExtinguished(owner)?ownerName+' · 소멸':identity.archived?'과거 기록 · 개화 효과 없음':ownerName+' · 스타 시드 귀속 / 휴면'),stolenBy,color:identity.color||owner?.color||'#dce7ff',bloomedAt:identity.bloomedAt??null,bloomMethod:identity.bloomMethod||null,archived:!!identity.archived}
  });
 }
@@ -1335,24 +1335,35 @@ function tryInfantRegeneration(w){
  log(w.name+' — 자신의 특수한 힘으로 아기 환생 · 갤럭시 콜드론 귀환 없음');return true
 }
 // Only a successful natural Cauldron regeneration creates a new incarnation profile.
+function coldronBirthGrade(b,oldGrade){
+ const split=lifeCandidateLargeMoon(b),base=b.id.startsWith('S-')?7:b.smallType==='dwarf'?3:b.smallType==='comet'?6:b.smallType==='asteroid'?-1:b.smallType==='smallMoon'?0:b.smallType==='largeMoon'||b.id.startsWith('M-')?1:4;
+ const branches=split?[{base:1,weight:.5,moonGradeBranch:'위성급',fixed:true},{base:7,weight:.5,moonGradeBranch:'항성급 이상'}]:[{base,weight:1,moonGradeBranch:null}];
+ const choices=[];
+ for(const branch of branches){
+  const ds=branch.fixed?[[0,100]]:[[0,95],[-1,2.5],[1,2],[2,.4],[3,.095],[6,.0049],[9,.0001]];
+  for(const [delta,weight] of ds){const g=Math.max(split&&branch.base===7?7:-1,Math.min(17,branch.base+delta));if(g!==oldGrade)choices.push({base:branch.base,g,moonGradeBranch:branch.moonGradeBranch,weight:weight*branch.weight})}
+ }
+ return choices.length?pickWeighted(choices,choices.map(v=>v.weight)):warriorBirthGrade(b)
+}
 function resetColdronIncarnation(w,b){
  if(!w.coldronFreshBirthPending||!b||s.solarEasterEgg)return false;
  const previous={...w},attack=warriorAttackLabel(w),oldRole=combatType(w.role,w.tags),oldRare=canonicalRare(w.rare),nextLife=(w.reincarnations||0)+1;
  // Preserve the attack/allegiance invariant: dark attack is exclusive to Chaos.
  const attribute=attackAttributeParts(attack).includes('어둠')?'카오스':'코스모스';
  const mult=[2,1,.5,.2][s.diff]||1;
- let rare=pickWeighted(['없음','시공','파멸','창생'],[100-.35*mult,.1*mult,.05*mult,.2*mult]);
- if(rare!=='없음'&&(live().some(v=>v!==w&&canonicalRare(v.rare)===rare)||attribute==='카오스'&&rare==='창생'))rare='없음';
+ const rares=['없음','시공','파멸','창생'].map((rare,i)=>({rare,weight:[100-.35*mult,.1*mult,.05*mult,.2*mult][i]})).filter(v=>v.rare!==oldRare&&(v.rare==='없음'||!(attribute==='카오스'&&v.rare==='창생')&&!live().some(other=>other!==w&&canonicalRare(other.rare)===v.rare)));
+ const rare=rares.length?pickWeighted(rares.map(v=>v.rare),rares.map(v=>v.weight)):'없음';
  const allowed=RARE_COMBAT_TYPES[rare]||ROLES.map(row=>row[0]),roles=ROLES.map((row,i)=>({row,weight:COMBAT_TYPE_WEIGHTS[i]})).filter(v=>v.row[0]!==oldRole&&allowed.includes(v.row[0]));
- const role=pickWeighted(roles.map(v=>v.row),roles.map(v=>v.weight));
- let birth=warriorBirthGrade(b);for(let i=0;i<32&&birth.g===previous.g;i++)birth=warriorBirthGrade(b);
- // Stay within the normal celestial grade support (a fixed-grade branch may repeat).
+ const differentTags=roles.filter(v=>{const pool={'B-Type':['반격','보호'],'N-Type':['집중','관통'],'A-Type':['광역'],'S-Type':['공명','지휘'],'W-Type':['교란','봉인'],'D-Type':['보호'],'H-Type':['회복'],'J-Type':['공명','기동','회복'],'F-Type':['집중','관통'],'C-Type':['지휘','공명']}[v.row[0]];return v.row[0]==='J-Type'||!Array.isArray(previous.tags)||previous.tags.length!==1||pool.some(t=>t!==previous.tags[0])});const rolePool=differentTags.length?differentTags:roles;
+ const role=pickWeighted(rolePool.map(v=>v.row),rolePool.map(v=>v.weight));
+ const birth=coldronBirthGrade(b,previous.g);
+ // Condition the original grade distribution on not matching the old grade.
  const power=Math.round(100*2.5**Math.max(0,birth.g)),tags=combatTypeTags(role[0]);
  const oldTags=Array.isArray(previous.tags)?previous.tags:[],tagChoices=Array.from({length:12},()=>combatTypeTags(role[0]));
  const distinct=tagChoices.find(t=>JSON.stringify(t.slice().sort())!==JSON.stringify(oldTags.slice().sort()))||tags;
  crystalAssignments(); // materialize legacy identities before clearing old attributes
  for(const c of Object.values(s.crystalIdentities||{})){
-  if(!c.archived&&(c.currentOwnerId||c.originHolderId)===w.id){c.archived=true;c.archivedAt=s.age;c.archiveReason='콜드론 재생으로 이전 시드 소멸';delete c.currentOwnerId;delete c.originHolderId}
+  if(!c.archived&&(c.currentOwnerId||c.originHolderId)===w.id){c.archived=true;c.archivedAt=s.age;c.archiveReason='콜드론 재생으로 이전 시드 소멸';c.archivedOriginHolderId=c.originHolderId;c.archivedOwnerId=c.currentOwnerId||c.originHolderId;c.archivedOwnerName=w.name;delete c.currentOwnerId;delete c.originHolderId}
  }
  for(const key of Object.keys(s.guardianBonds||{})){try{if(JSON.parse(key).includes(String(w.id)))delete s.guardianBonds[key]}catch{}}
  // Keep the stable record ID/name (derived from the guardian body), not previous abilities.
