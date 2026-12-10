@@ -166,7 +166,7 @@ button.naming-toast-focus-hint:hover,button.naming-toast-focus-hint:focus-visibl
 <section class="panel"><details id="bgmSettings"><summary>배경 음악 설정 · BGM</summary><div class="row" style="margin-top:10px;flex-wrap:wrap"><button id="bgmToggle" type="button" aria-pressed="false">BGM 켜기</button><label>음량 <input id="bgmVolume" type="range" min="0" max="100" value="40" aria-label="배경 음악 음량"></label><span id="bgmVolumeText">40%</span></div><small id="bgmStatus" style="display:block;margin-top:6px" aria-live="polite">첫 화면 조작 후 BGM이 시작됩니다.</small></details></section><div id="game" hidden><section class="panel"><div class="row between"><div><div id="system" class="eyebrow"></div><div class="age" id="age"></div><small id="era"></small></div><div id="status" class="status" aria-live="polite"></div></div><div class="controls" style="margin-top:14px"><button id="play" class="primary">▶ 진행</button><button id="pause">Ⅱ 일시정지</button><select id="speed" aria-label="배속"><option value="1">1배속</option><option value="2">2배속</option><option value="5">5배속</option><option value="10">10배속</option><option value="100">100배속</option></select><button id="next">다음 사건</button><button id="nextChoice">다음 선택지</button><input id="target" type="number" min="0" step="1" placeholder="목표 연령 (년)" style="width:150px"><button id="until">지정 시점까지</button></div><small id="rate"></small></section>
 <section id="choice" class="panel choice" hidden aria-live="polite"><div class="eyebrow">자동 일시정지 · DECISION</div><h2 id="choiceTitle"></h2><p id="choiceText"></p><div id="battleFormation" hidden></div><div id="options"></div></section>
 <div class="layout"><div><section class="panel"><div class="row between"><h2>행성계 관측</h2><div class="row sky-controls"><button id="skyMinus" type="button" aria-label="축소">−</button><button id="skyReset" type="button" aria-label="확대 초기화">100%</button><button id="skyPlus" type="button" aria-label="확대">+</button></div></div><small class="sky-hint">목록 이름과 관측 천체를 눌러 서로 이동 · 확대 후 드래그 · 관측 전 회색</small><svg id="sky" viewBox="0 0 560 310" role="img" aria-label="성계 궤도 개념도"></svg><div id="skyTooltip" role="tooltip" hidden></div><small class="sky-hint">● 행성　◇ 왜행성　● 위성　▪ 소행성　☄ 혜성 · 궤도 개념도</small><div id="stars" class="scroll"></div><div id="planets" class="scroll"></div><div id="minorBodies"><details class="celestial-count-section" id="minor-section-dwarf"><summary id="minor-summary-dwarf">왜행성</summary><div id="minor-list-dwarf" class="scroll"></div></details><details class="celestial-count-section" id="minor-section-largeMoon"><summary id="minor-summary-largeMoon">대형 위성</summary><div id="minor-list-largeMoon" class="scroll"></div></details><details class="celestial-count-section" id="minor-section-smallMoon"><summary id="minor-summary-smallMoon">소형 위성</summary><div id="minor-list-smallMoon" class="scroll"></div></details><details class="celestial-count-section" id="minor-section-asteroid"><summary id="minor-summary-asteroid">소행성</summary><div id="minor-list-asteroid" class="scroll"></div></details><details class="celestial-count-section" id="minor-section-comet"><summary id="minor-summary-comet">혜성</summary><div id="minor-list-comet" class="scroll"></div></details><details class="celestial-count-section" id="lostBodySection"><summary id="lostBodySummary">소실 천체 기록</summary><small id="lostBodyCount" class="celestial-count-line"></small><div id="lostBodies" class="scroll"></div></details><details class="celestial-count-section minor-notice-settings" id="minorNoticeSection"><summary>소형 천체 알림 설정</summary><div class="minor-notice-options"><label><input id="minorNoticeAll" type="checkbox" checked>전체</label><label><input id="minorNoticeDwarf" type="checkbox" checked>왜행성</label><label><input id="minorNoticeLargeMoon" type="checkbox" checked>대형 위성</label><label><input id="minorNoticeSmallMoon" type="checkbox" checked>소형 위성</label><label><input id="minorNoticeAsteroid" type="checkbox" checked>소행성</label><label><input id="minorNoticeComet" type="checkbox" checked>혜성</label></div><label class="minor-notice-position" for="minorNoticePosition">자동 팝업 위치 <select id="minorNoticePosition"><option value="auto">자동 (PC 오른쪽 하단 / 모바일 하단 중앙)</option><option value="bottom-right">오른쪽 하단</option><option value="bottom-center">하단 중앙</option><option value="bottom-left">왼쪽 하단</option><option value="top-right">오른쪽 상단</option><option value="top-center">상단 중앙</option><option value="top-left">왼쪽 상단</option></select></label><small class="muted">천체 유형별 일반 자동 알림을 켜거나 끕니다. 항성·행성과 전사가 탄생한 천체, 생명 행성의 위성, 생명체가 존재할 때의 주요 물리적 천문 사건 및 태양계 고정 사건은 설정과 관계없이 표시합니다.</small></details></div></section><section class="panel"><h2>성계 현황</h2><div id="stats" class="stats"></div><p class="muted">공용 에너지 비용은 성계 에너지에서 먼저 차감하고 부족분은 크리스탈 에너지에서 차감<br>인공 전사 및 외교 유지비는 성계 에너지만 사용</p><div id="details" class="notice"></div><section id="kingdomSection" hidden><h3>독자 왕국</h3><div id="kingdoms"></div></section><div id="crystalNames"></div><details class="equipment-record"><summary>전용 무기 및 도구</summary><div id="equipmentNames"></div></details></section></div><div><section class="panel"><div class="row between"><h2>세일러 전사</h2><small id="counts"></small></div><div id="warriors" class="scroll"></div></section><section class="panel"><h2>외교 및 보조 성계</h2><div id="allies"></div></section><section class="panel" id="localPoliticsSection" hidden><h2>성계 내 국가 관계</h2><div id="localPolitics" class="scroll"></div><details><summary>행성 간 전쟁 기록</summary><div id="localWarRecords" class="scroll"></div></details></section><section class="panel"><h2>외부 세력</h2><div id="foreign" class="scroll"></div><details><summary>접촉 세력 기록</summary><div id="factionCatalog" class="scroll"></div></details></section><section class="panel"><h2>연구 및 관리</h2><div class="controls"><button id="warriorTraining" hidden>전사 육성</button><button id="culture" hidden>문화 교류</button><button id="research" hidden>인공 전사 연구</button><button id="migration" hidden>행성 이주</button><button id="purify" hidden>정화</button><button id="time" hidden>시간 여행</button><button id="rebuild" hidden>세계 복원</button><button id="celestialRebuild" hidden>천체 재건</button></div><div id="operations" class="notice"></div><div id="branches" class="scroll"></div></section><details class="panel namebook"><summary>세계관 용어 사전</summary><p class="muted">세계관 개념과 게임 규칙을 설명합니다<br>검색 시 천체의 한글 이름·영문 창작 표기·연결 키워드도 함께 검색합니다</p><input id="nameSearch" type="search" placeholder="용어, 천체명, 영문 창작 표기, 키워드 검색" aria-label="세계관 용어 검색"><div id="namebook" class="scroll"></div></details><section class="panel"><h2>전투 기록</h2><div id="wars" class="scroll"></div></section><section class="panel"><div class="row between"><h2>우주 연대기</h2><small>최근 80개 표시</small></div><div id="history" class="scroll"></div></section></div></div></div>
-<dialog id="planetDialog" aria-labelledby="planetTitle" aria-describedby="planetText"><div class="eyebrow">천체 사건 · CELESTIAL EVENT</div><h2 id="planetTitle"></h2><div id="birthSeed" hidden></div><svg id="lossPreview" viewBox="0 0 560 310" role="img" aria-label="천체 소실 과정" hidden></svg><div id="planetText"></div><button id="planetConfirm" class="primary" autofocus>확인</button><button id="debugModalReturn" type="button" hidden>디버그 종료 · 원래 성계로</button></dialog><dialog id="debugEventDialog" class="birth-dialog" aria-labelledby="debugEventTitle"><div class="eyebrow" id="debugEventEyebrow"></div><h2 id="debugEventTitle"></h2><div id="debugBirthSeed" hidden></div><div id="debugEventText"></div><div id="debugEventChoices"></div><button id="debugConfirm" class="primary" type="button">확인</button></dialog><footer>비공식 팬 프로젝트 · 외부 이미지 미사용 · 성계 생성 시 Groq, Gemini 또는 선택적 OpenAI API 이용 · 브라우저 저장은 기기별로 유지됩니다<br>규칙 기반 시뮬레이션 v0.6.216 · Groq / Gemini / 선택적 OpenAI 키워드 생성 · 세부 확률 및 비용은 게임용 모형입니다</footer></main>
+<dialog id="planetDialog" aria-labelledby="planetTitle" aria-describedby="planetText"><div class="eyebrow">천체 사건 · CELESTIAL EVENT</div><h2 id="planetTitle"></h2><div id="birthSeed" hidden></div><svg id="lossPreview" viewBox="0 0 560 310" role="img" aria-label="천체 소실 과정" hidden></svg><div id="planetText"></div><button id="planetConfirm" class="primary" autofocus>확인</button><button id="debugModalReturn" type="button" hidden>디버그 종료 · 원래 성계로</button></dialog><dialog id="debugEventDialog" class="birth-dialog" aria-labelledby="debugEventTitle"><div class="eyebrow" id="debugEventEyebrow"></div><h2 id="debugEventTitle"></h2><div id="debugBirthSeed" hidden></div><div id="debugEventText"></div><div id="debugEventChoices"></div><button id="debugConfirm" class="primary" type="button">확인</button></dialog><footer>비공식 팬 프로젝트 · 외부 이미지 미사용 · 성계 생성 시 Groq, Gemini 또는 선택적 OpenAI API 이용 · 브라우저 저장은 기기별로 유지됩니다<br>규칙 기반 시뮬레이션 v0.6.217 · Groq / Gemini / 선택적 OpenAI 키워드 생성 · 세부 확률 및 비용은 게임용 모형입니다</footer></main>
 <script>
 'use strict';
 // v0.6.193: per-browser numeric probability profile, separate from saves and public defaults.
@@ -732,7 +732,7 @@ function crystalIdentity(holder,index=0,used=new Set()){
  const ordered=candidates.slice(offset).concat(candidates.slice(0,offset));
  let name=ordered.find(v=>!used.has(crystalNameKey(v)))||ordered[0],suffix=2,base=name;
  while(used.has(crystalNameKey(name)))name=base+' '+suffix++;
- return {name,nameVersion:2,concept:concept||symbolic||'수호와 공명',lore:holder.name+'의 수호성 '+(bodyName||'미명명 천체')+'과 '+(concept||symbolic||color||'수호')+'의 상징을 계승한 크리스탈.',originHolderId:holder.id,color:holder.color||'#dce7ff'}
+ return {name,nameVersion:2,concept:concept||symbolic||'수호와 공명',lore:holder.name+'의 수호성 '+withKoreanParticle(bodyName||'미명명 천체','과/와')+' '+(concept||symbolic||color||'수호')+'의 상징을 계승한 크리스탈.',originHolderId:holder.id,color:holder.color||'#dce7ff'}
 }
 // v0.4.5: a special crystal is the personal flowering of a guardian's Star Seed.
 function crystalLivingOwner(w){return !!(w&&w.alive&&!awakeningPending(w)&&!w.saturnInfant&&!w.detached&&!w.exiled&&!w.artificial&&!w.foreign&&w.seedIntact!==false&&!w.seedStolenBy)}
@@ -786,7 +786,7 @@ function finishColdronCrystalInheritance(){
  for(const c of Object.values(s.crystalIdentities||{})){const p=c.resonancePending;if(!p||c.archived||p.score<100-1e-8)continue;const w=s.warriors.find(v=>v.id===p.warriorId);if(!crystalInheritanceEligible(w))continue;
   c.resonance=100;c.activatedAt=s.age;delete c.resonancePending;changed=true;s.crystalEnergy+=500;
   log(w.name+' — '+c.name+' 공명도 100/100 · 크리스탈 활성화');
-  (s.evolutionNotices||(s.evolutionNotices=[])).push({title:'크리스탈 완전 공명',text:w.name+'이 기적적으로 재생성한 '+c.name+'의 힘을 완전히 이끌어낼 수 있게 되었습니다.\n크리스탈 공명도: 100/100\n크리스탈의 효과가 활성화됩니다.'})
+  (s.evolutionNotices||(s.evolutionNotices=[])).push({title:'크리스탈 완전 공명',text:withKoreanParticle(w.name,'이/가')+' 기적적으로 재생성한 '+c.name+'의 힘을 완전히 이끌어낼 수 있게 되었습니다.\n크리스탈 공명도: 100/100\n크리스탈의 효과가 활성화됩니다.'})
  }
  return changed
 }
@@ -835,10 +835,10 @@ const CRYSTAL_BLOOM_PATHS={
  natural:{label:'자연 개화',chance:scLocalProb('L782C32',.001),text:w=>w.name+'의 스타 시드가 오랜 시간 축적한 정신 에너지와 집단무의식에 공명하여 크리스탈로 자연 개화했다.'},
  crisis:{label:'위기 개화',chance:scLocalProb('L783C31',.0005),text:w=>'수호성과 생명의 존속이 위협받는 순간, '+w.name+'의 스타 시드에 잠재되어 있던 힘이 깨어나 크리스탈로 개화했다.'},
  will:{label:'의지 개화',chance:scLocalProb('L784C29',.0003),text:w=>'압도적인 위협에도 문명과 생명을 지키겠다는 '+w.name+'의 강한 의지가 스타 시드의 잠재력을 일깨워 크리스탈로 개화했다.'},
- resonance:{label:'공명 개화',chance:scLocalProb('L785C34',.0001),text:w=>w.name+'이 다른 세일러 전사들과 함께 쌓아 온 신뢰와 정신 에너지가 서로 공명하여, 스타 시드가 크리스탈로 개화했다.'},
+ resonance:{label:'공명 개화',chance:scLocalProb('L785C34',.0001),text:w=>withKoreanParticle(w.name,'이/가')+' 다른 세일러 전사들과 함께 쌓아 온 신뢰와 정신 에너지가 서로 공명하여, 스타 시드가 크리스탈로 개화했다.'},
  reincarnation:{label:'환생 개화',chance:scLocalProb('L786C38',.00005),text:w=>w.name+'의 스타 시드가 새로운 생으로 환생하는 순간, 이전 생에서 축적한 힘이 깨어나 크리스탈로 개화했다.'},
- birth:{label:'탄생 시 개화',chance:scLocalProb('L787C32',.00001),text:w=>w.name+'이 최초로 각성하는 순간, 스타 시드에 잠재되어 있던 빛이 함께 깨어나 크리스탈로 개화했다.'},
- miracle:{label:'기적적 재생성',chance:CRYSTAL_MIRACLE_CHANCE,text:w=>w.name+'이 환생 후 소멸했던 크리스탈의 빛을 기적적으로 새롭게 생성했습니다.'}
+ birth:{label:'탄생 시 개화',chance:scLocalProb('L787C32',.00001),text:w=>withKoreanParticle(w.name,'이/가')+' 최초로 각성하는 순간, 스타 시드에 잠재되어 있던 빛이 함께 깨어나 크리스탈로 개화했다.'},
+ miracle:{label:'기적적 재생성',chance:CRYSTAL_MIRACLE_CHANCE,text:w=>withKoreanParticle(w.name,'이/가')+' 환생 후 소멸했던 크리스탈의 빛을 기적적으로 새롭게 생성했습니다.'}
 };
 function crystalBloomCandidates(pool=active(),minAge=NATURAL_CRYSTAL_BLOOM_MIN_AGE){
  if(!s.civ||s.dead||s.starLost||solarScriptActive())return [];
@@ -1026,7 +1026,7 @@ function localPoliticalTick(){
  const crisis=r.tension>=55;
  if(!roll(crisis?.45:.25))return false;
  const opts=[...(localCultureExchangeReady(r)?[['trade','교역 및 문화 교류']]:[]),['negotiate','평화 협상'],...(r.trust>=60&&r.treaty!=='동맹'?[['alliance','상호 방위 동맹 체결']]:[]),['neutral','관계 유지'],['pressure','강경 대응'],...(crisis?[['war','전쟁 개시']]:[])];
- offer('localDiplomacy',crisis?'행성 간 외교 위기':'성계 내 국가 간 외교',a.name+'과 '+b.name+' 사이에서 '+(crisis?'영토 및 이해관계의 충돌이 심화되었습니다.':'교역과 외교 관계를 협의할 기회가 생겼습니다.')+'\n\n신뢰도: '+r.trust+'/100\n긴장도: '+r.tension+'/100\n현재 협정: '+r.treaty,opts,{a:a.id,b:b.id});return true
+ offer('localDiplomacy',crisis?'행성 간 외교 위기':'성계 내 국가 간 외교',withKoreanParticle(a.name,'과/와')+' '+b.name+' 사이에서 '+(crisis?'영토 및 이해관계의 충돌이 심화되었습니다.':'교역과 외교 관계를 협의할 기회가 생겼습니다.')+'\n\n신뢰도: '+r.trust+'/100\n긴장도: '+r.tension+'/100\n현재 협정: '+r.treaty,opts,{a:a.id,b:b.id});return true
 }
 function localWarriorHome(w,nations){
  const direct=nations.find(n=>n.id===w.bodyId||n.body.name===w.body);if(direct)return direct;
@@ -1052,7 +1052,7 @@ function localOathTick(nations){
  s.nextLocalOathAge=s.age+500;s.nextLocalOathEvent=(s.events||0)+12;
  if(!roll(LOCAL_POLITY_RULES.oathChance))return false;
  const {w,n}=pick(candidates),lord=s.warriors.find(v=>v.id===n.rulerId),loyalty=70+Math.floor(rnd()*31);
- offer('localFealty','충성 맹세',w.name+'이 '+n.name+'의 '+lord.name+'에게 충성을 맹세하고자 합니다.\n수호성과 주군의 국가가 충돌할 경우 이 맹세가 참전 진영에 영향을 줍니다.',[['pledge','충성 맹세'],['no','맹세하지 않음']],{warriorId:w.id,lordId:lord.id,polityId:n.id,loyalty});return true
+ offer('localFealty','충성 맹세',withKoreanParticle(w.name,'이/가')+' '+n.name+'의 '+lord.name+'에게 충성을 맹세하고자 합니다.\n수호성과 주군의 국가가 충돌할 경우 이 맹세가 참전 진영에 영향을 줍니다.',[['pledge','충성 맹세'],['no','맹세하지 않음']],{warriorId:w.id,lordId:lord.id,polityId:n.id,loyalty});return true
 }
 function resolveLocalFealty(key,x){
  if(key!=='pledge')return false;
@@ -1151,8 +1151,8 @@ function guardianResonanceNotice(w,f,t,stage){
  const details=stage>=9?{
   20:subject+'의 능력과 정신 에너지가 과학적 관측 대상으로 연구되기 시작했습니다.',
   45:'문명은 '+subject+'의 에너지와 집단의식 사이의 공명 현상을 분석하고 관련 기술을 연구합니다.',
-  75:'과학적 연구와 협력을 통해 '+subject+'와 문명의 정신 에너지 공명 체계가 확립되었습니다.',
-  95:subject+'와 문명 전체의 집단의식이 깊이 공명하며 안정적인 정신 에너지 흐름을 이룹니다.'
+  75:'과학적 연구와 협력을 통해 '+withKoreanParticle(subject,'과/와')+' 문명의 정신 에너지 공명 체계가 확립되었습니다.',
+  95:withKoreanParticle(subject,'과/와')+' 문명 전체의 집단의식이 깊이 공명하며 안정적인 정신 에너지 흐름을 이룹니다.'
  }:stage>=7?{
   20:subject+'의 실재와 수호 활동에 대한 사회적 관심이 높아졌습니다.',
   45:subject+'의 능력과 정신 에너지를 실증적으로 연구하는 기관이 설립되었습니다.',
@@ -1160,9 +1160,9 @@ function guardianResonanceNotice(w,f,t,stage){
   95:subject+'의 수호 활동에 대한 지지가 문명 전반으로 확산되었습니다. 사회적 연대와 희망이 정신 에너지를 지속적으로 축적합니다.'
  }:{
   20:subject+'의 활약이 신화와 전설로 전해지며 주민들의 경외와 기도가 시작되었습니다.',
-  45:(f.templeName||name+'의 신전')+'이 세워졌습니다. 주민들은 기도와 의례, 축제를 통해 수호 전사와 정신적으로 공명합니다.',
-  75:(f.religionName||name+' 수호신앙')+'이 성립했습니다. 신앙 공동체가 정신 에너지를 지속적으로 축적합니다.',
-  95:subject+'을 중심으로 한 신앙이 널리 퍼져 거대한 정신 에너지의 흐름을 이루었습니다.'
+  45:withKoreanParticle(f.templeName||name+'의 신전','이/가')+' 세워졌습니다. 주민들은 기도와 의례, 축제를 통해 수호 전사와 정신적으로 공명합니다.',
+  75:withKoreanParticle(f.religionName||name+' 수호신앙','이/가')+' 성립했습니다. 신앙 공동체가 정신 에너지를 지속적으로 축적합니다.',
+  95:withKoreanParticle(subject,'을/를')+' 중심으로 한 신앙이 널리 퍼져 거대한 정신 에너지의 흐름을 이루었습니다.'
  };
  return {title:guardianResonanceLabel(t,stage)+' — '+subject,text:details[t.min]+'\n공명 중심 문명: '+f.domainName+'\n문명 시대: '+(STAGES[stage]?.[0]||'미확인')+'\n수호자 공명도: '+t.min+'/100\n최대 전투 기여도 보너스: +'+Math.round(t.combat*100)+'%\n최대 정신 에너지 생산 보너스: +'+Math.round(t.energy*100)+'%',faithDomainId:f.domainId,faithWarriorId:w.id,faithTier:t.min,faithEra:stage}
 }
@@ -1283,7 +1283,7 @@ function updateRoyalSuccession(bodies,entries){
   changed=true;
   const title=k.name+' 왕위 계승';
   log(title+': '+heir.name+' · '+crystal.name);
-  (s.kingdomNotices||(s.kingdomNotices=[])).push({title,text:owner.name+'의 후계자 '+heir.name+'이 왕위와 '+crystal.name+'을 계승했습니다.\n전투에서 은퇴하고 크리스탈의 힘으로 문명을 수호합니다.'});
+  (s.kingdomNotices||(s.kingdomNotices=[])).push({title,text:owner.name+'의 후계자 '+withKoreanParticle(heir.name,'이/가')+' 왕위와 '+withKoreanParticle(crystal.name,'을/를')+' 계승했습니다.\n전투에서 은퇴하고 크리스탈의 힘으로 문명을 수호합니다.'});
  }
  return changed?crystalAssignments():entries
 }
@@ -1476,7 +1476,54 @@ function freshWorldSeed(){try{const a=new Uint32Array(4);crypto.getRandomValues(
 function hash(x){let h=2166136261;for(const c of String(x))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0||1}function rnd(){let x=s.rng>>>0;x^=x<<13;x^=x>>>17;x^=x<<5;s.rng=x>>>0;return s.rng/4294967296}const pick=a=>a[Math.floor(rnd()*a.length)], roll=p=>rnd()<p;
 // v0.3.20: abbreviate energy labels, including historical display; preserve save keys and mechanics.
 // v0.3.7: normalize displayed prose without modifying historical save records or decimal numbers.
-function displayProse(x){x=localizedProse(x);return displayCrystalSpelling(displayCombatTypeNames(naturalBodyNameOrigin(displayPlanetType(displayGreek(x))))).replaceAll('전력 등급','전사 등급').replaceAll('전사 레벨','전사 등급').replaceAll('특수 크리스탈','크리스탈').replaceAll('SPECIAL CRYSTAL','CRYSTAL').replaceAll('방어력','방위력').replaceAll('적 전투력','전투력').replaceAll('적 전력','전투력').replaceAll('컬'+'쳐','컬처').replaceAll('콘셉트','키워드').replace(/그릇화 (\d+)%/g,'카오스 오염 $1%').replace(/\s*\((?:게임 내 창작 설정|환생 아님)\)/g,'').replace(/\n*부활한 전사의 기존 생과 환생 횟수는 유지됩니다\.?/g,'').replaceAll('성계 정신 에너지','성계 에너지').replaceAll('크리스탈 저장 에너지','크리스탈 에너지').replaceAll('동맹 성계의 정신 에너지 사용','동맹 성계의 성계 에너지 사용').replaceAll('이후 정신 에너지로 상환','이후 성계 에너지로 상환').replaceAll('공명 연구 — 정신 에너지 증가','공명 연구 — 성계 에너지 증가').replaceAll('문명 및 정신 에너지 성장','문명 및 성계 에너지 성장').replace(/(?<!정신 |공용 |성계 |크리스탈 )에너지 (60|80|100|120|150|200|300|500|900)(?![0-9])/g,'공용 에너지 $1').replaceAll('카오스 침공','카오스 진영 침공').replaceAll('카오스 인공 전사 침공','카오스 진영 인공 전사 침공').replaceAll('보조성계','보조 성계').replaceAll('정신에너지','정신 에너지').replace(/([가-힣%])\.\s+/g,'$1\n').replace(/\.(?=\s*$|\n)/g,'')}
+// Shared Korean particles; keep old saved prose readable without changing identifiers.
+function koreanFinalSound(value){
+ let v=String(value??'').normalize('NFC').trim().replace(/[\s"'’”」』〉》】\]\)}.!?。]+$/gu,'');
+ if(!v)return 0;
+ const n=v.match(/(?:^|[^\d])(\d[\d,]*(?:\.\d+)?)(?:%)?$/);
+ if(n){
+  const raw=n[1].replace(/,/g,'');
+  if(v.endsWith('%'))return 0;
+  const digit=raw.at(-1);
+  if(!raw.includes('.')&&digit==='0'&&/[1-9]/.test(raw)){
+   const zeros=raw.match(/0+$/)[0].length;
+   if(zeros%4!==0)return [0,17,1,4][zeros%4];
+   return [0,4,1,0,1][Math.min(4,zeros/4)]||0
+  }
+  return [21,8,0,16,0,0,1,8,8,0][Number(digit)]
+ }
+ const last=v.at(-1).charCodeAt(0);
+ if(last>=0xac00&&last<=0xd7a3)return (last-0xac00)%28;
+ if(/[A-Za-z]$/.test(v)){
+  const token=v.match(/[A-Za-z]+$/)[0];
+  if(token===token.toUpperCase())return /[LMNR]$/.test(token)?(/L$|R$/.test(token)?8:/M$/.test(token)?16:4):0;
+  const reading=typeof legacyLatinReading==='function'?legacyLatinReading(token):'';
+  const k=reading.at(-1)?.charCodeAt(0);
+  if(k>=0xac00&&k<=0xd7a3)return (k-0xac00)%28
+ }
+ return 0
+}
+function koreanParticle(value,pair){
+ const tail=koreanFinalSound(value);
+ switch(pair){
+  case '이/가':return tail?'이':'가';
+  case '은/는':return tail?'은':'는';
+  case '을/를':return tail?'을':'를';
+  case '과/와':return tail?'과':'와';
+  case '으로/로':return tail&&tail!==8?'으로':'로';
+  case '이랑/랑':return tail?'이랑':'랑';
+  case '이나/나':return tail?'이나':'나';
+  case '이든/든':return tail?'이든':'든';
+  case '이라고/라고':return tail?'이라고':'라고';
+  default:return pair
+ }
+}
+function withKoreanParticle(value,pair){return String(value??'')+koreanParticle(typeof localizedLabel==='function'?localizedLabel(value):value,pair)}
+function normalizeKoreanParticles(value){
+ const pairs={'이(가)':'이/가','가(이)':'이/가','은(는)':'은/는','는(은)':'은/는','을(를)':'을/를','를(을)':'을/를','과(와)':'과/와','와(과)':'과/와','(으)로':'으로/로','으로(로)':'으로/로','(이)랑':'이랑/랑','(이)나':'이나/나','(이)든':'이든/든','(이)라고':'이라고/라고'};
+ return String(value??'').replace(/([가-힣A-Za-z0-9][가-힣A-Za-z0-9,.%·\-]*["'’”」』〉》】\]\)]*)(이\(가\)|가\(이\)|은\(는\)|는\(은\)|을\(를\)|를\(을\)|과\(와\)|와\(과\)|\(으\)로|으로\(로\)|\(이\)랑|\(이\)나|\(이\)든|\(이\)라고)/gu,(_,word,marker)=>withKoreanParticle(word,pairs[marker]))
+}
+function displayProse(x){x=normalizeKoreanParticles(localizedProse(x));return displayCrystalSpelling(displayCombatTypeNames(naturalBodyNameOrigin(displayPlanetType(displayGreek(x))))).replaceAll('전력 등급','전사 등급').replaceAll('전사 레벨','전사 등급').replaceAll('특수 크리스탈','크리스탈').replaceAll('SPECIAL CRYSTAL','CRYSTAL').replaceAll('방어력','방위력').replaceAll('적 전투력','전투력').replaceAll('적 전력','전투력').replaceAll('컬'+'쳐','컬처').replaceAll('콘셉트','키워드').replace(/그릇화 (\d+)%/g,'카오스 오염 $1%').replace(/\s*\((?:게임 내 창작 설정|환생 아님)\)/g,'').replace(/\n*부활한 전사의 기존 생과 환생 횟수는 유지됩니다\.?/g,'').replaceAll('성계 정신 에너지','성계 에너지').replaceAll('크리스탈 저장 에너지','크리스탈 에너지').replaceAll('동맹 성계의 정신 에너지 사용','동맹 성계의 성계 에너지 사용').replaceAll('이후 정신 에너지로 상환','이후 성계 에너지로 상환').replaceAll('공명 연구 — 정신 에너지 증가','공명 연구 — 성계 에너지 증가').replaceAll('문명 및 정신 에너지 성장','문명 및 성계 에너지 성장').replace(/(?<!정신 |공용 |성계 |크리스탈 )에너지 (60|80|100|120|150|200|300|500|900)(?![0-9])/g,'공용 에너지 $1').replaceAll('카오스 침공','카오스 진영 침공').replaceAll('카오스 인공 전사 침공','카오스 진영 인공 전사 침공').replaceAll('보조성계','보조 성계').replaceAll('정신에너지','정신 에너지').replace(/([가-힣%])\.\s+/g,'$1\n').replace(/\.(?=\s*$|\n)/g,'')}
 // v0.5.2: normalize visible prose without changing stored history, event titles or choice IDs.
 function bodySeparatorText(value){return String(value??'').replace(/[ \t]*—[ \t]*/g,': ')}
 function normalizeBodySeparators(root){
@@ -2548,7 +2595,7 @@ function warriorCoreAbility(w){
  const roles={'B-Type':'공격을 견디고 반격한다','N-Type':'단일 대상에게 강력한 공격을 가한다','A-Type':'여러 적에게 광역 공격을 가한다','S-Type':'아군의 공격력을 높인다','W-Type':'적의 공격 능력을 약화한다','D-Type':'아군을 보호하는 방어막을 형성한다','H-Type':'아군을 회복시킨다','J-Type':'공격하고 방어하며 아군을 지원한다','F-Type':'힘을 축적하고 위기에서 일격필살을 시도한다','C-Type':'소환수를 불러내 '+summonActionKind(w)+' 추가 행동을 수행한다'};
  if(s.solarEasterEgg&&(solarThemeRow(w)||w.nonSailor))return keyword+'의 힘으로 '+(roles[combatType(w.role)]||roles['J-Type']);
  const source=attribute.endsWith('에너지')?attribute:attribute+' 에너지';
- return source+'로 '+(roles[combatType(w.role)]||roles['J-Type']);
+ return withKoreanParticle(source,'으로/로')+' '+(roles[combatType(w.role)]||roles['J-Type']);
 }
 function migrateCurseAttackAttributes(){
  // Normalize attack fields only; leave motif text and established equipment names intact.
@@ -4605,7 +4652,7 @@ function nameObservedBodies(){
   }
   const candidate=formCulturalConcept(b,concepts);if(!candidate){queueDiscoveryNotice(b);continue}
   b.namedAt=s.age;if(land)b.namingOrigin='land';if(b.smallType)assignObservedBodyColor(b);
-  b.concept=candidate;alignColorConcept(b);alignFlowerConcept(b);alignKeywordConcept(b);concepts.add(b.concept);b.name=creativeBodyName(b,used);if(moonMotifRelated(b,b.concept)){const origin=s.bodyNameOrigins?.[b.name];if(origin)origin.origin+=' · 모천체 '+b.parent.name+'의 모티브 '+b.parent.concept+'와 관련된 '+b.concept+'에서 유래했다.'}b.conceptFormedAt=s.age;recordCulturalInterpretation(b);const cultureRecords=s.cultureAccumulation||(s.cultureAccumulation={}),cultureRecord=cultureRecords[b.id]||(cultureRecords[b.id]={unconscious:0,symbolism:0,at:s.age});const inherited=inheritAncientSymbolCulture(b,cultureRecord);
+  b.concept=candidate;alignColorConcept(b);alignFlowerConcept(b);alignKeywordConcept(b);concepts.add(b.concept);b.name=creativeBodyName(b,used);if(moonMotifRelated(b,b.concept)){const origin=s.bodyNameOrigins?.[b.name];if(origin)origin.origin+=' · 모천체 '+b.parent.name+'의 모티브 '+withKoreanParticle(b.parent.concept,'과/와')+' 관련된 '+b.concept+'에서 유래했다.'}b.conceptFormedAt=s.age;recordCulturalInterpretation(b);const cultureRecords=s.cultureAccumulation||(s.cultureAccumulation={}),cultureRecord=cultureRecords[b.id]||(cultureRecords[b.id]={unconscious:0,symbolism:0,at:s.age});const inherited=inheritAncientSymbolCulture(b,cultureRecord);
   if(b.parent){moonSlot(b).moonName=b.name;moonSlot(b).moonNamedAt=b.namedAt;moonSlot(b).moonConcept=b.concept;moonSlot(b).moonConceptFormedAt=s.age}
   const line=b.id+' → '+b.name+' ('+b.concept+')'+(land?' · 대지 인식':early?' · 육안 인식':closePass?' · 거주 행성 근접 통과 관측':'')+(inherited?' · 고대 상징의 공명':'');
    newly.push(line);
@@ -4970,7 +5017,7 @@ function birthNoticeMarkup(w,reveal='legacy'){
  const details='<dl class="birth-grid">'+rows.join('')+'</dl>'+notes.map(note=>'<div class="birth-note">'+note+'</div>').join('');
  return '<div class="birth-intro">'+esc(intro)+'</div>'+(solarEndymionProfile(w)?details:reveal==='seed'||reveal==='reborn'||awakeningPending(w)?details:reveal==='glyph'?birthGlyphRevealMarkup(w)+'<div class="birth-reveal-details">'+details+'</div>':warriorGlyphMarkup(w,true)+details)
 }
-function birthSubject(name){const last=String(name).charCodeAt(String(name).length-1);return last>=0xac00&&last<=0xd7a3?((last-0xac00)%28?'이':'가'):'이(가)'}
+function birthSubject(name){return koreanParticle(localizedLabel(name),'이/가')}
 function birthNoticeText(w){if(solarEndymionProfile(w))return [w.name+' — 지구의 수호자','전사 속성: '+warriorAttribute(w),'핵심 키워드: '+w.concept,'테마 컬러: '+themeColorLabel(w.color,w),'크리스탈: '+solarEndymionCrystalState(w)].join('\n');if(awakeningPending(w))return [w.name+birthSubject(w.name)+' '+(w.reincarnations?'새로운 생으로 환생했습니다.':'새로운 생명으로 태어났습니다.'),'성계 연령: '+agefmt(w.born),sailorAgeLabel(w),'수호성: '+w.body,'상태: 미각성',(warriorPersonalCrystal(w)?'크리스탈':'스타 시드')+'의 힘은 아직 잠들어 있습니다. '+(w.solarModernBorn&&solarLifePlan(w)?solarLifePlan(w).age+'세에':'14~18세 사이에')+' 각성합니다.'].join('\n');return ['축하합니다! '+w.name+birthSubject(w.name)+' '+(w.artificial?'창조되었습니다.':Number.isFinite(w.awakenedAt)?(w.reincarnations?'다시 각성했습니다.':'각성했습니다.'):w.reincarnations?'새로운 생으로 환생했습니다.':'탄생했습니다.'),'성계 연령: '+agefmt(w.born),...(!w.artificial&&!w.foreign&&!w.nonSailor?[sailorAgeLabel(w)]:[]),...(w.solarModernBorn&&Number.isFinite(w.solarSortieAt)&&s.age<w.solarSortieAt?['전투 편성: 각성 3개월 후 가능']:[]),...(w.civilianName?['이름: '+w.civilianName]:[]),'수호성: '+(w.artificial?artGuardianLabel(w):w.body),...exceptionalBirthNotes(w),...inheritedSymbolBirthNote(w),...(Number.isFinite(w.awakenedAt)&&rebirthMemoryText(w)?[rebirthMemoryText(w)]:[]),...(w.artificial?['동력원: '+artWarriorLabel(w),'동력 상태: '+artPowerStatus(w),'동력원 기능: '+ART_POWER_SOURCES[artWarriorSource(w)].detail,...(w.artSourcePlanetId?['동력원 행성: '+bodyLabel(s.planets.find(p=>p.id===w.artSourcePlanetId)||{id:w.artSourcePlanetId})]:[]),'사건당 유지비: 성계 에너지 '+fmt(w.upkeep||0)]:[]),'전사 유형: '+(w.nonSailor?'지구의 수호자 · 세일러 전사 아님':w.artificial?'인공 전사 · '+(w.artType||'기술형'):w.constellation?'성좌 전사':'정규 세일러 전사'),...(w.constellation?['연결 항성: '+(w.constellationLinks||[]).map(a=>a.name).join(', '),'수호성의 상징을 매개로 다른 항성들과 유기적으로 연결되었습니다. 별들을 하나의 성좌로 묶는 매트릭스 컬처의 힘이 깨어나 성좌 전사가 탄생했습니다.','이 성계에는 다른 정규 세일러 전사가 탄생하지 않습니다.']:[]),...(royalTitle(w)?['왕족 지위: '+royalTitle(w)]:[]),'전사 속성: '+warriorAttribute(w),'공격 속성: '+(warriorAttackLabel(w)),'핵심 키워드: '+w.concept,'테마 컬러: '+themeColorLabel(w.color,w),...(w.equipment?['전용 장비: '+w.equipment.name]:!w.artificial&&!w.nonSailor?['전용 장비: 없음']:[]),...crystalList().filter(c=>c.holderId===w.id).map(c=>'크리스탈: '+c.name),...(s.solarEasterEgg&&w.name==='턱시도 가면'&&s.solarChapter>=2&&!goldenCrystalBloomed()?['골든 크리스탈: 미개화']:[]),'전사 등급: '+grade(w.g),'전투 타입: '+w.role,...(w.role==='C-Type'?['수호수: '+(warriorGuardianBeast(w)?.name||'미확인'),'수호수 공격 속성: '+(warriorGuardianBeast(w)?.attack||'미확인'),'소환수 특화: '+summonActionKind(w)]:w.role==='F-Type'?['일반 공격: '+(finisherNormalFactor(w)>0?'미약':'없음')]:[]),'일반 특성: '+w.tags.join(', '),'희귀 특성: '+w.rare,...(chaosSpecialAttack(w)?['특공: 카오스 ×2.5']:[]),'전투력: '+combatScoreLabel(w),...(w.attribute==='카오스'?['극희귀 속성 · 카오스 진영 소속을 의미하지 않음']:[])].join('\n')}
 let birthRevealPending=null,birthRevealState=null;
 function clearBirthReveal(){birthRevealPending=null;birthRevealState=null}
@@ -5136,7 +5183,7 @@ function finishWarriorTraining(){
   const k=a.course;t.levels[k]=Math.min(TRAINING_RULES.max,trainingLevel(w,k)+1);
   let effect=TRAINING_COURSES[k].effect;
   if(k==='resonance'){const f=guardianFaithRecord(w,royalCivilizationBodies());if(f){const old=f.score;f.score=Math.min(100,f.score+5);guardianFaithMilestones(w,f);effect='수호자 공명도 +'+Math.round((f.score-old)*100)/100}else effect='공명 중심 문명 없음 · 수호자 공명도 증가 없음';const gain=trainColdronCrystalResonance(w);if(gain>0)effect+=' · 크리스탈 공명도 +'+Math.round(gain*100)/100}
-  const message=w.name+'의 '+TRAINING_COURSES[k].label+'이 완료되었습니다.\n숙련도: '+t.levels[k]+'/5\n효과: '+effect+'\n재훈련까지 6개월';
+  const message=w.name+'의 '+withKoreanParticle(TRAINING_COURSES[k].label,'이/가')+' 완료되었습니다.\n숙련도: '+t.levels[k]+'/5\n효과: '+effect+'\n재훈련까지 6개월';
   log(w.name+': '+TRAINING_COURSES[k].label+' 완료 · 숙련도 '+t.levels[k]+'/5');
   (s.evolutionNotices||(s.evolutionNotices=[])).push({title:'전사 훈련 완료',text:message});changed=true
  }
@@ -5498,10 +5545,10 @@ function culturalEquipmentIdentity(w,row,attr,mod,used,culture){
   if(exact&&['오브','수정구','치유 수정'].includes(row.type))add('시오미츠타마','塩盈珠','조수를 차오르게 하는 일본 신화의 보주에서 이름을 따왔다','https://kotobank.jp/word/潮満つ珠-516971');
   const word=EQUIPMENT_JAPANESE_WORDS[semantic]||EQUIPMENT_JAPANESE_WORDS.sky,type=EQUIPMENT_JAPANESE_TYPES[row.type];
   if(exact&&type)add('와다츠미노 '+type[0],'綿津見の'+type[1],'바다의 신 와다츠미를 모티브로 지은 '+row.type+'의 창작 명칭');
-  for(const [ko,native,meaning] of [...word,...EQUIPMENT_JAPANESE_WORDS.sky,...EQUIPMENT_JAPANESE_WORDS.light,...EQUIPMENT_JAPANESE_WORDS.water])add(type?ko+'노 '+type[0]:ko,type?native+'の'+type[1]:native,meaning+'을 모티브로 한 창작 장비명');
+  for(const [ko,native,meaning] of [...word,...EQUIPMENT_JAPANESE_WORDS.sky,...EQUIPMENT_JAPANESE_WORDS.light,...EQUIPMENT_JAPANESE_WORDS.water])add(type?ko+'노 '+type[0]:ko,type?native+'の'+type[1]:native,withKoreanParticle(meaning,'을/를')+' 모티브로 한 창작 장비명');
  }else {
   const words=EQUIPMENT_CULTURE_WORDS[id]||[],preferred=words.filter(x=>x[0]===semantic);
-  for(const [,ko,native,meaning] of [...preferred,...words.filter(x=>x[0]!==semantic)])add(id==='ko'?ko+' '+row.type:ko,id==='ko'?native+' '+row.type:native,meaning+'을 뜻하는 표현에서 따온 창작 장비명');
+  for(const [,ko,native,meaning] of [...preferred,...words.filter(x=>x[0]!==semantic)])add(id==='ko'?ko+' '+row.type:ko,id==='ko'?native+' '+row.type:native,withKoreanParticle(meaning,'을/를')+' 뜻하는 표현에서 따온 창작 장비명');
  }
  const selected=choices.find(v=>!used.has(v.name))||choices[0];if(!selected)return null;
  let {name,en,meaning,source}=selected;
@@ -5515,7 +5562,7 @@ function createPersonalEquipmentIdentity(w,previous=null,forcedType=null){
  const attr=warriorAttackLabel(w),mods=type==='진공 흡입기'?[['보텍스','Vortex','소용돌이','渦流'],['사이클론','Cyclone','회오리','旋風']]:EQUIPMENT_MODIFIERS[attackEquipmentKey(attr)]||EQUIPMENT_MODIFIERS['에너지'],mod=equipmentPick(mods,w,'equipment-modifier-v2');
  const used=new Set(s.warriors.filter(v=>v!==w).map(v=>v.equipment?.name).filter(Boolean));
  const localized=culturalEquipmentIdentity(w,row,attr,mod,used,culture);
- if(localized){const energy=attr.endsWith('에너지')?attr:attr+' 에너지';return {...previous,name:plainEquipmentName(localized.name),en:localized.en,type,effect:previous?.type===type&&previous?.effect?previous.effect:equipmentEffect(type),lore:localized.en+' · '+localized.meaning+'\n'+energy+'를 운용하는 '+w.name+'의 전용 '+type,createdAt:previous?.createdAt??s.age,canonical:false,nameVersion:5,nameForm:'cultural',culture:localized.culture,...(localized.source?{nameSource:localized.source}:{})}}
+ if(localized){const energy=attr.endsWith('에너지')?attr:attr+' 에너지';return {...previous,name:plainEquipmentName(localized.name),en:localized.en,type,effect:previous?.type===type&&previous?.effect?previous.effect:equipmentEffect(type),lore:localized.en+' · '+localized.meaning+'\n'+withKoreanParticle(energy,'을/를')+' 운용하는 '+w.name+'의 전용 '+type,createdAt:previous?.createdAt??s.age,canonical:false,nameVersion:5,nameForm:'cultural',culture:localized.culture,...(localized.source?{nameSource:localized.source}:{})}}
  const nonWesternLoan=/^(?:카타나|쿠크리|카람빗|크리스|자마다르|언월도|쌍절곤|톤파|사이|차크람|표창|쿠나이|토마호크)$/.test(row.type);
  let form=type==='진공 흡입기'?'loan':nonWesternLoan?'proper':smallHash(w.id,'equipment-form-v2')<.25?'proper':row.sino&&smallHash(w.id,'equipment-language-v2')<.45?'sino':'loan';
  let name='',en='',meaning='';
@@ -5529,7 +5576,7 @@ function createPersonalEquipmentIdentity(w,previous=null,forcedType=null){
   meaning=mod[2]+'의 상징에서 영감을 얻은 창작 고유명'
  }
  const energy=attr.endsWith('에너지')?attr:attr+' 에너지';
- return {...previous,name:plainEquipmentName(name),en,type,effect:previous?.type===type&&previous?.effect?previous.effect:equipmentEffect(type),lore:en+' · '+meaning+'\n'+energy+'를 운용하는 '+w.name+'의 전용 '+type,createdAt:previous?.createdAt??s.age,canonical:false,nameVersion:5,nameForm:form}
+ return {...previous,name:plainEquipmentName(name),en,type,effect:previous?.type===type&&previous?.effect?previous.effect:equipmentEffect(type),lore:en+' · '+meaning+'\n'+withKoreanParticle(energy,'을/를')+' 운용하는 '+w.name+'의 전용 '+type,createdAt:previous?.createdAt??s.age,canonical:false,nameVersion:5,nameForm:form}
 }
 function migratePersonalEquipmentNames(){
  for(const w of s.warriors){
@@ -5619,7 +5666,7 @@ function recordRepresentativeNotice(w){
  const succession=!!s.representativeNoticeEver;
  s.representativeNoticeEver=true;
  const title=succession?'대표 전사 승계':'대표 전사 선출',skill=representativeLeaderSkill(w);
- const text=[localizedLabel(w.name)+'이(가) 이 성계의 '+(succession?'새로운 대표 전사':'최초 대표 전사')+'로 선출되었습니다.','', '수호성: '+localizedLabel(w.body||sharedSeedBody(w)?.name||'미확인'),...(skill?['리더 스킬: '+skill.name,skill.description]:[])].join('\n');
+ const text=[withKoreanParticle(localizedLabel(w.name),'이/가')+' 이 성계의 '+(succession?'새로운 대표 전사':'최초 대표 전사')+'로 선출되었습니다.','', '수호성: '+localizedLabel(w.body||sharedSeedBody(w)?.name||'미확인'),...(skill?['리더 스킬: '+skill.name,skill.description]:[])].join('\n');
  s.representativeNotices.push({title,text,warriorId:id,age:s.age});
  return true
 }
@@ -5726,9 +5773,9 @@ function endDiplomaticRelation(a,reason='협정 종료'){
 function migrateDiplomaticHistory(a){
  if(typeof a.everTreaty==='boolean'&&typeof a.breakdownUsed==='boolean')return;
  const active=!a.hostile&&!a.ended;
- const records=s.history||[],prefix=a.name+'와 ';
+ const records=s.history||[],prefixes=[withKoreanParticle(a.name,'과/와')+' ',a.name+'와 ',a.name+'과 '];
  let lastTreaty=-1,lastBreak=-1;
- for(let i=0;i<records.length;i++){const t=String(records[i].text||'');if(t.startsWith(prefix)&&Object.values(TREATIES).some(v=>t===prefix+v.label+' 체결'))lastTreaty=i;
+ for(let i=0;i<records.length;i++){const t=String(records[i].text||'');if(prefixes.some(prefix=>t.startsWith(prefix)&&Object.values(TREATIES).some(v=>t===prefix+v.label+' 체결')))lastTreaty=i;
   if(t.startsWith(a.name+' 성계 — 외교 결렬 및 전쟁 발발'))lastBreak=i}
  const proof=lastTreaty>=0||active||['신뢰 하락으로 협정 파기','협정 종료','보조 성계 반란'].includes(a.lastDiplomaticReason);
  if(typeof a.everTreaty!=='boolean')a.everTreaty=proof;
@@ -5762,7 +5809,7 @@ function resolveAllianceChoice(key,name){
  const type={condition:'culture',tech:'tech',yes:'defense',full:'full'}[key];if(!type)return false;
  clearMainSystem(a);a.ended=false;a.hostile=false;a.everTreaty=true;a.breakdownUsed=false;a.treaty=type;a.trust=military({treaty:type})?60:55;a.aux=false;a.resonance=Math.max(35,a.resonance||0);a.tension=0;a.refusals=0;
  delete a.unalignedSince;delete a.unalignedEvent;delete a.nextReviewAge;delete a.nextReviewEvent;delete a.lastDiplomaticReason;
- log(name+'와 '+TREATIES[type].label+' 체결');return true
+ log(withKoreanParticle(name,'과/와')+' '+TREATIES[type].label+' 체결');return true
 }
 function changeTrust(a,n){
  a.trust=clamp(a.trust+n,-100,100);
@@ -5957,19 +6004,19 @@ function seedCreationPrompt(n){
  const immediate=!revive&&target&&restoredSeedCanRevive(target,n,sharedSeedBody(target));
  if(target&&guardianBodyDestroyed(target))return n.text+'\n\n수호 천체가 파괴되어 스타 시드를 영구 복구할 수 없습니다.';
  const body=revive?(target?.name||'전사')+'의 육체가 전투에서 사라졌지만 스타 시드는 보존되었습니다. 갤럭시 콜드론으로 귀환하기 전 현장에서 소생시킬 수 있습니다.':n.text;
- return body+'\n\n창생의 힘으로 지금 한 번 '+(revive?'소생':immediate?'스타 시드 복구 및 현장 소생':'복구')+'을(를) 시도할 수 있습니다. 실패하더라도 크리스탈 에너지 '+seedCreationCostText(action)+'을 소비합니다. 성계 에너지는 사용할 수 없습니다.'
+ return body+'\n\n창생의 힘으로 지금 한 번 '+withKoreanParticle(revive?'소생':immediate?'스타 시드 복구 및 현장 소생':'복구','을/를')+' 시도할 수 있습니다. 실패하더라도 크리스탈 에너지 '+withKoreanParticle(seedCreationCostText(action),'을/를')+' 소비합니다. 성계 에너지는 사용할 수 없습니다.'
 }
 function resolveSeedCreation(key,p){
  const n=p.extra.life,target=s.warriors.find(w=>w.id===n.warriorId),caster=crisisGuardianPool('창생').find(w=>'create:'+w.id===key),action=seedCreationAction(n,target);
  const resume=p.playbackResume||p.extra.resume||{};s.pending=null;planetResume=null;running=!s.dead&&!!resume.running;job=s.dead?null:resume.job||null;
  if(target&&caster&&action){
   const cost=seedCreationCost(action),costText=seedCreationCostText(action);
-  if(s.crystalEnergy<cost){log('창생 '+(action==='revive'?'소생':'복구')+' 불가 — 크리스탈 에너지 '+costText+' 필요');celestialNotice('창생 '+(action==='revive'?'소생':'복구')+' 불가','크리스탈 에너지 '+costText+'이 필요합니다. 성계 에너지는 사용할 수 없습니다.'+(action==='revive'?'\n\n'+n.text:''),'planetEvent')}
+  if(s.crystalEnergy<cost){log('창생 '+(action==='revive'?'소생':'복구')+' 불가 — 크리스탈 에너지 '+costText+' 필요');celestialNotice('창생 '+(action==='revive'?'소생':'복구')+' 불가','크리스탈 에너지 '+withKoreanParticle(costText,'이/가')+' 필요합니다. 성계 에너지는 사용할 수 없습니다.'+(action==='revive'?'\n\n'+n.text:''),'planetEvent')}
   else{
    target.creationRestoreNotice=n.key;s.crystalEnergy-=cost;const chance=seedCreationChance(caster,action),success=roll(chance);let detail='크리스탈 에너지 '+costText+' 소모 · 성공 확률 '+Math.round(chance*100)+'%';
    if(action==='revive'){
     if(success){completeBattleRevival(target);log(caster.name+' — '+target.name+' 창생 현장 소생 성공 · 콜드론 귀환 취소');celestialNotice('창생의 힘 — 현장 소생 성공',target.name+'의 스타 시드가 육체에 돌아왔습니다. 갤럭시 콜드론에 귀환하지 않고 현 생애를 이어갑니다.\nHP 50% 회복\n'+detail,'planetEvent')}
-    else{log(caster.name+' — '+target.name+' 창생 현장 소생 실패');celestialNotice('창생의 힘 — 현장 소생 실패',target.name+'을(를) 소생시키지 못했습니다.\n'+detail+'\n\n'+n.text,'planetEvent')}
+    else{log(caster.name+' — '+target.name+' 창생 현장 소생 실패');celestialNotice('창생의 힘 — 현장 소생 실패',withKoreanParticle(target.name,'을/를')+' 소생시키지 못했습니다.\n'+detail+'\n\n'+n.text,'planetEvent')}
    }
    else if(success){
     const b=sharedSeedBody(target),revive=restoredSeedCanRevive(target,n,b);
@@ -6022,7 +6069,7 @@ function unleashDestruction(x,b=null,lastStandId=null){
  for(const p of s.planets){if(p.settlement)p.settlement.status='멸망';if(p.lifeOutcome==='civilization')p.lifeOutcome='life';for(const m of satelliteSlots(p))if(m.moonCivilization)m.moonCivilization='멸망'}
  // Preserve the surviving ecology and the celestial seeds; this is civilization destruction, not physical planet destruction.
  if(b)for(const u of b.units){const v=s.warriors.find(t=>t.id===u.id);if(v){v.hp=u.hp;if(u.hp<=0){v.alive=false;setSharedWarriorSeed(v,!v.artificial&&roll(scLocalProb('L5860C156',.85)));if(v.artificial)v.core=roll(scLocalProb('L5860C190',.7))}}}
- const detail=w.name+'이 파멸의 힘을 해방했습니다. 기존 문명은 파괴되고 '+x.faction+' 세력은 영구 소멸했습니다.';
+ const detail=withKoreanParticle(w.name,'이/가')+' 파멸의 힘을 해방했습니다. 기존 문명은 파괴되고 '+x.faction+' 세력은 영구 소멸했습니다.';
  const record={age:s.age,faction:x.faction,kind:x.kind,defense,enemy,prob:0,outcome:'파멸 해방',beforeCiv,donors:b?.ctx.donors||[],special:x.special||null,destructionCaster:w.id,destroyedFactions:names,civilianOutcome:{kind:'extinction',label:'문명 파괴 및 적 세력 영구 소멸',detail,beforeCiv,afterCiv:0}};
  if(b){record.turns=b.turns;record.enemyHP=0}
  s.warRecords.push(record);log(detail);queueBattleResultNotice(record);queueEvolutionNotice('문명 멸망','파멸의 힘으로 기존 문명이 파괴되었습니다.',s.planets.filter(livingPlanet));chooseRep();schedule();return true
@@ -6321,7 +6368,7 @@ function clearMainSystem(a){
  delete a.mainSystem;delete a.mainSystemSince;return true
 }
 function diplomaticSystemLabel(a){return a.mainSystem&&allied(a)?'주 성계 · 우리 성계 종속':treaty(a).label}
-function requestTime(){if(!canTime()){log('시간 여행 불가: 시간 특성, 이전 체크포인트, 안정도 15% 이상, 공용 에너지 300 필요');return}let points=s.checkpoints.filter(c=>c.age<s.age).slice(-5).reverse();offer('time','시간 여행 — 역사 개변','선택 시점으로 복귀\n공용 에너지 300, 시간선 안정도 15%p 소모\n기존 연대기는 별도 보존한다',[...points.map(c=>['t'+c.age,agefmt(c.age)+'으로 돌아가기']),['no','취소']])}
+function requestTime(){if(!canTime()){log('시간 여행 불가: 시간 특성, 이전 체크포인트, 안정도 15% 이상, 공용 에너지 300 필요');return}let points=s.checkpoints.filter(c=>c.age<s.age).slice(-5).reverse();offer('time','시간 여행 — 역사 개변','선택 시점으로 복귀\n공용 에너지 300, 시간선 안정도 15%p 소모\n기존 연대기는 별도 보존한다',[...points.map(c=>['t'+c.age,withKoreanParticle(agefmt(c.age),'으로/로')+' 돌아가기']),['no','취소']])}
 function requestRebuild(){if(s.starLost){requestCelestialRebuild();return}let p=recoveryPlan();if(!(s.damage||s.corruption||s.starLost||!s.civ)){log('복원 대상이 없다');return}if(!p.possible){log('복원 조건 미충족: 창생 특성과 크리스탈을 동시에 갖춘 활동 가능한 전사, 보존 정보 및 공용 에너지 500 필요');return}offer('rebuild','세계 복원 및 재창조','복원 담당: '+p.creator.name+'\n창생 특성과 크리스탈의 힘으로 현재 시간을 유지하며 피해를 복원한다\n공용 에너지 500 소모\n완전한 과거 복귀와 구분한다',[['yes','창조 및 복원 실시'],...(rare('파멸')&&p.creator&&s.energy+s.crystalEnergy>=900&&s.timeline>=15?[['reset','파멸 후 재창조 — 공용 에너지 900, 시간선 안정도 15%p']]:[]),['no','보류']])}
 function requestPurify(){if(!s.corruption){log('정화할 오염이 없다');return}if(!rare('창생')&&!activeCrystalCount()){log('정화 능력 또는 크리스탈이 필요하다');return}offer('purify','카오스 오염 정화','공용 에너지 120을 사용해 카오스 오염도를 감소시킨다',[['yes','정화 실행'],['no','취소']])}
 // v0.3.28: independent modern-era Shadow Galactica campaign and faction-specific stakes.
@@ -7036,7 +7083,7 @@ function beginDestructiveRevolt(w){
  const motive=pick(['오랜 학대와 부당한 대우에 대한 깊은 원한','배척과 고립 속에서 쌓인 절망과 분노','권력 다툼과 수호 사명에 대한 불신','동료와 문명을 향한 깊은 원망']);
  const weapons=civilizationWeapons(),x={warriorId:w.id,planetId:target?.id||null,threat,motive,weapons,responseStage:s.stage,responseVersion:2};
  s.destructiveRevolt=x;s.rebelId=w.id;
- const detail=w.name+'이(가) 다음과 같은 이유로 성계에 등을 돌리고 파괴를 일으키려 합니다.\n반란의 원인: '+motive+'\n수호성: '+w.body+'\n위협받는 행성: '+(target?bodyLabel(target):'없음')+'\n전사 등급: '+grade(w.g)+'\n희귀 특성: '+(w.rare||'없음')+'\n문명 보유 무기: '+civilizationWeaponLabel(weapons,s.stage)+(threat.overwhelming?'\n문명 자체의 대응만으로는 이 전사를 제압할 수 없습니다.':'');
+ const detail=withKoreanParticle(w.name,'이/가')+' 다음과 같은 이유로 성계에 등을 돌리고 파괴를 일으키려 합니다.\n반란의 원인: '+motive+'\n수호성: '+w.body+'\n위협받는 행성: '+(target?bodyLabel(target):'없음')+'\n전사 등급: '+grade(w.g)+'\n희귀 특성: '+(w.rare||'없음')+'\n문명 보유 무기: '+civilizationWeaponLabel(weapons,s.stage)+(threat.overwhelming?'\n문명 자체의 대응만으로는 이 전사를 제압할 수 없습니다.':'');
  log(w.name+': 수호 사명을 버리고 성계에 적대적인 행동을 시작했습니다. 원인: '+motive);
  if(revoltDefenders(w.id).length){
   offer('battle','수호 전사의 파괴 반란',detail+'\n\n다른 세일러 전사들이 파괴를 저지하기 위해 출전합니다.',[['fight','세일러 전사 출전 — 전투 개시']],{...x,enemy:Math.max(1,Math.round(sourcePower(w))),faction:w.name,kind:'내부 독립 전사',special:'destructiveRevolt',hostileInvasion:false,enemyBalanceVersion:3,externalRosterVersion:2});
@@ -7089,7 +7136,7 @@ function applyDestructiveRevoltResult(x,win,key,battle=false,enemyHP=100){
   w.hp=Math.max(1,Math.min(w.hp,battle?15:70));
   if(w.faith)w.faith.score=Math.max(0,(w.faith.score||0)-20);
   s.stability=clamp(s.stability+2);
-  lines.push(battle?'다른 세일러 전사들이 '+w.name+'의 파괴를 저지하고 제압했습니다.':key==='mediate'?'주민들의 중재로 '+w.name+'이(가) 파괴를 중단했습니다.':key==='observe'?w.name+'이(가) 스스로 파괴를 중단했습니다.':key==='contain'?'문명의 방위 체계와 억제력으로 파괴가 중단되었습니다.':'주민 보호 조치와 비전투 대응으로 파괴가 중단되었습니다.','천체는 소멸하지 않았으며 전사의 스타 시드는 보존되었습니다.')
+  lines.push(battle?'다른 세일러 전사들이 '+w.name+'의 파괴를 저지하고 제압했습니다.':key==='mediate'?'주민들의 중재로 '+withKoreanParticle(w.name,'이/가')+' 파괴를 중단했습니다.':key==='observe'?withKoreanParticle(w.name,'이/가')+' 스스로 파괴를 중단했습니다.':key==='contain'?'문명의 방위 체계와 억제력으로 파괴가 중단되었습니다.':'주민 보호 조치와 비전투 대응으로 파괴가 중단되었습니다.','천체는 소멸하지 않았으며 전사의 스타 시드는 보존되었습니다.')
  }else{
   scope=revoltDestructionScope(x.threat,key,battle,enemyHP);
   if(scope==='system'){
@@ -7101,7 +7148,7 @@ function applyDestructiveRevoltResult(x,win,key,battle=false,enemyHP=100){
    if(scope==='planet'&&target&&naturalLoss('impact',target,null,{cause:w.name+'의 파괴',notify:false}))lines.push(bodyLabel(target)+' 행성이 완전히 소멸했습니다.');
    else{scope='damage';lines.push('성계에 피해가 발생했으나 천체 전체가 소멸하지는 않았습니다.')}
    if(['protect','contain'].includes(key))lines.push('문명의 보호 및 방위 조치로 추가 피해를 줄였습니다.');
-   if(w.alive){w.detached=true;w.exiled=true;clearMission(w);lines.push(w.name+'은(는) 성계를 떠났으며 방위 전력에서 제외되었습니다.')}
+   if(w.alive){w.detached=true;w.exiled=true;clearMission(w);lines.push(withKoreanParticle(w.name,'은/는')+' 성계를 떠났으며 방위 전력에서 제외되었습니다.')}
   }
  }
  s.rebelId=null;delete s.destructiveRevolt;
@@ -7759,7 +7806,7 @@ function astronomyImpactText(before,kind){
  return '\n\n'+lines.join('\n')
 }
 function naturalLoss(forced=null,target=null,collisionPartner=null,options={}){const hadLife=astronomicalLifePresent();if(target&&!s.planets.includes(target))return false;let candidates=s.planets.filter(p=>target?p===target&&p.formed&&!pendingLifeCandidateProtected(p):!(s.hasLife&&s.stage<4&&p.kind==='생명 후보')&&!pendingLifeCandidateProtected(p));let moons=[...s.planets,...s.minorBodies].filter(p=>satelliteCount(p));let modes=[];if(candidates.length){modes.push('eject','impact','engulf','tidal');if(s.planets.length>1)modes.push('merge')}if(moons.length)modes.push('moon');if(s.minorBodies.length)modes.push('minor');if(!modes.length)return false;let mode=forced||pick(modes);if(!modes.includes(mode)||target&&mode!=='moon'&&mode!=='minor'&&!candidates.includes(target))return false;const impactBefore=options.notify===false?null:astronomyImpactSnapshot();renderSky();if(mode==='minor'){let b=pick(s.minorBodies),label=bodyLabel(b),seed=b.formed===false?'미형성':'소멸',title=SMALL_RULES[b.smallType].label+' 소실';let cause=b.smallType==='comet'?pick(['핵 분열','항성 접근에 따른 소실','충돌','궤도 이탈']):'충돌·궤도 불안정';if(cause==='궤도 이탈'){seed=b.formed===false?'미형성':b.seedIntact?'보존':'소멸';title=SMALL_RULES[b.smallType].label+' 성계 이탈'}recordExtraMoonLoss(b,cause==='궤도 이탈'?'eject':'impact');affectGuardians(b,cause==='궤도 이탈'?'eject':'impact');s.minorBodies=s.minorBodies.filter(q=>q!==b);s.lostBodies.push({bodyType:b.smallType,id:b.id,name:b.name,label,age:s.age,reason:cause,seed,mode:cause==='궤도 이탈'?'eject':mode});log(title+' — '+label+' · '+cause);if(options.notify!==false){const text='성계 연령: '+agefmt(s.age)+'\n'+label+' · '+cause+astronomyImpactText(impactBefore,'loss');minorBodyNotice(b,title,text,'planetEvent',[],astronomyHasHarm(impactBefore))}return true}let p=target||pick(mode==='moon'?moons:candidates),label=bodyLabel(p),before=s.planets.length,title='',detail='',record;
-if(mode==='moon'&&p.extraMoons?.length&&(!p.moon||roll(p.extraMoons.length/satelliteCount(p)))){const m=pick(p.extraMoons),b=satelliteBody(p,m);affectGuardians(b,'impact');p.extraMoons=p.extraMoons.filter(x=>x!==m);title='위성 소실';record={bodyType:'moon',moonSize:b.smallType,id:b.id,name:b.name,label:bodyLabel(b),age:s.age,reason:'충돌 또는 궤도 불안정',seed:'소멸',mode};detail=label+'의 위성 '+bodyLabel(b)+'이 소실되었습니다'}else if(mode==='moon'){title='위성 소실';let seed=p.formed?'소멸':'미형성';record={bodyType:'moon',moonSize:satelliteBody(p,p).smallType,id:p.moonBodyId||'M-'+p.id,name:p.moonName||p.name+' 루나',label:Number.isFinite(p.moonNamedAt)?p.moonName:p.moonBodyId||'M-'+p.id,age:s.age,reason:'충돌 또는 궤도 불안정',seed,mode};p.moon=false;p.moonSeedIntact=false;affectGuardians(p,mode,true);detail=label+'의 위성이 충돌 또는 궤도 불안정으로 소실되었습니다'}
+if(mode==='moon'&&p.extraMoons?.length&&(!p.moon||roll(p.extraMoons.length/satelliteCount(p)))){const m=pick(p.extraMoons),b=satelliteBody(p,m);affectGuardians(b,'impact');p.extraMoons=p.extraMoons.filter(x=>x!==m);title='위성 소실';record={bodyType:'moon',moonSize:b.smallType,id:b.id,name:b.name,label:bodyLabel(b),age:s.age,reason:'충돌 또는 궤도 불안정',seed:'소멸',mode};detail=label+'의 위성 '+withKoreanParticle(bodyLabel(b),'이/가')+' 소실되었습니다'}else if(mode==='moon'){title='위성 소실';let seed=p.formed?'소멸':'미형성';record={bodyType:'moon',moonSize:satelliteBody(p,p).smallType,id:p.moonBodyId||'M-'+p.id,name:p.moonName||p.name+' 루나',label:Number.isFinite(p.moonNamedAt)?p.moonName:p.moonBodyId||'M-'+p.id,age:s.age,reason:'충돌 또는 궤도 불안정',seed,mode};p.moon=false;p.moonSeedIntact=false;affectGuardians(p,mode,true);detail=label+'의 위성이 충돌 또는 궤도 불안정으로 소실되었습니다'}
 else{let other=mode==='merge'?(collisionPartner&&collisionPartner!==p&&s.planets.includes(collisionPartner)?collisionPartner:pick(s.planets.filter(q=>q!==p))):null;title={eject:'행성의 궤도 이탈',impact:'행성 충돌 및 파편화',engulf:'항성의 행성 흡수',tidal:'조석력에 의한 행성 분해',merge:'행성 충돌 및 합체'}[mode];let seed=!p.formed?'미형성':!p.seedIntact?'소멸':mode==='eject'?'보존':'소멸';record={bodyType:'planet',id:p.id,name:p.name,label,age:s.age,reason:title,seed,mode};if(other){record.mergedInto=other.id;detail=label+' 행성이 '+bodyLabel(other)+' 행성에 합체되었습니다';record.reason=bodyLabel(other)+' 행성과 충돌 및 합체'}else detail=mode==='eject'?label+' 행성이 기존 궤도를 벗어나 성계 밖으로 이탈했습니다':label+' 행성이 성계의 독립 천체 목록에서 사라졌습니다';recordExtraMoonLoss(p,mode);if(p.moon){s.lostBodies.push({bodyType:'moon',moonSize:satelliteBody(p,p).smallType,id:p.moonBodyId||'M-'+p.id,name:p.moonName||p.name+' 루나',label:Number.isFinite(p.moonNamedAt)?p.moonName:p.moonBodyId||'M-'+p.id,age:s.age,reason:mode==='eject'?'모행성과 함께 이탈':'모행성 소실에 따른 위성 소실',seed:!p.formed?'미형성':!p.moonSeedIntact?'소멸':mode==='eject'?'보존':'소멸',mode});}s.planets=s.planets.filter(q=>q!==p);affectGuardians(p,mode);if(p.kind==='생명 후보'||p.externalColony||p.settlement){refreshHabitable();if(!s.habitable&&s.civ){s.formerCiv=Math.max(s.formerCiv||0,s.civ);s.civ=0;s.civAttemptAt=null;s.recoveryAt=0;s.damage=100;log('생명 후보 천체 소실 — 현지 문명 붕괴')}}if(options.cause)updateRoyalCivilizations()}
 if(options.cause){title='행성 완전 소멸';record.reason=options.cause;detail=label+' 행성이 완전히 소멸했습니다.\n원인: '+options.cause;}s.lostBodies.push(record);log(title+' — '+label+' · '+record.reason);if(options.notify!==false){const text='성계 연령: '+agefmt(s.age)+'\n'+detail+'\n성계 내 행성: '+before+'개 → '+s.planets.length+'개'+astronomyImpactText(impactBefore,'loss');if(mode==='moon')minorBodyNotice({id:record.id,name:record.name,smallType:record.moonSize,parent:p},title,text,'planetEvent',[],astronomyHasHarm(impactBefore));else minorBodyNotice(p,title,text,'planetEvent',[...satellites(p),...(collisionPartner?[collisionPartner]:[])],astronomyHasHarm(impactBefore))}return true}
 // v0.3.62: each life candidate has distinct survival, abiogenesis and civilization outcomes.
@@ -7947,9 +7994,9 @@ function nextProgressAge(){
 function nextEventCore(){if(s.dead||s.pending)return false;repairRecoverySchedule();checkpoint();let trainingAt=nextTrainingAge(),revoltAt=nextDestructiveRevoltAge(),majorAt=nextMajorCultureReviewAge(),t=nextProgressAge(),cultureAt=nextCultureAge();accumulateCulture(t);accumulateGuardianBonds(t);accumulateColdronCrystalResonance(t);s.age=t;settlementTick();guardianFaithTick();const inheritedCrystal=finishColdronCrystalInheritance();const calendarChanged=calendarWarriorTick()||inheritedCrystal;updateRoyalCivilizations();if(solarScriptActive()&&t===solarNextAge())return solarHistoryEvent();if(t>=s.starLife&&!(s.stage===0&&t===STAGES[1][1])){if(loseExpiredStars())return true;checkEnd();return true}if(calendarChanged){finishWarriorTraining();schedule();return true}if(t===trainingAt&&finishWarriorTraining()){schedule();return true}if(t===revoltAt&&destructiveRevoltTick()){schedule();return true}if(shadowLiberationTick()){schedule();return true}if(lifeRebirthTick()){schedule();return true}if(catastropheRecovery()){schedule();return true}if(primitiveRecoveryTick()){schedule();return true}if(!s.civilizationCatastrophe&&civilizationRecoveryAge()<=s.age){recoverCivilization();recoveryNotice();schedule();return true}if(t===externalColonyAge()){if(attemptExternalColony())return true;schedule();return true}if(t===nextIntelligenceAge()&&intelligenceDevelopmentTick()){schedule();return true}if(s.stage<STAGES.length-1&&t===eraBoundary()){if(s.stage===3&&!s.solarEasterEgg){beginInitialIntelligence();schedule();return true}if(s.stage===3&&!civilizationOrigins()){schedule();return true}if(s.stage===4&&s.civ){let produced=civilizationEnergyProduction();if(produced)log('원시 문명 에너지 생산 — 성계 에너지 +'+fmt(produced))}if(s.stage>=4&&!attemptCivAdvance()){schedule();return true}const previousEra=s.stage,breakthrough=s.civBreakthrough?.age===s.age?s.civBreakthrough:null;delete s.civBreakthrough;s.stage=breakthrough?breakthrough.to:s.stage+1;if(s.stage>=4)enterCivEra();log(stage()[0]+'에 진입했다');if(s.stage===1){formStars();s.natureNext=s.age+naturalInterval();if(s.planetPlan.length)formPlanet();else log('행성 없이 항성계가 형성되었다');}else if(s.stage<=4)s.natureNext=s.age+naturalInterval();if(s.stage===2){finalizeLifeCandidates();planMinorFormation();migrateDiameters();if(s.minorBodies.length){log('왜행성 형성 완료: '+s.minorBodies.length+'개');for(const b of s.minorBodies)minorBodyNotice(b,SMALL_RULES[b.smallType].label+' 형성',b.id+' · '+diameterLabel(b)+'\n천체 스타 시드 탄생')}}if(s.stage===3)lifeEvolution();if(s.stage===3&&!s.habitable){log('생명 발생 조건 미충족\n무생명 성계로 진화한다');schedule();return true}if(s.stage>=4&&s.habitable){s.civ=s.stage-3;passiveEnergy(s.civ*100);if(breakthrough){if(!regularBorn().length&&[8,10,11].some(k=>k>breakthrough.from&&k<=breakthrough.to)&&Number.isFinite(s.namedAt)&&!Number.isFinite(s.namingAwakenAt))s.namingAwakenAt=s.age+1;log('문명 기술 도약 — '+STAGES[breakthrough.from][0]+' → '+stage()[0]);celestialNotice('문명 기술 도약','과학적 발견과 기술 혁신이 연쇄적으로 이루어져 문명이 예상을 뛰어넘는 발전을 이룩했습니다.\n\n이전 문명: '+STAGES[breakthrough.from][0]+'\n현재 문명: '+stage()[0],'civilizationBreakthrough');schedule();return true}if(previousEra>=4)queueCivAdvanceNotice(previousEra,s.stage);if([8,10,11].includes(s.stage)&&!regularBorn().length&&(!Number.isFinite(s.namingAwakenAt)||s.age>=s.namingAwakenAt))awakening();if(!s.pending&&s.stage>5&&additionalSmallAwakening())trainingOffer()}schedule();return true}if(t===nextMinorFormationAge()&&formNextMinorBody()){schedule();return true}if(t===majorAt){lateCulturalAwakening();schedule();return true}if(t===cultureAt&&lateCulturalAwakening()){schedule();return true}if(t===nextMoonAge()){const impactBefore=astronomyImpactSnapshot();completeExtraMoons();let p=s.planets.find(p=>p.formed&&!p.moon&&p.moonPlan&&p.moonPlan.at<=s.age);if(p&&completeMoon(p))minorBodyNotice(satelliteBody(p,p),p.id+' 위성 '+(p.moonCapturedFrom?'포획':'형성'),'성계 연령: '+agefmt(s.age)+'\n형성 경로: '+p.moonOrigin+'\n크기: '+moonDiameterLabel(p)+(p.moonCapturedFrom?'\n포획 천체: '+p.moonCapturedFrom:'')+astronomyImpactText(impactBefore,'moonFormation'));schedule();return true}if(t===nextNamingAge()){let first=!Number.isFinite(s.namedAt),named=nameObservedBodies();if(!(first&&Number.isFinite(s.namedAt))&&named.length&&s.smallAwakenUnlocked)lateCulturalAwakening();schedule();return true}if(t===s.natureNext){s.natureNext=s.age+naturalInterval();if(giantOrbitEvent()){schedule();return true}if(rogueCaptureReady()&&roll(LATE_PLANET_EVENTS.captureNatural)&&captureRoguePlanet()){schedule();return true}if(roll(naturalProbability())&&naturalLoss()){schedule();return true}if(s.stage!==1||(!s.planetPlan.length&&!s.planets.some(p=>!p.formed))){schedule();return true}}if(s.stage===1){let ready=s.planets.find(p=>!p.formed&&p.formedAt<=s.age);if(ready)finishPlanet(ready);else if(s.planetPlan.length)formPlanet();schedule();return true}if(s.stage>=5&&s.civ&&Number.isFinite(s.namingAwakenAt)&&s.age>=s.namingAwakenAt){delete s.namingAwakenAt;awakening();schedule();return true}if(s.stage>=5||s.stage>=4&&!s.civ&&s.recoveryAt&&s.age>=s.recoveryAt){s.events++;s.chaos=passiveChaosGrowth(s.chaos,s.diff,s.stage);if(s.civ)civilizationEnergyProduction();s.energy=Math.max(0,Math.floor(s.energy));if(s.energyDebt){let paid=Math.min(s.energy,s.energyDebt);s.energy-=paid;s.energyDebt-=paid;if(paid)log('시간 역행 비용 상환 — 성계 에너지 '+fmt(paid))}payMaintenance();diplomacyTick();trackCivilizationEnergy();for(let w of active()){w.hp=clamp(w.hp+2);w.power=Math.min(1e18,Math.round(w.power*(1+.002*s.civ*(1-Math.min(.4,(s.aidReliance||0)*.04)))));if(w.g<17&&w.power>=100*2.5**(w.g+1)){w.g++;w.maxGrade=Math.max(w.maxGrade,w.g);log(w.name+' 전력 상승 — '+grade(w.g))}}for(let a of alliesReady()){a.energy=Math.min(5000,a.energy+20);a.power=Math.min(1e18,a.power*1.003)}if(residentArrivalTick()||localPoliticalTick()||diplomaticConflictTick()){schedule();return true}if(lateCivilPlanetEvent()){schedule();return true}if(homeMoonAwakening()){trainingOffer();schedule();return true}if(s.events%12===0&&lateCulturalAwakening()){schedule();return true}if(solarChaosEvent()||shadowEvent()){schedule();return true}if(s.civ&&s.allies.some(allied)&&roll(scLocalProb('L7766C6104',.05))&&diplomacyEvent()){schedule();return true}if(unrestEvent()||crystalBloomEvent()){schedule();return true}let r=rnd(),raid=chaosRaidChance();if(r<raid){
  let motive=null,allowed=null;if(!awakenedHistory()){motive=roll(scLocalProb('L7767C66',.5))?'resource':'occupation';allowed=motive==='resource'?[0,8,12,13,16]:[2,7,14]}
  let faction=encounterFaction('enemy',allowed),enemy=Math.round(boundedChaosPower(s.chaos,s.stage,s.diff)*(1+s.diff*.4)*(.65+rnd()*1.2));battleOffer('카오스 진영 침공',enemy,faction,'카오스',null,null,motive)
- }else if(r<raid+.004&&normal().length>=2){let w=pick(normal().filter(w=>w.id!==s.rep));if(w){s.rebelId=w.id;log(w.name+'이 반란 진영으로 이탈했다');battleOffer('내부 전사 반란',Math.max(combatForce(w),Math.round(boundedChaosPower(s.chaos,s.stage,s.diff))),'내부 독립 전사','내부 독립 전사')}}
+ }else if(r<raid+.004&&normal().length>=2){let w=pick(normal().filter(w=>w.id!==s.rep));if(w){s.rebelId=w.id;log(withKoreanParticle(w.name,'이/가')+' 반란 진영으로 이탈했다');battleOffer('내부 전사 반란',Math.max(combatForce(w),Math.round(boundedChaosPower(s.chaos,s.stage,s.diff))),'내부 독립 전사','내부 독립 전사')}}
  else if(r<raid+.006&&awakenedHistory()&&localInvasionAllowed('외부 독립 전사')){battleOffer('외부 세일러 전사 침략',Math.round(boundedChaosPower(s.chaos,s.stage,s.diff)),encounterFaction('rival'),'외부 독립 전사')}
- else if(r<.23){peacefulGrowth()}else if(r<.43){if(!externalContact())peacefulGrowth()}else if(r<.53&&s.stage>=10&&normal().length){foreignArt()}else if(r<.61){peacefulGrowth()}else if(r<.68&&artAffordablePlans().length){requestArt()}else if(r<.8&&s.civ&&s.allies.some(a=>a.aux&&!a.hostile)&&roll(scLocalProb('L7771C298',.10))){let a=pick(s.allies.filter(a=>a.aux&&!a.hostile));offer('auxCrisis','보조 성계 관계 갈등',a.name+' 성계가 에너지 공유 조건의 재협상을 요구한다',[['talk','공유 조건 재협상'],['free','독립 인정'],['force','강경 대응']],{ally:a.name})}else if(r<.87&&s.stage>=10&&s.age>=(s.artTechBlockedUntil||0)){s.artResearch++;log('스타 시드 및 크리스탈 연구가 발전했다')}else if(r<.92&&s.corruption&&(rare('창생')||activeCrystalCount())){requestPurify()}else if(r<.95&&s.damage&&recoveryPlan().possible){requestRebuild()}else if(r<.97&&!regularBorn().length&&s.civ&&s.events%12===0){awakening()}else if(r<.985&&s.warriors.some(w=>w.artificial&&!w.alive&&w.core)&&s.energy>=150){let w=s.warriors.find(w=>w.artificial&&!w.alive&&w.core);offer('repair','인공 전사 복원',w.name+'의 '+artWarriorLabel(w)+'이(가) 보존되어 있습니다.\n공용 에너지 150 필요',[['yes','복원'],['no','보류']],{id:w.id})}else peacefulGrowth();}checkEnd();schedule();return true}
+ else if(r<.23){peacefulGrowth()}else if(r<.43){if(!externalContact())peacefulGrowth()}else if(r<.53&&s.stage>=10&&normal().length){foreignArt()}else if(r<.61){peacefulGrowth()}else if(r<.68&&artAffordablePlans().length){requestArt()}else if(r<.8&&s.civ&&s.allies.some(a=>a.aux&&!a.hostile)&&roll(scLocalProb('L7771C298',.10))){let a=pick(s.allies.filter(a=>a.aux&&!a.hostile));offer('auxCrisis','보조 성계 관계 갈등',a.name+' 성계가 에너지 공유 조건의 재협상을 요구한다',[['talk','공유 조건 재협상'],['free','독립 인정'],['force','강경 대응']],{ally:a.name})}else if(r<.87&&s.stage>=10&&s.age>=(s.artTechBlockedUntil||0)){s.artResearch++;log('스타 시드 및 크리스탈 연구가 발전했다')}else if(r<.92&&s.corruption&&(rare('창생')||activeCrystalCount())){requestPurify()}else if(r<.95&&s.damage&&recoveryPlan().possible){requestRebuild()}else if(r<.97&&!regularBorn().length&&s.civ&&s.events%12===0){awakening()}else if(r<.985&&s.warriors.some(w=>w.artificial&&!w.alive&&w.core)&&s.energy>=150){let w=s.warriors.find(w=>w.artificial&&!w.alive&&w.core);offer('repair','인공 전사 복원',w.name+'의 '+withKoreanParticle(artWarriorLabel(w),'이/가')+' 보존되어 있습니다.\n공용 에너지 150 필요',[['yes','복원'],['no','보류']],{id:w.id})}else peacefulGrowth();}checkEnd();schedule();return true}
 function schedule(){if(solarScriptActive()){s.next=Math.min(solarNextAge(),nextMissionAge());return}preparePrimitiveRecovery();let boundary=eraBoundary();let forming=s.stage===1&&(s.planetPlan.length||s.planets.some(p=>!p.formed));let interval=!s.civ&&s.stage>=4&&!live().length?1e6:forming?1e6:s.stage<5?Infinity:Math.max(15,Math.floor(baseRate()*(3+rnd()*8)));s.next=Math.min(boundary,s.age+interval,s.starLife,nextNamingAge(),nextMoonAge(),Number.isFinite(s.natureNext)?Math.max(s.age,s.natureNext):Infinity,civilizationRecoveryAge(),primitiveRecoveryAge(),lifeRebirthAge(),shadowLiberationAge(),s.civ&&s.stage>=5&&Number.isFinite(s.namingAwakenAt)?Math.max(s.age,s.namingAwakenAt):Infinity,externalColonyAge(),nextCultureAge(),nextMinorFormationAge(),nextMissionAge(),nextSailorLifeAge(),nextIntelligenceAge(),nextTrainingAge(),nextDestructiveRevoltAge(),nextMajorCultureReviewAge());if(s.starLost)s.next=s.age;}
 // v0.4.22: collect actual life-state transitions after each event/decision, not on load.
 function lifeSnapshot(){return {state:s,age:s.age,solarChapter:s.solarChapter,warriors:new Map(s.warriors.map(w=>[w.id,{alive:w.alive,infant:!!w.saturnInfant,unawakened:awakeningPending(w)||!!w.saturnInfant,stolen:!!w.seedStolenBy,lost:warriorSeedExtinguished(w),reincarnations:w.reincarnations||0}]))}}
@@ -7960,7 +8007,7 @@ function lifeNotice(w,kind,solarAncient=false){
  const name=w.name,reborn=kind==='reborn';
  let title=!reborn&&kind==='return'&&w.deathCause==='natural'?'세일러 전사 자연사':reborn&&Number.isFinite(w.regenerationMatureAt)?'특수 재생 · 아기 환생':reborn?'스타 시드의 환생':kind==='stolen'?'스타 시드의 탈취':kind==='lost'?'스타 시드의 상실':'스타 시드의 귀환';
  let body=reborn?(awakeningPending(w)?name+'의 스타 시드가 새로운 생명으로 태어났습니다. 힘은 아직 잠들어 있으며 14~18세 사이에 다시 깨어납니다.':w.saturnInfant?name+'의 스타 시드가 새로운 생명으로 태어났습니다. 아직 어린 육체에 잠든 힘은 재각성의 때를 기다립니다.':name+'의 스타 시드가 새로운 생명으로 깨어났습니다. 꺼진 줄 알았던 빛이 다시 피어나, 새로운 생의 이야기를 시작합니다.\n\n환생: 제 '+((w.reincarnations||0)+1)+'생'):kind==='stolen'?name+'의 육체가 사라지고 스타 시드는 '+w.seedStolenBy+'에 빼앗겼습니다. 스타 시드를 탈환하기 전에는 환생할 수 없습니다.':kind==='lost'?name+'의 육체와 스타 시드의 빛이 사라졌습니다. 보존된 스타 시드가 확인되지 않아 현재 환생할 수 없습니다.':solarAncient?name+'의 육체는 사라졌으나 스타 시드는 은수정의 힘으로 보존되었습니다. 새로운 시대에 다시 태어날 날을 기다립니다.':name+'의 육체는 사라졌지만 스타 시드의 빛은 남아 있습니다.\n\n'+returnedSeedNarrative(name);
- if(reborn&&w.solarRapidGrowth){title='토모에 호타루 환생 · 급성장';body='파멸의 힘을 사용한 세일러 새턴은 소멸하지 않고 기적적으로 아기로 환생했습니다.\n토모에 호타루는 이후 급성장하여 8세가 되었습니다.\n재각성 전까지 전투에 참가할 수 없습니다.'}if(title==='특수 재생 · 아기 환생')body=name+'은(는) 자신의 특수한 힘으로 스타 시드를 갤럭시 콜드론에 돌려보내지 않고 아기로 환생했습니다. 14~18세 사이에 힘이 다시 깨어날 때까지 전투에 참가할 수 없습니다.';if(title==='세일러 전사 자연사')body=sailorAgeLabel(w)+'\n\n'+(solarAncient?name+'의 육체는 수명을 다했으나 스타 시드는 은수정의 힘으로 보존되었습니다. 새로운 시대에 다시 태어날 날을 기다립니다.':returnedSeedNarrative(name,true));if(kind==='return'&&w.deathCause&&w.deathCause!=='natural'){title=w.diedBeforeAwakening?'각성 전 사망':'세일러 전사 사망 — '+(GUARDIAN_DEATH_CAUSES[w.deathCause]||'기타');body='사인: '+(GUARDIAN_DEATH_CAUSES[w.deathCause]||'기타')+'\n'+sailorAgeLabel(w)+'\n\n'+(w.diedBeforeAwakening?'전사로 각성하기 전에 생을 마쳤습니다.\n':'')+returnedSeedNarrative(name)}if(kind==='lost'&&guardianBodyDestroyed(w))body=name+'의 수호 천체가 파괴되었습니다. 파손된 스타 시드는 창생의 힘이나 콜드론으로도 복구할 수 없으며, 현재 시간선에서 환생할 수 없습니다.';const crystal=warriorPersonalCrystal(w)||(kind==='lost'&&!s.solarEasterEgg?crystalLossHistory(w).find(c=>c.archivedAt===s.age):null);if(crystal&&!s.solarEasterEgg){const crystalWords=t=>t.replace(/스타 시드가/g,'크리스탈이').replace(/스타 시드는/g,'크리스탈은').replace(/스타 시드를/g,'크리스탈을').replace(/스타 시드로/g,'크리스탈로').replace(/스타 시드/g,'크리스탈');title=crystalWords(title);body=crystalWords(body)}return {kind,title,text:body,warriorId:w.id,color:w.color,...(crystal?{crystalColor:crystal.color}:{}),age:s.age,key:w.id+'|'+kind+'|'+s.age+'|'+(w.reincarnations||0)};
+ if(reborn&&w.solarRapidGrowth){title='토모에 호타루 환생 · 급성장';body='파멸의 힘을 사용한 세일러 새턴은 소멸하지 않고 기적적으로 아기로 환생했습니다.\n토모에 호타루는 이후 급성장하여 8세가 되었습니다.\n재각성 전까지 전투에 참가할 수 없습니다.'}if(title==='특수 재생 · 아기 환생')body=withKoreanParticle(name,'은/는')+' 자신의 특수한 힘으로 스타 시드를 갤럭시 콜드론에 돌려보내지 않고 아기로 환생했습니다. 14~18세 사이에 힘이 다시 깨어날 때까지 전투에 참가할 수 없습니다.';if(title==='세일러 전사 자연사')body=sailorAgeLabel(w)+'\n\n'+(solarAncient?name+'의 육체는 수명을 다했으나 스타 시드는 은수정의 힘으로 보존되었습니다. 새로운 시대에 다시 태어날 날을 기다립니다.':returnedSeedNarrative(name,true));if(kind==='return'&&w.deathCause&&w.deathCause!=='natural'){title=w.diedBeforeAwakening?'각성 전 사망':'세일러 전사 사망 — '+(GUARDIAN_DEATH_CAUSES[w.deathCause]||'기타');body='사인: '+(GUARDIAN_DEATH_CAUSES[w.deathCause]||'기타')+'\n'+sailorAgeLabel(w)+'\n\n'+(w.diedBeforeAwakening?'전사로 각성하기 전에 생을 마쳤습니다.\n':'')+returnedSeedNarrative(name)}if(kind==='lost'&&guardianBodyDestroyed(w))body=name+'의 수호 천체가 파괴되었습니다. 파손된 스타 시드는 창생의 힘이나 콜드론으로도 복구할 수 없으며, 현재 시간선에서 환생할 수 없습니다.';const crystal=warriorPersonalCrystal(w)||(kind==='lost'&&!s.solarEasterEgg?crystalLossHistory(w).find(c=>c.archivedAt===s.age):null);if(crystal&&!s.solarEasterEgg){const crystalWords=t=>t.replace(/스타 시드가/g,'크리스탈이').replace(/스타 시드는/g,'크리스탈은').replace(/스타 시드를/g,'크리스탈을').replace(/스타 시드로/g,'크리스탈로').replace(/스타 시드/g,'크리스탈');title=crystalWords(title);body=crystalWords(body)}return {kind,title,text:body,warriorId:w.id,color:w.color,...(crystal?{crystalColor:crystal.color}:{}),age:s.age,key:w.id+'|'+kind+'|'+s.age+'|'+(w.reincarnations||0)};
 }
 function collectLifeNotices(before){
  if(!s||before.state!==s||s.age<before.age)return false;
@@ -8519,9 +8566,9 @@ function debugChoiceEvent(e,w){
  case 'allyCulture':offer(e.type,e.title,a.name+' 성계의 문화와 현지 문명의 가치관이 충돌했습니다',[['talk','문화 중재 — 공용 에너지 60'],['ignore','방치 — 안정도 -8 · 신뢰도 -10'],['end','협정 종료']],{ally:a.name});break;
  case 'alliedDefense':{const years=missionYears(w),power=5000,cost=500;offer(e.type,e.title,a.name+' 성계가 카오스 진영의 침공을 받고 있습니다\n예상 전투력 '+fmt(power)+' · 신뢰도 '+a.trust+'\n전사 파견 시 부상 및 소멸 가능',[['dispatch',w.name+' 파견 — '+years+'년'],['energy','에너지 지원 — '+fmt(cost)+' 소모'],['refuse','지원 거부 — 신뢰도 -25']],{ally:a.name,enemyFaction:'카오스 진영',enemy:power,cost,warriorId:w.id,missionYears:years});break}
  case 'unrest':s.stability=35;offer(e.type,e.title,unrestDescription(),unrestOptions());break;
- case 'localDiplomacy':{const [n,m]=localPolities(),rel=localRelation(n,m);rel.trust=70;rel.tension=65;offer(e.type,'행성 간 외교 위기',n.name+'과 '+m.name+' 사이에서 영토 및 이해관계의 충돌이 심화되었습니다.\n\n신뢰도: '+rel.trust+'/100\n긴장도: '+rel.tension+'/100\n현재 협정: '+rel.treaty,[['trade','교역 및 문화 교류'],['negotiate','평화 협상'],['alliance','상호 방위 동맹 체결'],['neutral','관계 유지'],['pressure','강경 대응'],['war','전쟁 개시']],{a:n.id,b:m.id});break}
- case 'localFealty':{const n=localPolities()[0],v=s.warriors[2];s.royalDomains[n.id].rulerId=w.id;offer(e.type,e.title,v.name+'이 '+n.name+'의 '+w.name+'에게 충성을 맹세하고자 합니다.\n수호성과 주군의 국가가 충돌할 경우 이 맹세가 참전 진영에 영향을 줍니다.',[['pledge','충성 맹세'],['no','맹세하지 않음']],{warriorId:v.id,lordId:w.id,polityId:n.id,loyalty:85});break}
- case 'repair':{const v=newArt(w,'성좌급 전사');debugClearQueues();v.alive=false;v.hp=0;offer('repair',e.title,v.name+'의 '+artWarriorLabel(v)+'이(가) 보존되어 있습니다.\n공용 에너지 150 필요',[['yes','복원'],['no','보류']],{id:v.id});break}
+ case 'localDiplomacy':{const [n,m]=localPolities(),rel=localRelation(n,m);rel.trust=70;rel.tension=65;offer(e.type,'행성 간 외교 위기',withKoreanParticle(n.name,'과/와')+' '+m.name+' 사이에서 영토 및 이해관계의 충돌이 심화되었습니다.\n\n신뢰도: '+rel.trust+'/100\n긴장도: '+rel.tension+'/100\n현재 협정: '+rel.treaty,[['trade','교역 및 문화 교류'],['negotiate','평화 협상'],['alliance','상호 방위 동맹 체결'],['neutral','관계 유지'],['pressure','강경 대응'],['war','전쟁 개시']],{a:n.id,b:m.id});break}
+ case 'localFealty':{const n=localPolities()[0],v=s.warriors[2];s.royalDomains[n.id].rulerId=w.id;offer(e.type,e.title,withKoreanParticle(v.name,'이/가')+' '+n.name+'의 '+w.name+'에게 충성을 맹세하고자 합니다.\n수호성과 주군의 국가가 충돌할 경우 이 맹세가 참전 진영에 영향을 줍니다.',[['pledge','충성 맹세'],['no','맹세하지 않음']],{warriorId:v.id,lordId:w.id,polityId:n.id,loyalty:85});break}
+ case 'repair':{const v=newArt(w,'성좌급 전사');debugClearQueues();v.alive=false;v.hp=0;offer('repair',e.title,v.name+'의 '+withKoreanParticle(artWarriorLabel(v),'이/가')+' 보존되어 있습니다.\n공용 에너지 150 필요',[['yes','복원'],['no','보류']],{id:v.id});break}
  case 'crisis':debugEnsureCrystal(w);s.starLost=true;checkEnd();break;
  case 'destructiveRevolt':s.warriors.slice(1).forEach(v=>{v.alive=false;v.hp=0});beginDestructiveRevolt(w);break;
  case 'battle':
