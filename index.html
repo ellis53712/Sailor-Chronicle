@@ -167,7 +167,7 @@ button.naming-toast-focus-hint:hover,button.naming-toast-focus-hint:focus-visibl
 <section class="panel"><details id="bgmSettings"><summary>배경 음악 설정 · BGM</summary><div class="row" style="margin-top:10px;flex-wrap:wrap"><button id="bgmToggle" type="button" aria-pressed="false">BGM 켜기</button><label>음량 <input id="bgmVolume" type="range" min="0" max="100" value="40" aria-label="배경 음악 음량"></label><span id="bgmVolumeText">40%</span></div><small id="bgmStatus" style="display:block;margin-top:6px" aria-live="polite">첫 화면 조작 후 BGM이 시작됩니다.</small></details></section><div id="game" hidden><section class="panel"><div class="row between"><div><div id="system" class="eyebrow"></div><div class="age" id="age"></div><small id="era"></small></div><div id="status" class="status" aria-live="polite"></div></div><div class="controls" style="margin-top:14px"><button id="play" class="primary">▶ 진행</button><button id="pause">Ⅱ 일시정지</button><select id="speed" aria-label="배속"><option value="1">1배속</option><option value="2">2배속</option><option value="5">5배속</option><option value="10">10배속</option><option value="100">100배속</option></select><button id="next">다음 사건</button><button id="nextChoice">다음 선택지</button><input id="target" type="number" min="0" step="1" placeholder="목표 연령 (년)" style="width:150px"><button id="until">지정 시점까지</button></div><small id="rate"></small></section>
 <section id="choice" class="panel choice" hidden aria-live="polite"><div class="eyebrow">자동 일시정지 · DECISION</div><h2 id="choiceTitle"></h2><p id="choiceText"></p><div id="battleFormation" hidden></div><div id="options"></div></section>
 <div class="layout"><div><section class="panel"><div class="row between"><h2>행성계 관측</h2><div class="row sky-controls"><button id="skyMinus" type="button" aria-label="축소">−</button><button id="skyReset" type="button" aria-label="확대 초기화">100%</button><button id="skyPlus" type="button" aria-label="확대">+</button></div></div><small class="sky-hint">목록 이름과 관측 천체를 눌러 서로 이동 · 확대 후 드래그 · 관측 전 회색</small><svg id="sky" viewBox="0 0 560 310" role="img" aria-label="성계 궤도 개념도"></svg><div id="skyTooltip" role="tooltip" hidden></div><small class="sky-hint">● 행성　◇ 왜행성　● 위성　▪ 소행성　☄ 혜성 · 궤도 개념도</small><div id="stars" class="scroll"></div><div id="planets" class="scroll"></div><div id="minorBodies"><details class="celestial-count-section" id="minor-section-dwarf"><summary id="minor-summary-dwarf">왜행성</summary><div id="minor-list-dwarf" class="scroll"></div></details><details class="celestial-count-section" id="minor-section-largeMoon"><summary id="minor-summary-largeMoon">대형 위성</summary><div id="minor-list-largeMoon" class="scroll"></div></details><details class="celestial-count-section" id="minor-section-smallMoon"><summary id="minor-summary-smallMoon">소형 위성</summary><div id="minor-list-smallMoon" class="scroll"></div></details><details class="celestial-count-section" id="minor-section-asteroid"><summary id="minor-summary-asteroid">소행성</summary><div id="minor-list-asteroid" class="scroll"></div></details><details class="celestial-count-section" id="minor-section-comet"><summary id="minor-summary-comet">혜성</summary><div id="minor-list-comet" class="scroll"></div></details><details class="celestial-count-section" id="lostBodySection"><summary id="lostBodySummary">소실 천체 기록</summary><small id="lostBodyCount" class="celestial-count-line"></small><div id="lostBodies" class="scroll"></div></details><details class="celestial-count-section minor-notice-settings" id="minorNoticeSection"><summary>소형 천체 알림 설정</summary><div class="minor-notice-options"><label><input id="minorNoticeAll" type="checkbox" checked>전체</label><label><input id="minorNoticeDwarf" type="checkbox" checked>왜행성</label><label><input id="minorNoticeLargeMoon" type="checkbox" checked>대형 위성</label><label><input id="minorNoticeSmallMoon" type="checkbox" checked>소형 위성</label><label><input id="minorNoticeAsteroid" type="checkbox" checked>소행성</label><label><input id="minorNoticeComet" type="checkbox" checked>혜성</label></div><label class="minor-notice-position" for="minorNoticePosition">자동 팝업 위치 <select id="minorNoticePosition"><option value="auto">자동 (PC 오른쪽 하단 / 모바일 하단 중앙)</option><option value="bottom-right">오른쪽 하단</option><option value="bottom-center">하단 중앙</option><option value="bottom-left">왼쪽 하단</option><option value="top-right">오른쪽 상단</option><option value="top-center">상단 중앙</option><option value="top-left">왼쪽 상단</option></select></label><small class="muted">천체 유형별 일반 자동 알림을 켜거나 끕니다. 항성·행성과 전사가 탄생한 천체, 생명 행성의 위성, 생명체가 존재할 때의 주요 물리적 천문 사건 및 태양계 고정 사건은 설정과 관계없이 표시합니다.</small></details></div></section><section class="panel"><h2>성계 현황</h2><div id="stats" class="stats"></div><p class="muted">공용 에너지 비용은 성계 에너지에서 먼저 차감하고 부족분은 크리스탈 에너지에서 차감<br>인공 전사 및 외교 유지비는 성계 에너지만 사용</p><div id="details" class="notice"></div><section id="kingdomSection" hidden><h3>독자 왕국</h3><div id="kingdoms"></div></section><div id="crystalNames"></div><details class="equipment-record"><summary>전용 무기 및 도구</summary><div id="equipmentNames"></div></details></section></div><div><section class="panel"><div class="row between"><h2>세일러 전사</h2><small id="counts"></small></div><div id="warriors" class="scroll"></div></section><section class="panel"><h2>외교 및 보조 성계</h2><div id="allies"></div></section><section class="panel" id="localPoliticsSection" hidden><h2>성계 내 국가 관계</h2><div id="localPolitics" class="scroll"></div><details><summary>행성 간 전쟁 기록</summary><div id="localWarRecords" class="scroll"></div></details></section><section class="panel"><h2>외부 세력</h2><div id="foreign" class="scroll"></div><details><summary>접촉 세력 기록</summary><div id="factionCatalog" class="scroll"></div></details></section><section class="panel"><h2>연구 및 관리</h2><div class="controls"><button id="warriorTraining" hidden>전사 육성</button><button id="culture" hidden>문화 교류</button><button id="research" hidden>인공 전사 연구</button><button id="migration" hidden>행성 이주</button><button id="purify" hidden>정화</button><button id="time" hidden>시간 여행</button><button id="rebuild" hidden>세계 복원</button><button id="celestialRebuild" hidden>천체 재건</button></div><div id="operations" class="notice"></div><div id="branches" class="scroll"></div></section><details class="panel namebook"><summary>세계관 용어 사전</summary><p class="muted">세계관 개념과 게임 규칙을 설명합니다<br>검색 시 천체의 한글 이름·영문 창작 표기·연결 키워드도 함께 검색합니다</p><input id="nameSearch" type="search" placeholder="용어, 천체명, 영문 창작 표기, 키워드 검색" aria-label="세계관 용어 검색"><div id="namebook" class="scroll"></div></details><section class="panel"><h2>전투 기록</h2><div id="wars" class="scroll"></div></section><section class="panel"><div class="row between"><h2>우주 연대기</h2><small>최근 80개 표시</small></div><div id="history" class="scroll"></div></section></div></div></div>
-<dialog id="planetDialog" aria-labelledby="planetTitle" aria-describedby="planetText"><div class="eyebrow">천체 사건 · CELESTIAL EVENT</div><h2 id="planetTitle"></h2><div id="birthSeed" hidden></div><svg id="lossPreview" viewBox="0 0 560 310" role="img" aria-label="천체 소실 과정" hidden></svg><div id="planetText"></div><button id="planetConfirm" class="primary" autofocus>확인</button><button id="debugModalReturn" type="button" hidden>디버그 종료 · 원래 성계로</button></dialog><dialog id="debugEventDialog" class="birth-dialog" aria-labelledby="debugEventTitle"><div class="eyebrow" id="debugEventEyebrow"></div><h2 id="debugEventTitle"></h2><div id="debugBirthSeed" hidden></div><div id="debugEventText"></div><div id="debugEventChoices"></div><button id="debugConfirm" class="primary" type="button">확인</button></dialog><footer>비공식 팬 프로젝트 · 외부 이미지 미사용 · 성계 생성 시 Groq, Gemini 또는 선택적 OpenAI API 이용 · 브라우저 저장은 기기별로 유지됩니다<br>규칙 기반 시뮬레이션 v0.6.229 · Groq / Gemini / 선택적 OpenAI 키워드 생성 · 세부 확률 및 비용은 게임용 모형입니다</footer></main>
+<dialog id="planetDialog" aria-labelledby="planetTitle" aria-describedby="planetText"><div class="eyebrow">천체 사건 · CELESTIAL EVENT</div><h2 id="planetTitle"></h2><div id="birthSeed" hidden></div><svg id="lossPreview" viewBox="0 0 560 310" role="img" aria-label="천체 소실 과정" hidden></svg><div id="planetText"></div><button id="planetConfirm" class="primary" autofocus>확인</button><button id="debugModalReturn" type="button" hidden>디버그 종료 · 원래 성계로</button></dialog><dialog id="debugEventDialog" class="birth-dialog" aria-labelledby="debugEventTitle"><div class="eyebrow" id="debugEventEyebrow"></div><h2 id="debugEventTitle"></h2><div id="debugBirthSeed" hidden></div><div id="debugEventText"></div><div id="debugEventChoices"></div><button id="debugConfirm" class="primary" type="button">확인</button></dialog><footer>비공식 팬 프로젝트 · 외부 이미지 미사용 · 성계 생성 시 Groq, Gemini 또는 선택적 OpenAI API 이용 · 브라우저 저장은 기기별로 유지됩니다<br>규칙 기반 시뮬레이션 v0.6.230 · Groq / Gemini / 선택적 OpenAI 키워드 생성 · 세부 확률 및 비용은 게임용 모형입니다</footer></main>
 <script>
 'use strict';
 // v0.6.193: per-browser numeric probability profile, separate from saves and public defaults.
@@ -5572,26 +5572,69 @@ function equipmentNameIsBare(name,w,type){
  if(EQUIPMENT_TYPE_INDEX.has(concreteEquipmentType(name)))return false;
  return EQUIPMENT_BARE_NAME_KEYS.has(key)||key===equipmentNameKey(w?.concept)||key===equipmentNameKey(w?.attackAttribute)
 }
+// Culture-specific invented proper names: roots and endings stay in one naming tradition.
+// These combinations are creative names, not dictionary translations or historical artifacts.
+const EQUIPMENT_NAME_ENDINGS={
+ zh:[['비연','飛燕'],['현월','玄月'],['천휘','天輝'],['유성','流星'],['영화','靈華']],
+ ko:[['은월','銀月'],['비연','飛燕'],['성휘','星輝'],['청명','淸明'],['백야','白夜']],
+ ja:[['카게','影'],['츠키','月'],['호시','星'],['카스미','霞'],['하네','羽']],
+ gr:[['테리아','theria'],['리온','rion'],['네아','nea'],['아리아','aria']],
+ la:[['베라','vera'],['리움','rium'],['아리아','aria'],['벨라','bella']],
+ no:[['하임','heim'],['브란드','brand'],['발드','vald'],['룬','rún']],
+ eg:[['네프','nefer'],['세크','sekh'],['메트','met'],['아트','at']],
+ sa:[['테자스','tejas'],['키란','kiraṇa'],['라트나','ratna'],['바티','vatī']],
+ ga:[['란','lann'],['리아','ria'],['다르','dár'],['브란','bran']],
+ fa:[['자드','zād'],['샤','shāh'],['나즈','nāz'],['파르','farr']],
+ ar:[['아인','ʿayn'],['사파','ṣafā'],['자만','zamān'],['라일','layl']],
+ fr:[['벨','belle'],['에르','aire'],['도르','d’or'],['리안','liane']],
+ de:[['슈테른','stern'],['크로네','krone'],['하임','heim'],['슈타인','stein']],
+ es:[['벨라','bella'],['루나','luna'],['도라','dora'],['리아','ria']],
+ ru:[['미르','mir'],['슬라바','slava'],['베라','vera'],['라다','rada']]
+};
+function equipmentNameIsDescriptive(name,w,type){
+ const raw=plainEquipmentName(name).replace(/\s+\d+$/,'').trim();
+ const key=equipmentNameKey(raw);
+ if(equipmentNameIsBare(raw,w,type))return true;
+ const row=EQUIPMENT_CATALOG.find(r=>r.type===concreteEquipmentType(type));
+ const forms=[type,row?.type,row?.loan,row?.sino].filter(Boolean);
+ for(const form of forms){
+  if(!raw.endsWith(form))continue;
+  const prefix=raw.slice(0,-form.length).trim();
+  if(!prefix)continue;
+  if(/의$/.test(prefix))return true;
+  if(/[가-힣]$/.test(prefix)&&EQUIPMENT_BARE_NAME_KEYS.has(equipmentNameKey(prefix))&&Object.values(EQUIPMENT_MODIFIERS).flat().some(m=>m[2]===prefix))return true;
+ }
+ return false
+}
 function culturalEquipmentIdentity(w,row,attr,mod,used,culture){
  if(!culture)return null;
  const [id,label]=culture,semantic=equipmentSemantic(w,attr),choices=[];
- const add=(name,en,meaning,source=null)=>{if(name&&!equipmentNameIsBare(name,w,row.type)&&!choices.some(v=>v.name===name))choices.push({name,en,meaning,source})};
- // Use a complete Korean translation if the original-language item term is unavailable.
- const translated=(ko,native,meaning)=>{if(ko&&ko.length<=12)add(ko+'의 '+row.type,native+' · '+row.type,meaning+' (한국어 장비명)')};
+ const add=(name,en,meaning,source=null)=>{if(name&&(source||!equipmentNameIsDescriptive(name,w,row.type))&&!choices.some(v=>v.name===name))choices.push({name,en,meaning,source})};
+ const proper=(ko,native,meaning)=>{
+  if(!ko||!native)return;
+  const endings=EQUIPMENT_NAME_ENDINGS[id]||[];
+  const start=Math.floor(smallHash(w.id,'equipment-cultural-proper|'+id+'|'+ko)*endings.length);
+  for(let j=0;j<endings.length;j++){
+   const [ending,original]=endings[(start+j)%endings.length];
+   if(equipmentNameKey(ko)===equipmentNameKey(ending)||ko.endsWith(ending))continue;
+   add(ko+ending,native+' · '+original,meaning+'에서 영감을 얻은 창작 고유명')
+  }
+ };
  if(id==='zh'){
   const special={관우:['청룡','青龍'],장비:['흑룡','黑龍'],조조:['천위','天威'],제갈량:['와룡','臥龍'],조운:['백룡','白龍'],여포:['비장','飛將'],유비:['인덕','仁德'],손권:['벽해','碧海']}[w.concept];
   if(w.concept==='제갈량'&&row.type==='전투 부채')add('와룡선','臥龍扇','제갈량의 와룡이라는 별칭을 모티브로 한 창작 부채 이름');
   const symbols=[...(special?[special]:[]),[mod[2],mod[3]],['천명','天命'],['성휘','星輝'],['현광','玄光'],['영월','靈月'],['운룡','雲龍'],['벽옥','碧玉'],['태허','太虛'],['진성','辰星']];
-  for(const [ko,han] of symbols){const meaning=ko+'의 상징을 반영한 '+row.type+'의 창작 명칭';if(row.sino&&row.han)add(ko+row.sino,han+row.han,meaning);else translated(ko,han,meaning)}
+  if(special&&row.sino&&row.han)add(special[0]+row.sino,special[1]+row.han,special[0]+'의 상징을 반영한 창작 장비명');
+  for(const [ko,han] of symbols)proper(ko,han,ko+'의 상징')
  }else if(id==='ja'){
   const exact=/^(?:와다츠미|와타츠미|오와다츠미|오와타츠미|watatsumi|綿津見)$/i.test(w.concept||'');
   if(exact&&['오브','수정구','치유 수정'].includes(row.type))add('시오미츠타마','塩盈珠','조수를 차오르게 하는 일본 신화의 보주에서 이름을 따왔다','https://kotobank.jp/word/潮満つ珠-516971');
   const word=EQUIPMENT_JAPANESE_WORDS[semantic]||EQUIPMENT_JAPANESE_WORDS.sky,type=EQUIPMENT_JAPANESE_TYPES[row.type];
   if(exact&&type)add('와다츠미노 '+type[0],'綿津見の'+type[1],'바다의 신 와다츠미를 모티브로 지은 '+row.type+'의 창작 명칭');
-  for(const [ko,native,meaning] of [...word,...EQUIPMENT_JAPANESE_WORDS.sky,...EQUIPMENT_JAPANESE_WORDS.light,...EQUIPMENT_JAPANESE_WORDS.water]){const lore=withKoreanParticle(meaning,'을/를')+' 모티브로 한 창작 장비명';if(type)add(ko+'노 '+type[0],native+'の'+type[1],lore);else translated(meaning,native,lore)}
+  for(const [ko,native,meaning] of [...word,...EQUIPMENT_JAPANESE_WORDS.sky,...EQUIPMENT_JAPANESE_WORDS.light,...EQUIPMENT_JAPANESE_WORDS.water])proper(ko,native,meaning)
  }else {
   const words=EQUIPMENT_CULTURE_WORDS[id]||[],preferred=words.filter(x=>x[0]===semantic);
-  for(const [,ko,native,meaning] of [...preferred,...words.filter(x=>x[0]!==semantic)]){const lore=withKoreanParticle(meaning,'을/를')+' 뜻하는 표현에서 따온 창작 장비명';if(id==='ko')add(ko+' '+row.type,native+' '+row.type,lore);else translated(meaning,native,lore)}
+  for(const [,ko,native,meaning] of [...preferred,...words.filter(x=>x[0]!==semantic)])proper(ko,native,meaning)
  }
  const selected=choices.find(v=>!used.has(v.name))||choices[0];if(!selected)return null;
  let {name,en,meaning,source}=selected;
@@ -5611,7 +5654,7 @@ function createPersonalEquipmentIdentity(w,previous=null,forcedType=null){
  let name='',en='',meaning='';
  if(form==='sino'){name=mod[2]+row.sino;en=mod[3]+row.han;meaning=mod[2]+'의 이미지와 '+row.type+'의 결합'}
  else if(form==='loan'){name=mod[0]+' '+row.loan;en=mod[1]+' '+row.en;meaning=mod[2]+'의 이미지와 '+row.type+'의 결합'}
- if(form==='proper'||used.has(name)||equipmentNameIsBare(name,w,type)){
+ if(form==='proper'||used.has(name)||equipmentNameIsDescriptive(name,w,type)){
   form='proper';
   const n=EQUIPMENT_PROPER_PREFIX.length*EQUIPMENT_PROPER_SUFFIX.length,base=Math.floor(smallHash(w.id,'equipment-proper-v2')*n);
   for(let i=0;i<n;i++){const index=(base+i)%n,a=EQUIPMENT_PROPER_PREFIX[Math.floor(index/EQUIPMENT_PROPER_SUFFIX.length)],b=EQUIPMENT_PROPER_SUFFIX[index%EQUIPMENT_PROPER_SUFFIX.length];name=a[0]+b[0];en=a[1]+b[1];if(!used.has(name))break}
@@ -5626,7 +5669,7 @@ function migratePersonalEquipmentNames(){
   const e=w.equipment;if(!e)continue;
   if(e.name){const name=plainEquipmentName(e.name);if(name)e.name=name}
   if(e.canonical||s.solarEasterEgg)continue;
-  if(equipmentNameIsBare(e.name,w,e.type)&&!e.nameSource){
+  if(!e.nameSource&&(equipmentNameIsDescriptive(e.name,w,e.type)||String(e.lore||'').includes('(한국어 장비명)'))){
    const {nameSource,culture,...previous}=e;
    w.equipment=enrichPersonalEquipment(w,createPersonalEquipmentIdentity(w,previous,concreteEquipmentType(e.type)));
    continue
