@@ -168,7 +168,7 @@ button.naming-toast-focus-hint:hover,button.naming-toast-focus-hint:focus-visibl
 <section class="panel"><details id="bgmSettings"><summary>배경 음악 설정 · BGM</summary><div class="row" style="margin-top:10px;flex-wrap:wrap"><button id="bgmToggle" type="button" aria-pressed="false">BGM 켜기</button><label>음량 <input id="bgmVolume" type="range" min="0" max="100" value="40" aria-label="배경 음악 음량"></label><span id="bgmVolumeText">40%</span></div><small id="bgmStatus" style="display:block;margin-top:6px" aria-live="polite">첫 화면 조작 후 BGM이 시작됩니다.</small></details></section><div id="game" hidden><section class="panel"><div class="row between"><div><div id="system" class="eyebrow"></div><div class="age" id="age"></div><small id="era"></small></div><div id="status" class="status" aria-live="polite"></div></div><div class="controls" style="margin-top:14px"><button id="play" class="primary">▶ 진행</button><button id="pause">Ⅱ 일시정지</button><select id="speed" aria-label="배속"><option value="1">1배속</option><option value="2">2배속</option><option value="5">5배속</option><option value="10">10배속</option><option value="100">100배속</option></select><button id="next">다음 사건</button><button id="nextChoice">다음 선택지</button><input id="target" type="number" min="0" step="1" placeholder="목표 연령 (년)" style="width:150px"><button id="until">지정 시점까지</button></div><small id="rate"></small></section>
 <section id="choice" class="panel choice" hidden aria-live="polite"><div class="eyebrow">자동 일시정지 · DECISION</div><h2 id="choiceTitle"></h2><p id="choiceText"></p><div id="battleFormation" hidden></div><div id="options"></div></section>
 <div class="layout"><div><section class="panel"><div class="row between"><h2>행성계 관측</h2><div class="row sky-controls"><button id="skyMinus" type="button" aria-label="축소">−</button><button id="skyReset" type="button" aria-label="확대 초기화">100%</button><button id="skyPlus" type="button" aria-label="확대">+</button></div></div><small class="sky-hint">목록 이름과 관측 천체를 눌러 서로 이동 · 확대 후 드래그 · 관측 전 회색</small><svg id="sky" viewBox="0 0 560 310" role="img" aria-label="성계 궤도 개념도"></svg><div id="skyTooltip" role="tooltip" hidden></div><small class="sky-hint">● 행성　◇ 왜행성　● 위성　▪ 소행성　☄ 혜성 · 궤도 개념도</small><div id="stars" class="scroll"></div><div id="planets" class="scroll"></div><div id="minorBodies"><details class="celestial-count-section" id="minor-section-dwarf"><summary id="minor-summary-dwarf">왜행성</summary><div id="minor-list-dwarf" class="scroll"></div></details><details class="celestial-count-section" id="minor-section-largeMoon"><summary id="minor-summary-largeMoon">대형 위성</summary><div id="minor-list-largeMoon" class="scroll"></div></details><details class="celestial-count-section" id="minor-section-smallMoon"><summary id="minor-summary-smallMoon">소형 위성</summary><div id="minor-list-smallMoon" class="scroll"></div></details><details class="celestial-count-section" id="minor-section-asteroid"><summary id="minor-summary-asteroid">소행성</summary><div id="minor-list-asteroid" class="scroll"></div></details><details class="celestial-count-section" id="minor-section-comet"><summary id="minor-summary-comet">혜성</summary><div id="minor-list-comet" class="scroll"></div></details><details class="celestial-count-section" id="lostBodySection"><summary id="lostBodySummary">소실 천체 기록</summary><small id="lostBodyCount" class="celestial-count-line"></small><div id="lostBodies" class="scroll"></div></details><details class="celestial-count-section minor-notice-settings" id="minorNoticeSection"><summary>소형 천체 알림 설정</summary><div class="minor-notice-options"><label><input id="minorNoticeAll" type="checkbox" checked>전체</label><label><input id="minorNoticeDwarf" type="checkbox" checked>왜행성</label><label><input id="minorNoticeLargeMoon" type="checkbox" checked>대형 위성</label><label><input id="minorNoticeSmallMoon" type="checkbox" checked>소형 위성</label><label><input id="minorNoticeAsteroid" type="checkbox" checked>소행성</label><label><input id="minorNoticeComet" type="checkbox" checked>혜성</label></div><label class="minor-notice-position" for="minorNoticePosition">자동 팝업 위치 <select id="minorNoticePosition"><option value="auto">자동 (PC 오른쪽 하단 / 모바일 하단 중앙)</option><option value="bottom-right">오른쪽 하단</option><option value="bottom-center">하단 중앙</option><option value="bottom-left">왼쪽 하단</option><option value="top-right">오른쪽 상단</option><option value="top-center">상단 중앙</option><option value="top-left">왼쪽 상단</option></select></label><small class="muted">천체 유형별 일반 자동 알림을 켜거나 끕니다. 항성·행성과 전사가 탄생한 천체, 생명 행성의 위성, 생명체가 존재할 때의 주요 물리적 천문 사건 및 태양계 고정 사건은 설정과 관계없이 표시합니다.</small></details></div></section><section class="panel"><h2>성계 현황</h2><div id="stats" class="stats"></div><p class="muted">공용 에너지 비용은 성계 에너지에서 먼저 차감하고 부족분은 크리스탈 에너지에서 차감<br>인공 전사 및 외교 유지비는 성계 에너지만 사용</p><div id="details" class="notice"></div><section id="kingdomSection" hidden><h3>독자 왕국</h3><div id="kingdoms"></div></section><div id="crystalNames"></div><details class="equipment-record"><summary>전용 무기 및 도구</summary><div id="equipmentNames"></div></details></section></div><div><section class="panel"><div class="row between"><h2>세일러 전사</h2><small id="counts"></small></div><div id="warriors" class="scroll"></div></section><section class="panel"><h2>외교 및 보조 성계</h2><div id="allies"></div></section><section class="panel" id="localPoliticsSection" hidden><h2>성계 내 국가 관계</h2><div id="localPolitics" class="scroll"></div><details><summary>행성 간 전쟁 기록</summary><div id="localWarRecords" class="scroll"></div></details></section><section class="panel"><h2>외부 세력</h2><div id="foreign" class="scroll"></div><details><summary>접촉 세력 기록</summary><div id="factionCatalog" class="scroll"></div></details></section><section class="panel"><h2>연구 및 관리</h2><div class="controls"><button id="warriorTraining" hidden>전사 육성</button><button id="culture" hidden>문화 교류</button><button id="research" hidden>인공 전사 연구</button><button id="migration" hidden>행성 이주</button><button id="purify" hidden>정화</button><button id="time" hidden>시간 여행</button><button id="rebuild" hidden>세계 복원</button><button id="celestialRebuild" hidden>천체 재건</button></div><div id="operations" class="notice"></div><div id="branches" class="scroll"></div></section><details class="panel namebook"><summary>세계관 용어 사전</summary><p class="muted">세계관 개념과 게임 규칙을 설명합니다<br>검색 시 천체의 한글 이름·영문 창작 표기·연결 키워드도 함께 검색합니다</p><p><a href="probability-editor.html#glossaryEditor" target="_blank" rel="noopener">세계관 용어 사전 편집 ↗</a></p><input id="nameSearch" type="search" placeholder="용어, 천체명, 영문 창작 표기, 키워드 검색" aria-label="세계관 용어 검색"><div id="namebook" class="scroll"></div></details><section class="panel"><h2>전투 기록</h2><div id="wars" class="scroll"></div></section><section class="panel"><div class="row between"><h2>우주 연대기</h2><small>항목 선택 · 사건 다시 보기</small></div><div id="history" class="scroll"></div><button id="historyMore" type="button" hidden>이전 기록 더 보기</button></section></div></div></div>
-<dialog id="planetDialog" aria-labelledby="planetTitle" aria-describedby="planetText"><div class="eyebrow">천체 사건 · CELESTIAL EVENT</div><h2 id="planetTitle"></h2><div id="birthSeed" hidden></div><svg id="lossPreview" viewBox="0 0 560 310" role="img" aria-label="천체 소실 과정" hidden></svg><div id="planetText"></div><button id="planetConfirm" class="primary" autofocus>확인</button><button id="debugModalReturn" type="button" hidden>디버그 종료 · 원래 성계로</button></dialog><dialog id="historyReplayDialog" aria-labelledby="historyReplayTitle" aria-describedby="historyReplayBody"><div class="eyebrow" id="historyReplayCategory">우주 연대기</div><h2 id="historyReplayTitle"></h2><div id="historyReplayAge"></div><div id="historyReplayBody"></div><div id="historyReplayOptions"></div><button id="historyReplayClose" type="button" class="primary" autofocus>닫기</button></dialog><dialog id="debugEventDialog" class="birth-dialog" aria-labelledby="debugEventTitle"><div class="eyebrow" id="debugEventEyebrow"></div><h2 id="debugEventTitle"></h2><div id="debugBirthSeed" hidden></div><div id="debugEventText"></div><div id="debugEventChoices"></div><button id="debugConfirm" class="primary" type="button">확인</button></dialog><footer>비공식 팬 프로젝트 · 외부 이미지 미사용 · 성계 생성 시 Groq, Gemini 또는 선택적 OpenAI API 이용 · 브라우저 저장은 기기별로 유지됩니다<br>규칙 기반 시뮬레이션 v0.6.269 · Groq / Gemini / 선택적 OpenAI 키워드 생성 · 세부 확률 및 비용은 게임용 모형입니다</footer></main>
+<dialog id="planetDialog" aria-labelledby="planetTitle" aria-describedby="planetText"><div class="eyebrow">천체 사건 · CELESTIAL EVENT</div><h2 id="planetTitle"></h2><div id="birthSeed" hidden></div><svg id="lossPreview" viewBox="0 0 560 310" role="img" aria-label="천체 소실 과정" hidden></svg><div id="planetText"></div><button id="planetConfirm" class="primary" autofocus>확인</button><button id="debugModalReturn" type="button" hidden>디버그 종료 · 원래 성계로</button></dialog><dialog id="historyReplayDialog" aria-labelledby="historyReplayTitle" aria-describedby="historyReplayBody"><div class="eyebrow" id="historyReplayCategory">우주 연대기</div><h2 id="historyReplayTitle"></h2><div id="historyReplayAge"></div><div id="historyReplayBody"></div><div id="historyReplayOptions"></div><button id="historyReplayClose" type="button" class="primary" autofocus>닫기</button></dialog><dialog id="debugEventDialog" class="birth-dialog" aria-labelledby="debugEventTitle"><div class="eyebrow" id="debugEventEyebrow"></div><h2 id="debugEventTitle"></h2><div id="debugBirthSeed" hidden></div><div id="debugEventText"></div><div id="debugEventChoices"></div><button id="debugConfirm" class="primary" type="button">확인</button></dialog><footer>비공식 팬 프로젝트 · 외부 이미지 미사용 · 성계 생성 시 Groq, Gemini 또는 선택적 OpenAI API 이용 · 브라우저 저장은 기기별로 유지됩니다<br>규칙 기반 시뮬레이션 v0.6.270 · Groq / Gemini / 선택적 OpenAI 키워드 생성 · 세부 확률 및 비용은 게임용 모형입니다</footer></main>
 <script>
 'use strict';
 // v0.6.193: per-browser numeric probability profile, separate from saves and public defaults.
@@ -2909,24 +2909,8 @@ function celestialColorLabel(b){
  const row=!s.solarEasterEgg&&colorTheme(s.theme)?colorConceptRow(b.concept):null;
  return row&&row[2].toLowerCase()===warriorHex(b.color)?row[0]:colorInfo(b.color).ko
 }
-function alignColorConcept(b){
- if(s.solarEasterEgg||!colorTheme(s.theme)||!Number.isFinite(b.namedAt))return false;
- let row=colorConceptRow(b.concept);
- if(!row&&pureColorTheme(s.theme)&&!b.concept)row=colorConceptRow(observedColorKeyword(b.color));
- if(!row)return false;
- const old=b.concept,hex=row[2].toLowerCase(),changed=old!==row[0]||warriorHex(b.color)!==hex;
- b.concept=row[0];b.color=hex;
- if(b.parent){const m=moonSlot(b);m.moonConcept=b.concept;m.moonColor=hex;m.moonColorAssigned=true}else b.colorAssigned=true;
- for(const w of s.warriors){if(w.artificial||w.foreign||w.nonSailor||!(w.bodyId?w.bodyId===b.id:w.body===b.name))continue;
-  w.color=hex;if(w.concept===old||pureColorTheme(s.theme))w.concept=b.concept;
- }
- return changed
-}
-function migrateColorConceptAlignment(){
- if(s.solarEasterEgg||!colorTheme(s.theme)||s.colorConceptAlignmentVersion===1)return;
- for(const b of [...s.stars,...s.planets,...smallBodies()])if(alignColorConcept(b))recordCulturalInterpretation(b);
- s.colorConceptAlignmentVersion=1
-}
+// v0.6.270: naming never overwrites established physical colors.
+function migrateColorConceptAlignment(){s.colorConceptAlignmentVersion=1}
 function themeParts(theme){return String(theme||'').normalize('NFKC').trim().replace(/\s*(?:테마|성계|theme|system)$/i,'').split(/\s*(?:[·,\/＋+&]|\s+(?:및|그리고|and)\s+|(?<=[가-힣])(?:과|와)\s+)\s*/i).filter(Boolean)}
 function colorTheme(theme){return themeParts(theme).some(t=>/^(?:색|색채|색깔|색상|색상명|컬러|colors?|colours?)$/i.test(t))}
 function strictThemePool(theme){const parts=themeParts(theme);const pools=parts.map(singleThemePool);return parts.length&&pools.every(Boolean)?[...new Set(pools.flat())]:null}
@@ -3175,34 +3159,7 @@ function flowerColorMatches(value,hex){
  }
  return true
 }
-function alignFlowerConcept(b){
- if(s.solarEasterEgg||!flowerTheme(s.theme)||!Number.isFinite(b.namedAt)||!flowerHues(b.concept))return false;
- const old=warriorHex(b.color),used=occupiedCelestialColors(b.id);
- let hex=old;
- if(!flowerColorMatches(b.concept,old)){
-  const pool=WARRIOR_COLORS.map(r=>r[2].toLowerCase()).filter(v=>flowerColorMatches(b.concept,v)).sort((a,b)=>planetColorDistance(old,a)-planetColorDistance(old,b));
-  hex=pool.find(v=>!used.has(v));
-  if(!hex){
-   outer:for(const base of pool){
-    const rgb=[1,3,5].map(i=>parseInt(base.slice(i,i+2),16));
-    for(let d=1;d<=24;d++)for(let j=0;j<3;j++)for(const sign of [-1,1]){
-     const v='#'+rgb.map((x,k)=>Math.max(0,Math.min(255,x+(k===j?sign*d:0))).toString(16).padStart(2,'0')).join('');
-     if(!used.has(v)&&flowerColorMatches(b.concept,v)){hex=v;break outer}
-    }
-   }
-  }
-  hex=hex||pool[0]||old;
- }
- b.color=hex;
- if(b.parent){const m=moonSlot(b);m.moonColor=hex;m.moonColorAssigned=true}else b.colorAssigned=true;
- for(const w of s.warriors)if(!w.artificial&&!w.foreign&&!w.nonSailor&&(w.bodyId?w.bodyId===b.id:w.body===b.name))w.color=hex;
- return old!==hex
-}
-function migrateFlowerColorAlignment(){
- if(s.solarEasterEgg||!flowerTheme(s.theme)||s.flowerColorAlignmentVersion===1)return;
- for(const b of [...s.stars,...s.planets,...smallBodies()])if(alignFlowerConcept(b))recordCulturalInterpretation(b);
- s.flowerColorAlignmentVersion=1
-}
+function migrateFlowerColorAlignment(){s.flowerColorAlignmentVersion=1}
 // Emotion symbolism is a design convention, not a universal psychological law.
 const EMOTION_COLOR_PALETTES=[["열정|Passion",["크림슨","스칼렛","카디널 레드","알리자린","버밀리언","카민","퍼시몬","루비 레드","딥 알리자린","번트 오렌지"]],["분노|화|Anger|Rage|격노",["파이어브릭","루비 레드","버건디","마룬","딥 루비 레드","베네치안 레드","카민","옥스블러드"]],["사랑|애정|Love|Affection",["로즈 핑크","로즈 레드","체리 레드","프렌치 로즈","블러시","카네이션 핑크","라즈베리","페일 핑크"]],["기쁨|환희|Joy|Delight|Ecstasy|황홀|Euphoria",["골든 옐로","선플라워 옐로","레몬 옐로","카나리아 옐로","앰버","마리골드","오렌지"]],["행복|Happiness|Bliss",["샴페인 골드","골든 옐로","페일 레몬 옐로","피치","허니","카나리아 옐로","페일 마리골드"]],["슬픔|비애|Sadness|Sorrow|우울",["스틸 블루","데님","딥 스틸 블루","프러시안 블루","페인즈 그레이","슬레이트 그레이","더스티 미드나이트 블루"]],["실망|낙담|Disappointment|좌절|Frustration",["딤 그레이","페인즈 그레이","슬레이트 그레이","라벤더 그레이","더스티 실버","페일 차콜"]],["공포|두려움|Fear|Terror|경악",["인디고","딥 인디고","제트 블랙","차콜","다크 오키드","미드나이트 블루","딥 레베카 퍼플"]],["불안|초조|Anxiety|Nervousness|걱정|염려|Worry|Concern",["더스티 라벤더","모브","딥 라일락","스모크","슬레이트 그레이","페인즈 그레이"]],["희망|Hope",["스프링 그린","민트 그린","제이드 그린","에메랄드","골든 옐로","스카이 블루","셀라돈"]],["평온|평온함|고요|Serenity|Calm|평화|Peace|안도|안도감|Relief",["파우더 블루","페일 스카이 블루","페일 민트 그린","셀라돈","아이스 블루","펄 화이트","페일 아쿠아마린"]],["질투|Jealousy|시기|부러움|Envy",["올리브 그린","포레스트 그린","헌터 그린","모스 그린","딥 올리브 그린","말라카이트"]],["혐오|역겨움|Disgust|증오|혐오감|Hatred|Hate",["헌터 그린","올리브 그린","딥 오커","마룬","옥스블러드","에보니","딥 와인 레드"]],["절망|Despair|무기력|Apathy|Listlessness",["차콜","그라파이트","오닉스 블랙","블랙","건메탈","딤 그레이"]],["외로움|고독|Loneliness|Solitude|그리움|갈망|Longing|Yearning|향수|Nostalgia",["더스티 페리윙클","더스티 위스테리아","라벤더 그레이","세피아","더스티 로즈","페일 모카","딥 콘플라워 블루"]],["수치심|수치|Shame|수줍음|부끄러움|Shyness|당혹감|당황|Embarrassment",["블러시","페일 블러시","발레 핑크","더스티 로즈","페일 크림슨","산호 핑크"]],["죄책감|Guilt|후회|Regret|Remorse",["토프","더스티 마룬","딥 와인 레드","슬레이트 그레이","딤 그레이","더스티 라벤더"]],["놀람|Surprise|Astonishment|흥분|Excitement|설렘|기대감|Anticipation",["탠저린","앰버","오렌지","캐롯 오렌지","핫 핑크","샤르트뢰즈","펌프킨"]],["만족|만족감|Satisfaction|Contentment|감사|고마움|Gratitude",["허니","애프리콧","피치","샴페인 골드","세이지 그린","셀라돈"]],["신뢰|Trust|공감|Empathy|연민|동정|Compassion|Pity",["틸","아쿠아마린","스틸 블루","세이지 그린","티파니 블루","라벤더","더스티 로즈"]],["용기|Courage|자부심|긍지|Pride",["카디널 레드","골든로드","버밀리언","로열 블루","퍼플","브론즈"]],["경외|경외감|Awe|호기심|Curiosity|감탄|Admiration|감동|Moved|Emotion|동경|Aspiration",["아메시스트","바이올렛","아이리스","골든로드","페리윙클","애저"]],["짜증|Irritation|Annoyance|혼란|Confusion|권태|지루함|Boredom|Ennui",["머스터드","더스티 탠저린","스모크","토프","더스티 라일락","딤 그레이"]],["고통|Pain|Suffering|쾌락|Pleasure|욕망|Desire",["딥 카디널 레드","와인 레드","크림슨","프렌치 로즈","퍼플","라즈베리"]],["용서|Forgiveness",["펄 화이트","아이보리","페일 민트 그린","페일 스카이 블루","라벤더"]]];
 function emotionTheme(theme){return themeParts(theme).some(t=>/^(?:감정|감정들|정서|감정의 종류|감정 종류|인간의 감정|인간 감정|희로애락|희노애락|emotions?|feelings?|human emotions?)$/i.test(t))}
@@ -3302,39 +3259,7 @@ function keywordColorPool(value,theme=s.theme){
  const affinity=Object.keys(KEYWORD_AFFINITY_COLORS).filter(k=>(CELESTIAL_KEYWORD_AFFINITIES[k]||'').split('|').some(v=>minorConceptKey(v)===key));
  return resolve(affinity.flatMap(k=>KEYWORD_AFFINITY_COLORS[k]))
 }
-function alignKeywordConcept(b){
- if(s.solarEasterEgg||!Number.isFinite(b.namedAt)||b.lost)return false;
- const theme=b.theme||s.theme;
- if(namedMotifTheme(theme)&&!characterColorPool(b.concept,theme).length)return false;
- if(colorTheme(theme)&&colorConceptRow(b.concept))return false; // exact color keywords already handled
- const pool=keywordColorPool(b.concept,theme);if(!pool.length)return false;
- const old=warriorHex(b.color),used=occupiedCelestialColors(b.id);
- let hex=old;
- if(!pool.includes(old)||used.has(old)){
-  const free=pool.filter(v=>!used.has(v));
-  // Keep a named palette shade wherever possible; select deterministically, no RNG changes.
-  hex=free.length?free[Math.floor(smallHash(b.id,'semantic-color|'+b.concept)*free.length)]:null;
-  if(!hex){
-   outer:for(const base of pool){
-    const rgb=[1,3,5].map(i=>parseInt(base.slice(i,i+2),16));
-    for(let d=1;d<=24;d++)for(const sign of [-1,1]){
-     const v='#'+rgb.map(x=>Math.max(0,Math.min(255,x+sign*d)).toString(16).padStart(2,'0')).join('');
-     if(!used.has(v)&&(!flowerHues(b.concept)||!flowerTheme(theme)||flowerColorMatches(b.concept,v))){hex=v;break outer}
-    }
-   }
-  }
-  hex=hex||pool[0]
- }
- b.color=hex;if(b.parent){const m=moonSlot(b);m.moonColor=hex;m.moonColorAssigned=true}else b.colorAssigned=true;
- for(const w of s.warriors)if(!w.artificial&&!w.foreign&&!w.nonSailor&&(w.bodyId?w.bodyId===b.id:w.body===b.name))w.color=hex;
- return old!==hex
-}
-function migrateKeywordColorAlignment(){
- if(s.solarEasterEgg||s.keywordColorAlignmentVersion===3)return;
- const legacy=(s.keywordColorAlignmentVersion||0)>=1;
- for(const b of [...s.stars,...s.planets,...smallBodies()])if((!legacy||characterColorPool(b.concept,b.theme||s.theme).length)&&alignKeywordConcept(b))recordCulturalInterpretation(b);
- s.keywordColorAlignmentVersion=3
-}
+function migrateKeywordColorAlignment(){s.keywordColorAlignmentVersion=3}
 function pureColorTheme(theme){const parts=themeParts(theme);return parts.length>0&&parts.every(t=>colorTheme(t))}
 
 function normalizeCharacterImportance(rows,concepts){
@@ -3455,6 +3380,21 @@ function moonMotifRelated(b,value){
  return (s.aiMoonMotifRelations||[]).some(row=>row&&typeof row.a==='string'&&typeof row.b==='string'&&(key(row.a)===a&&key(row.b)===z||key(row.b)===a&&key(row.a)===z))
 }
 
+function existingCelestialColorRank(b,value,theme){
+ const hex=warriorHex(b.color),row=colorTheme(theme)?colorConceptRow(value):null;
+ const colors=row?[row[2]]:keywordColorPool(value,theme);
+ const distance=colors.length?Math.min(...colors.map(v=>planetColorDistance(hex,v))):Infinity;
+ if(flowerHues(value)&&flowerTheme(theme))return {band:flowerColorMatches(value,hex)?2:0,distance};
+ if(!colors.length)return {band:1,distance};
+ return {band:distance<=18000?2:distance<=55000?1:0,distance}
+}
+function preferExistingCelestialColors(b,candidates,theme){
+ if(!candidates.length||!/^#[0-9a-f]{6}$/i.test(b.color||''))return candidates;
+ const rows=candidates.map(value=>({value,...existingCelestialColorRank(b,value,theme)})),best=Math.max(...rows.map(r=>r.band));
+ let eligible=rows.filter(r=>r.band===best);
+ if(best===2){const distance=Math.min(...eligible.map(r=>r.distance));if(Number.isFinite(distance))eligible=eligible.filter(r=>r.distance<=distance+4000)}
+ return eligible.map(r=>r.value)
+}
 function formCulturalConcept(b,used){
  const exactColor=/^#[0-9a-f]{6}$/i.test(b.color||'')?observedColorKeyword(b.color):'';
  let pool=themedConceptPool();
@@ -3470,7 +3410,8 @@ function formCulturalConcept(b,used){
  }
  if(!value&&free.length){
   const colorMatches=free.filter(value=>explicitMotifColorMatch(b,value)===true),compatible=free.filter(value=>explicitMotifColorMatch(b,value)!==false);
-   const candidates=colorMatches.length?colorMatches:compatible.length?compatible:free;
+   const eligible=colorMatches.length?colorMatches:compatible.length?compatible:free;
+   const candidates=preferExistingCelestialColors(b,eligible,b.theme||s.theme);
    const related=candidates.filter(v=>moonMotifRelated(b,v));
     const priorityCandidates=related.length?related:(prioritizePersonMotifs(b,candidates)||candidates);
    const ranked=priorityCandidates.map(value=>({value,score:celestialKeywordEvidence(b,value).reduce((n,f)=>n+f.weight,0)+(colorTheme(s.theme)&&value===exactColor?8:0)+(flowerTheme(s.theme)&&flowerHues(value)&&flowerColorMatches(value,b.color)?8:0)+(keywordColorPool(value,b.theme||s.theme).includes(warriorHex(b.color))?(characterColorPool(value,b.theme||s.theme).length?16:8):0)}));
@@ -3491,7 +3432,7 @@ function migrateUniqueCelestialConcepts(){
  for(const b of ordered){
   if(guarded(b)){used.add(b.concept);keys.add(identity(b.concept));continue}
   const oldName=b.name,oldConcept=b.concept;
-  if(keys.has(identity(b.concept))){const next=formCulturalConcept(b,used);if(next){b.concept=next;alignColorConcept(b);alignFlowerConcept(b);alignKeywordConcept(b)}}
+  if(keys.has(identity(b.concept))){const next=formCulturalConcept(b,used);if(next)b.concept=next}
   used.add(b.concept);keys.add(identity(b.concept));
   const same=bodyNameKey(oldName)===bodyNameKey(oldConcept)||bodyNameKey(oldName)===bodyNameKey(b.concept)||identity(oldName)===identity(oldConcept);
   if(same||oldConcept!==b.concept){
@@ -4937,9 +4878,10 @@ function nameObservedBodies(){
    const delayed=delayedMinorNaming(b);registerCelestialDiscovery(b,delayed);if(b.smallType)assignObservedBodyColor(b);
    if(delayed){queueDiscoveryNotice(b);continue}
   }
+  if(b.smallType)assignObservedBodyColor(b);
   const candidate=formCulturalConcept(b,concepts);if(!candidate){queueDiscoveryNotice(b);continue}
-  b.namedAt=s.age;if(land)b.namingOrigin='land';if(b.smallType)assignObservedBodyColor(b);
-  b.concept=candidate;alignColorConcept(b);alignFlowerConcept(b);alignKeywordConcept(b);if(!s.solarEasterEgg&&!groundedNamingAvailable(b.concept,b.theme||s.theme))b.concept=candidate;concepts.add(b.concept);b.name=creativeBodyName(b,used);if(moonMotifRelated(b,b.concept)){const origin=s.bodyNameOrigins?.[b.name];if(origin)origin.origin+=' · 모천체 '+b.parent.name+'의 모티브 '+withKoreanParticle(b.parent.concept,'과/와')+' 관련된 '+b.concept+'에서 유래했다.'}b.conceptFormedAt=s.age;recordCulturalInterpretation(b);const cultureRecords=s.cultureAccumulation||(s.cultureAccumulation={}),cultureRecord=cultureRecords[b.id]||(cultureRecords[b.id]={unconscious:0,symbolism:0,at:s.age});const inherited=inheritAncientSymbolCulture(b,cultureRecord);
+  b.namedAt=s.age;if(land)b.namingOrigin='land';
+  b.concept=candidate;concepts.add(b.concept);b.name=creativeBodyName(b,used);if(moonMotifRelated(b,b.concept)){const origin=s.bodyNameOrigins?.[b.name];if(origin)origin.origin+=' · 모천체 '+b.parent.name+'의 모티브 '+withKoreanParticle(b.parent.concept,'과/와')+' 관련된 '+b.concept+'에서 유래했다.'}b.conceptFormedAt=s.age;recordCulturalInterpretation(b);const cultureRecords=s.cultureAccumulation||(s.cultureAccumulation={}),cultureRecord=cultureRecords[b.id]||(cultureRecords[b.id]={unconscious:0,symbolism:0,at:s.age});const inherited=inheritAncientSymbolCulture(b,cultureRecord);
   if(b.parent){moonSlot(b).moonName=b.name;moonSlot(b).moonNamedAt=b.namedAt;moonSlot(b).moonConcept=b.concept;moonSlot(b).moonConceptFormedAt=s.age}
   const line=b.id+' → '+b.name+' ('+b.concept+')'+(land?' · 대지 인식':early?' · 육안 인식':closePass?' · 거주 행성 근접 통과 관측':'')+(inherited?' · 고대 상징의 공명':'');
    newly.push(line);
@@ -5212,11 +5154,11 @@ function assignUniquePlanetColors(planets,fresh=false){
  }
  for(const p of replace){p.color=choosePlanetColor(p.id,used);used.add(p.color)}
 }
+function validCelestialHex(value){return typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value)}
 function migratePlanetThemeColors(){
  if(s.planetThemeColorVersion===1||s.solarEasterEgg)return;
- assignUniquePlanetColors([...s.planets,...s.planetPlan]);
- const bodies=[...s.stars,...s.planets,...smallBodies()];
- for(const w of s.warriors){if(w.artificial||w.foreign||solarThemeRow(w))continue;const b=bodies.find(b=>w.bodyId?w.bodyId===b.id:w.body===b.name);if(b&&/^#[0-9a-f]{6}$/i.test(b.color))w.color=warriorHex(b.color)}
+ const planets=[...s.planets,...s.planetPlan],used=new Set(planets.filter(p=>validCelestialHex(p.color)).map(p=>p.color.toLowerCase()));
+ for(const p of planets)if(!validCelestialHex(p.color)){p.color=choosePlanetColor(p.id,used);used.add(p.color.toLowerCase())}
  s.planetThemeColorVersion=1;
 }
 const UNOBSERVED_BODY_COLOR='#9299a6';
@@ -5234,25 +5176,16 @@ function occupiedCelestialColors(exclude){
 }
 function assignObservedBodyColor(b){
  if(s.solarEasterEgg||!bodyObserved(b))return;
- const assigned=b.parent?moonSlot(b).moonColorAssigned:b.colorAssigned;
- if(!assigned){
-  b.color=choosePlanetColor(b.id,occupiedCelestialColors(b.id));
-  if(b.parent){moonSlot(b).moonColor=b.color;moonSlot(b).moonColorAssigned=true}else b.colorAssigned=true;
- }
+ const slot=b.parent?moonSlot(b):b,assigned=b.parent?slot.moonColorAssigned:slot.colorAssigned;
+ if(assigned&&validCelestialHex(b.color))return;
+ if(!validCelestialHex(b.color)||b.color.toLowerCase()===UNOBSERVED_BODY_COLOR)b.color=choosePlanetColor(b.id,occupiedCelestialColors(b.id));
+ if(b.parent){slot.moonColor=b.color;slot.moonColorAssigned=true}else slot.colorAssigned=true;
 }
 function migrateCelestialColors(){
  if(s.solarEasterEgg)return;
- for(const a of s.stars)if(!a.colorAssigned){a.color=choosePlanetColor(a.id,occupiedCelestialColors(a.id));a.colorAssigned=true}
- for(const b of smallBodies()){
-  if(bodyObserved(b))assignObservedBodyColor(b);
-  else if(b.parent){moonSlot(b).moonColor=UNOBSERVED_BODY_COLOR;delete moonSlot(b).moonColorAssigned}
-  else {b.color=UNOBSERVED_BODY_COLOR;delete b.colorAssigned}
- }
- if(s.celestialColorVersion!==1){
-  const bodies=[...s.stars,...s.planets,...smallBodies()];
-  for(const w of s.warriors){if(w.artificial||w.foreign||w.nonSailor)continue;const b=bodies.find(b=>w.bodyId?w.bodyId===b.id:w.body===b.name);if(b&&(!b.smallType||Number.isFinite(b.namedAt)))w.color=warriorHex(b.color)}
-  s.celestialColorVersion=1;
- }
+ for(const a of s.stars)if(!a.colorAssigned||!validCelestialHex(a.color)){if(!validCelestialHex(a.color))a.color=choosePlanetColor(a.id,occupiedCelestialColors(a.id));a.colorAssigned=true}
+ for(const b of smallBodies())if(bodyObserved(b))assignObservedBodyColor(b);
+ s.celestialColorVersion=1;
 }
 function warriorThemeColor(body){if(!s.solarEasterEgg&&typeof body.color==='string'&&/^#[0-9a-f]{6}$/i.test(body.color))return warriorHex(body.color);if(colorTheme(s.theme)){const v=minorConceptKey(colorKeywordLabel(body.concept));const row=colorKeywordRows().find(([ko,en])=>minorConceptKey(ko)===v||minorConceptKey(en)===v);if(row)return row[2]}
  let concept=String(body.concept||'').trim().toLowerCase().replace(/\s+/g,'');
