@@ -1,11 +1,15 @@
 {
   "format": "sc-public-settings-v1",
-  "revision": 3,
-  "updatedAt": "2026-12-11T13:56:00.972Z",
+  "revision": 4,
+  "updatedAt": "2026-12-11T13:56:32.170Z",
   "data": {
     "sc-probability-runtime-v1": {
       "format": "sc-runtime-v1",
-      "values": {}
+      "values": {
+        "L166C43": 0.7,
+        "L166C47": 0.5,
+        "L166C51": 0.3
+      }
     },
     "sc-editor-preferences-v1": {
       "format": "sc-editor-preferences-v1",
