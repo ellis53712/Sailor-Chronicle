@@ -493,8 +493,8 @@ function popupStart(){if(popupFrame)return;popupFrame=node('iframe');popupFrame.
 // Core notices remain editable even if a browser blocks the isolated preview frame.
 function popupBirthFallback(id){
  const titles={'0':'축하합니다! 세일러 전사 탄생','1':'축하합니다! 성좌 전사 탄생','2':'세일러 전사 최초 각성','3':'세일러 전사 재각성','147':'성좌 전사 각성'},title=titles[id];if(!title)return false;
- const seed=id==='0'||id==='1',template=seed?'{전사명}{조사} 새로운 생명으로 태어났습니다.':'축하합니다! {전사명}{조사} '+(id==='3'?'다시 각성했습니다.':'각성했습니다.');
- popupData={scope:'modal',category:seed?'전사 탄생 · GUARDIAN BIRTH':'전사 각성 · GUARDIAN AWAKENING',title,body:[{text:template.replace('{전사명}','세일러 엘리스').replace('{조사}','가'),template,intro:true},...(seed?[{text:'스타 시드의 힘은 아직 잠들어 있습니다.'},{text:'14~18세 사이에 각성합니다.'}]:[])],buttons:['확인'],keepDetails:true,birthName:'세일러 엘리스',birthParticle:'가',fallback:true};
+ const seed=id==='0'||id==='1',template=seed?'{전사명}{조사} 새로운 생명으로 태어났습니다':'축하합니다! {전사명}{조사} '+(id==='3'?'다시 각성했습니다':'각성했습니다');
+ popupData={scope:'modal',category:seed?'전사 탄생 · GUARDIAN BIRTH':'전사 각성 · GUARDIAN AWAKENING',title,body:[{text:template.replace('{전사명}','세일러 엘리스').replace('{조사}','가'),template,intro:true},...(seed?[{text:'스타 시드의 힘은 아직 잠들어 있습니다'},{text:'14~18세 사이에 각성합니다'}]:[])],buttons:['확인'],keepDetails:true,birthName:'세일러 엘리스',birthParticle:'가',fallback:true};
  popupRender();$('popupLocalStatus').textContent='격리 미리보기 실패 · 실제 게임의 기본 제목과 고정 문구를 표시합니다. 자동 생성 프로필은 생략되었습니다.';return true
 }
 function popupLoad(id){
