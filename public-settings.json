@@ -1,0 +1,11 @@
+{
+  "format": "sc-public-settings-v1",
+  "revision": 0,
+  "updatedAt": null,
+  "data": {
+    "sc-probability-runtime-v1": null,
+    "sc-editor-preferences-v1": null,
+    "sc-birth-grade-v1": null,
+    "sc-world-glossary-v1": null
+  }
+}
