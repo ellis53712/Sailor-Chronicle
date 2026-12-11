@@ -1,7 +1,7 @@
 {
   "format": "sc-public-settings-v1",
-  "revision": 1,
-  "updatedAt": "2026-12-11T12:59:17.826Z",
+  "revision": 2,
+  "updatedAt": "2026-12-11T13:35:25.263Z",
   "data": {
     "sc-probability-runtime-v1": {
       "format": "sc-runtime-v1",
@@ -295,7 +295,11 @@
           0.000005
         ]
       },
-      "moonPromotion": {}
+      "moonPromotion": {
+        "ratio": 50,
+        "large": 50,
+        "small": 30
+      }
     },
     "sc-world-glossary-v1": {
       "format": "sc-world-glossary-v1",
