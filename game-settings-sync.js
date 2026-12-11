@@ -1,6 +1,10 @@
 (()=>{
 'use strict';
-if(new URLSearchParams(location.search).get('popupEditorPreview')==='1'&&window.parent!==window){document.getElementById('scGameCloud').hidden=true;return}
+const privateMode=new URLSearchParams(location.search).get('admin')==='1'&&window.parent===window;
+if(!privateMode)return;
+window.scPrivateSettingsMode=true;
+document.getElementById('scGameCloud').hidden=false;
+document.getElementById('scGlossaryEditorLink').hidden=false;
 const CLIENT='127752009029-l0ls75cqljhckker921oltdiiih0evfh.apps.googleusercontent.com',PROJECT='127752009029',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3',UPLOAD='https://www.googleapis.com/upload/drive/v3/files',MARK='sc-settings-sync-v1',BASE='sc-drive-sync-baseline-v1',BACKUP='sc-drive-sync-backup-v1',PICKERKEY='sc-drive-picker-key-v1';
 const keys=['sc-probability-runtime-v1','sc-editor-preferences-v1','sc-birth-grade-v1','sc-world-glossary-v1'],formats=['sc-runtime-v1','sc-editor-preferences-v1','sc-birth-grade-v1','sc-world-glossary-v1'];
 const el=id=>document.getElementById(id),status=m=>el('scCloudStatus').textContent=m;
