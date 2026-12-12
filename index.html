@@ -3928,8 +3928,12 @@ function observationRule(entry){
  delay=Math.max(1,Math.min(4,1+Math.log10(Math.max(1,Number.isFinite(p.distance)?p.distance:100))));
  return {era,minimum:Math.round(base[1]*delay),spread:Math.round(base[2]*delay)}
 }
-// Modern astronomy guarantees discovery of formed local stars and ordinary planets.
-function modernMajorSurveyRequired(b){return !s.solarEasterEgg&&!s.dead&&!s.starLost&&s.civ>0&&s.stage>=8&&!!b?.formed&&!b.lost&&!b.smallType&&!Number.isFinite(b.namedAt)}
+// Modern astronomy guarantees nearby major-body discovery; distant targets retain visibility rules.
+const MODERN_MAJOR_SURVEY_DISTANCE_AU=8;
+function modernMajorSurveyRequired(b){
+ if(s.solarEasterEgg||s.dead||s.starLost||!s.civ||s.stage<8||!b?.formed||b.lost||b.smallType||Number.isFinite(b.namedAt))return false;
+ const p=observationProfile(b);return p.home||p.host||p.distance<=MODERN_MAJOR_SURVEY_DISTANCE_AU;
+}
 function completeModernMajorSurvey(){return [...s.stars,...s.planets].some(modernMajorSurveyRequired)?nameObservedBodies(true):[]}
 function planetarySurveyComplete(){
  const bodies=[...s.stars,...s.planets].filter(b=>b.formed&&!b.lost);
