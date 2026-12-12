@@ -48,6 +48,14 @@ function runCore(html,editor){
   if(Number.isFinite(satellites(other)[0].namedAt))throw Error('ordinary moon named early');
   results.push({i:'immediate-major-naming',title:'항성·생명권 위성 즉시 명명 및 기존 발견 이관',ok:true});
  }catch(err){results.push({i:'immediate-major-naming',title:'항성·생명권 위성 즉시 명명 및 기존 발견 이관',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
+
+ try{
+  for(const letter of ['S','W','D','J','C']){const type=letter+'-Type',label=combatTypeDisplay(type),markup=combatTypeTextMarkup(label);if(!markup.includes('combat-type-icon')||!markup.includes('TYPE-'+letter)||!combatTypeHelpMarkup(type).includes('combat-type-icon'))throw Error('missing icon '+letter)}
+  for(const [old,letter] of [['≋','S'],['∿','W'],['⬡','D'],['»','J'],['⚑','C']]){const markup=combatTypeTextMarkup(old+' TYPE-'+letter);if(markup.includes(old)||!markup.includes('combat-type-icon'))throw Error('legacy icon '+letter)}
+  for(const [letter,icon] of [['B','↶'],['N','➶'],['A','◎'],['H','✚'],['F','⊙']])if(combatTypeDisplay(letter+'-Type')!==icon+' TYPE-'+letter)throw Error('unchanged icon '+letter);
+  if(!combatTypeTextMarkup('<script>TYPE-C</script>').includes('&lt;script&gt;'))throw Error('unescaped text');
+  results.push({i:'combat-icon-svg',title:'전투 타입 SVG 및 기존 표시 호환',ok:true});
+ }catch(err){results.push({i:'combat-icon-svg',title:'전투 타입 SVG 및 기존 표시 호환',error:String(err.message)})}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length};
 }
