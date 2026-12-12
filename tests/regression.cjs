@@ -15,12 +15,29 @@ function runCore(html,editor){
 
  debugSession={state:null};debugBuilding=true;running=false;job=null;
  try{
+  debugFixture(false);
+  for(const [concept,attack,element] of [['불','화염','火'],['얼음','얼음','水'],['번개','번개','木'],['바람','바람','天'],['바다','물','海'],['시간','이공간','冥'],['금속','금속','光']]){
+   const w={attribute:'코스모스',concept,attack};if(attackElementFor(w,undefined,.99)!==element)throw Error('classification '+concept)
+  }
+  const c={attribute:'카오스',concept:'불',attack:'어둠·화염'},w={attribute:'코스모스',concept:'불',attack:'화염',rare:'없음'};
+  if(attackElementFor(c,undefined,0)!=='闇'||attackElementFor(c,undefined,1)!=='火'||attackElementFor(w,undefined,0)!=='聖'||attackElementFor(w,undefined,1)!=='火'||attackElementFor({attribute:'인공',concept:'불',attack:'화염'},undefined,0)!=='火')throw Error('rare element restrictions');
+  if(attackElementFor({...w,attackElement:'闇'},undefined,1)==='闇'||attackElementFor({...c,attackElement:'聖'},undefined,1)==='聖')throw Error('invalid stored element');
+  if(attackElementFor({...w,attackElement:'火'},undefined,0)!=='火')throw Error('established element rerolled');
+  const holy={...w,attackElement:'聖'};if(chaosSpecialMultiplier(holy,'카오스')!==2.5||chaosSpecialMultiplier(holy,'외교')!==1||chaosSpecialMultiplier({...holy,rare:'창생'},'카오스')!==2.5||chaosSpecialAttack(holy))throw Error('holy damage or rare power coupling');
+  for(const row of ATTACK_ELEMENT_ROWS){const m=attackElementHelpMarkup(row[0]);if(!m.includes(row[2])||!m.includes(row[3])||!m.includes('aria-describedby')||!m.includes('memory-help-trigger'))throw Error('element tooltip '+row[0])}
+  const target=s.warriors[0];target.rare='없음';target.attackElement='光';delete target.equipment;for(const crystal of crystalList().filter(c=>c.holderId===target.id))crystal.holderId=null;
+  const profile=birthNoticeText(target,true);if(/희귀 권능:|아이템:|특공 대상:/.test(profile))throw Error('empty optional rows');
+  results.push({i:'attack-elements-nine',title:'공격 속성 9계열·희귀 조건·카오스 특공·도움말·빈 항목 생략',ok:true});
+ }catch(err){results.push({i:'attack-elements-nine',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
+
+ debugSession={state:null};debugBuilding=true;running=false;job=null;
+ try{
   for(const id of [20,21,22,23,208,209]){
    debugStartEvent(DEBUG_EVENTS[id]);const w=s.warriors.find(v=>v.id===s.pending.extra?.warriorId);if(!w)throw Error('missing awakening warrior');
-   const expected=['수호성','전투 타입','전사 유형','전사 등급','키워드','수호 상징','전사 속성','공격 속성','희귀 권능','아이템','테마 컬러'];
+   const expected=['수호성','전투 타입','전사 유형','전사 등급','키워드','수호 상징','전사 속성','공격 속성'];const itemRows=birthItems(w).length?['아이템']:[];w.attackElement='光';
    const check=(text,want)=>{const keys=text.split('\\n').slice(1).filter(line=>line.includes(': ')).map(line=>line.split(': ')[0]);if(JSON.stringify(keys)!==JSON.stringify(want)||/성계 연령:|동력원:|동력 상태:|탄생 경로:|유지비:|핵심 키워드:/.test(text))throw Error('awakening rows: '+keys.join(','))};
-   w.rare='없음';check(birthNoticeText(w,true),expected);
-   w.rare='창생';w.attribute='빛';check(birthNoticeText(w,true),[...expected.slice(0,8),'특공 대상',...expected.slice(8)]);if(!birthNoticeText(w,true).includes('특공 대상: 카오스')||birthNoticeText(w,true).includes('×2.5'))throw Error('special target label');
+   w.rare='없음';check(birthNoticeText(w,true),[...expected,...itemRows,'테마 컬러']);
+   w.rare='창생';w.attribute='빛';check(birthNoticeText(w,true),[...expected,'특공 대상','희귀 권능',...itemRows,'테마 컬러']);if(!birthNoticeText(w,true).includes('특공 대상: 카오스')||birthNoticeText(w,true).includes('×2.5'))throw Error('special target label');
    if(w.artificial){s.energy=0;w.upkeep=100;w.active=false;refreshArtPower();if(!w.alive||!w.active||s.energy!==0)throw Error('energy-free artificial power');w.core=false;refreshArtPower();if(w.active)throw Error('destroyed core active');w.core=true;refreshArtPower();if(w.artType==='종속형'){const master=s.warriors.find(v=>v.id===w.masterId);master.alive=false;refreshArtPower();if(w.active||!w.alive)throw Error('dependency status');master.alive=true;refreshArtPower();if(!w.active)throw Error('dependency restoration')}}
   }
   results.push({i:'awakening-profile-no-upkeep',title:'공통 각성 프로필·특공 대상·인공 전사 무유지비',ok:true});
