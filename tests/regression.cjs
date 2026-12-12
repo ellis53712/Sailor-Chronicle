@@ -97,6 +97,21 @@ function runCore(html,editor){
   if(completeModernMajorSurvey().length||targets.map(b=>b.name).join('|')!==names||s.namingNotices.length!==notices)throw Error('duplicate survey');
   results.push({i:'modern-major-survey',title:'현대 문명 근거리 행성 관측 보장 및 원거리 관측 조건 유지',ok:true});
  }catch(err){results.push({i:'modern-major-survey',title:'현대 문명 근거리 행성 관측 보장 및 원거리 관측 조건 유지',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
+
+ debugSession={state:null};debugBuilding=true;running=false;job=null;
+ try{
+  debugFixture(false);debugSession=null;s.sandbox=true;s.pending=null;s.birthQueue=[];s.stage=8;s.civ=5;
+  if(worldSaveKey()!==SANDBOX_KEY||worldSaveKey({})!==KEY)throw Error('save isolation');
+  const star=s.stars[0];const b=sandboxCreateBody({kind:'planet',parent:star.id,planetKind:'암석',orbit:0.001,color:'#abcdef',name:'테스트 수호성',concept:'시간'});
+  if(!b.seedIntact||!sandboxOrbitRisk(b)||!Number.isFinite(b.sandboxOrbitReviewAt))throw Error('unsafe orbit not reviewed');
+  const w=sandboxCreateWarrior(b.id,{grade:12,role:'N-Type',rare:'시공',attribute:'코스모스',attack:'빛',awake:'yes',crystal:'no'});
+  if(w.g!==12||w.role!=='N-Type'||w.rare!=='시공'||awakeningPending(w))throw Error('warrior settings');
+  enforceRareCombatRole(w);if(w.role!=='N-Type'||w.rare!=='시공')throw Error('forced settings overwritten');
+  let duplicate=false;try{sandboxCreateWarrior(b.id,{})}catch{duplicate=true}if(!duplicate)throw Error('duplicate seed');
+  sandboxAppoint(w);if(s.rep!==w.id)throw Error('representative');
+  s.sandbox=false;let blocked=false;try{sandboxCreateBody({})}catch{blocked=true}if(!blocked)throw Error('normal mode editing');
+  results.push({i:'sandbox-mode',title:'샌드박스 분리·천체·전사·궤도 위험·대표 지정',ok:true});
+ }catch(err){results.push({i:'sandbox-mode',title:'샌드박스 분리·천체·전사·궤도 위험·대표 지정',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null;debugSession={state:null}}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length};
 }
