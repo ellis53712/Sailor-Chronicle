@@ -7327,7 +7327,11 @@ function combatTypeBaseFactor(w){return ['F-Type','C-Type'].includes(combatType(
 function finisherNormalFactor(w){return hash(String(w.id)+'|'+String(w.name)+'|finisher-normal-v1')%2===0?0:.08}
 function typeDirectFactor(w,r){return w.role==='F-Type'?finisherNormalFactor(w):.15+.85*r[2]/100}
 function combatTypeDamageMultiplier(w){if(s?.solarEasterEgg||w?.foreign)return 1;return Math.max(0,Math.min(1000,scEditorValue('damageType'+combatType(w.role,w.tags)[0],100)))/100}
-function combatTypeDamageLabel(w){const m=combatTypeDamageMultiplier(w);return m===1?'':' · 피해량 ×'+Number(m.toFixed(4))}
+function usesCombatTypeDamagePower(w){return !s?.solarEasterEgg&&!w?.foreign}
+function combatTypeDamagePower(w){return Math.max(0,Number(w.power)||0)*combatTypeDamageMultiplier(w)}
+function combatTypeDamageLabel(w){if(!usesCombatTypeDamagePower(w))return '';return ' · 기본 피해량 '+fmt(combatTypeDamagePower(w))+' (전투력 × '+Number((combatTypeDamageMultiplier(w)*100).toFixed(2))+'%)'}
+function combatTypeAttackPower(w,role,legacyPower){if(!usesCombatTypeDamagePower(w))return legacyPower*typeDirectFactor(w,role);return combatTypeDamagePower(w)*(w.role==='F-Type'?finisherNormalFactor(w):1)}
+function combatTypeFinisherStrike(b,finished){return finished.legacy?Math.min(b.enemyHP,Math.round(b.enemyHP*finished.multiplier)):Math.min(b.enemyHP,Math.round(100*finished.damage/Math.max(1,battleEnemyPower(b))))}
 function finisherReady(b,u){
  if(!b||b.enemyHP<=0||u.role!=='F-Type'||u.hp<=0||(b.finisherUsedIds||[]).includes(u.id))return false;
  const living=b.units.filter(v=>v.hp>0),avg=b.units.reduce((n,v)=>n+Math.max(0,v.hp),0)/Math.max(1,b.units.length);
@@ -7346,7 +7350,7 @@ function attemptFinisher(b,key,entries){
  if(typeof key!=='string'||!key.startsWith('finish:'))return false;
  const u=b.units.find(v=>'finish:'+v.id===key&&finisherReady(b,v));if(!u)return false;
  b.finisherUsedIds=[...(b.finisherUsedIds||[]),u.id];const chance=finisherChance(b,u),success=roll(chance/100);
- const m=combatTypeDamageMultiplier(u);entries.push(u.name+' — 일격필살 '+(success?(m>=1?'성공 · 적 전력 일격 제압':'성공 · 잔여 적 HP의 '+Number((m*100).toFixed(2))+'% 피해'):'실패 · 이번 전투에서 재사용 불가')+' (성공률 '+chance+'%)');return success?m:false
+ const m=combatTypeDamageMultiplier(u),legacy=!usesCombatTypeDamagePower(u),damage=combatTypeDamagePower(u);entries.push(u.name+' — 일격필살 '+(success?(legacy?'성공 · 적 전력 일격 제압':'성공 · 기본 피해량 '+fmt(damage)+' (전투력 × '+Number((m*100).toFixed(2))+'%)'):'실패 · 이번 전투에서 재사용 불가')+' (성공률 '+chance+'%)');return success?{legacy,multiplier:m,damage}:false
 }
 const SUMMON_ACTIONS=['공격','화력 지원','약화','방어','회복'];
 function summonActionKind(w){
@@ -7399,7 +7403,7 @@ function runLegacyBattleTurn(x,b,tactic){
  let attack=tactic==='attack'?1.3:tactic==='guard'?.7:1,protection=tactic==='attack'?1.25:tactic==='guard'?.65:1;
  const leaderSkill=activeBattleLeaderSkill(b);if(leaderSkill){attack*=leaderSkill.attack;protection*=leaderSkill.protection}
  let units=b.units.filter(u=>u.hp>0),entries=[],sum=0,fire=0,barrier=0,damageFire=0,damageBarrier=0,summonWeak=0,healers=[],totalPower=units.reduce((v,u)=>v+u.power*u.hp/100,0);
- for(let u of units){let role=trainedRoleStats(u.role,u.trainingRole),v=u.power*u.hp/100;const dm=combatTypeDamageMultiplier(u);sum+=v*typeDirectFactor(u,role)*chaosSpecialMultiplier(u,x.kind)*combatTypeTurnEffect(u,b,x,entries)*dm;
+ for(let u of units){let role=trainedRoleStats(u.role,u.trainingRole),v=u.power*u.hp/100;const dm=combatTypeDamageMultiplier(u);sum+=combatTypeAttackPower(u,role,v)*chaosSpecialMultiplier(u,x.kind)*combatTypeTurnEffect(u,b,x,entries);
   fire+=v*role[3]/100;barrier+=v*role[4]/100*(u.role==='D-Type'?1.25:.65);damageFire+=v*role[3]/100*dm;damageBarrier+=v*role[4]/100*(u.role==='D-Type'?1.25:.65)*dm;
   if(u.role==='H-Type')healers.push({u,v});
   const extra=summonExtraAction(u,b,v,entries);sum+=extra.direct*dm;fire+=extra.fire;barrier+=extra.barrier;damageFire+=extra.fire*dm;damageBarrier+=extra.barrier*dm;summonWeak+=extra.weak;if(extra.heal)healers.push({u,v:extra.heal,summon:true});
@@ -7408,7 +7412,7 @@ function runLegacyBattleTurn(x,b,tactic){
  }
  let ratio=b.ctx.d/Math.max(1,battleEnemyPower(b)),relative=(sum+.35*damageFire+.4*damageBarrier)/Math.max(1,b.initialPower);
  if(leaderSkill)entries.push('리더 스킬 — '+leaderSkill.name+' · '+leaderSkill.description);
- const finished=attemptFinisher(b,finishKey,entries);let strike=finished!==false?Math.min(b.enemyHP,Math.round(b.enemyHP*finished)):Math.min(b.enemyHP,Math.max(sum>0?1:0,Math.round(18*Math.pow(Math.max(0,ratio),.72)*relative*attack*(.8+rnd()*.4))));
+ const finished=attemptFinisher(b,finishKey,entries);let strike=finished!==false?combatTypeFinisherStrike(b,finished):Math.min(b.enemyHP,Math.max(sum>0?1:0,Math.round(18*Math.pow(Math.max(0,ratio),.72)*relative*attack*(.8+rnd()*.4))));
  const previousEnemyHP=b.enemyHP;applyBattleEnemyStrike(b,strike);entries.push('아군 공격 — 적 HP -'+(previousEnemyHP-b.enemyHP)+'%p (잔여 '+b.enemyHP+'%)');
  if(b.enemyHP>0&&units.length){
   let counter=22*Math.pow(1/Math.max(.01,ratio),.72)*(.4+.6*b.enemyHP/100)*protection*combatTypeCounterMultiplier(units,totalPower,summonWeak)/(1+Math.min(1.5,barrier/Math.max(1,totalPower)));
@@ -7428,7 +7432,7 @@ function runPrincessBattleTurn(x,b,tactic){
  if(activate){const members=units.filter(u=>u.princess);b.unionUsed=true;b.unionTurns=3;b.unionMultiplier=Math.min(6,(3+.25*(members.length-2))*(1+.5*bondMean(members)/100));entries.push('프린세스 연합 — '+members.map(u=>u.name).join(', ')+' · 유대 공명 ×'+b.unionMultiplier.toFixed(2)+' · 3턴 연합 전력 강화')}
  if(release){const multiplier=bondReleaseMultiplier(b,release);b.bondReleaseUsed=true;b.bondReleaseMultiplier=multiplier;attack*=multiplier;entries.push(release.name+' — '+bondReleaseLabel(release)+' ×'+multiplier+' · 이번 턴 공격 증폭')}
  if(b.unionTurns>0&&units.filter(u=>u.princess).length>=2){attack*=b.unionMultiplier;protection*=.4}else if(b.unionTurns>0){b.unionTurns=0;entries.push('프린세스 연합 해제 — 참가 전사 부족')}
- for(let u of units){let role=trainedRoleStats(u.role,u.trainingRole),v=u.power;const dm=combatTypeDamageMultiplier(u);sum+=v*typeDirectFactor(u,role)*chaosSpecialMultiplier(u,x.kind)*combatTypeTurnEffect(u,b,x,entries)*dm;
+ for(let u of units){let role=trainedRoleStats(u.role,u.trainingRole),v=u.power;const dm=combatTypeDamageMultiplier(u);sum+=combatTypeAttackPower(u,role,v)*chaosSpecialMultiplier(u,x.kind)*combatTypeTurnEffect(u,b,x,entries);
   fire+=v*role[3]/100;barrier+=v*role[4]/100*(u.role==='D-Type'?1.25:.65);damageFire+=v*role[3]/100*dm;damageBarrier+=v*role[4]/100*(u.role==='D-Type'?1.25:.65)*dm;
   if(u.role==='H-Type')healers.push({u,v});
   const extra=summonExtraAction(u,b,v,entries);sum+=extra.direct*dm;fire+=extra.fire;barrier+=extra.barrier;damageFire+=extra.fire*dm;damageBarrier+=extra.barrier*dm;summonWeak+=extra.weak;if(extra.heal)healers.push({u,v:extra.heal,summon:true});
@@ -7437,7 +7441,7 @@ function runPrincessBattleTurn(x,b,tactic){
  }
  let ratio=b.ctx.d/Math.max(1,battleEnemyPower(b)),relative=(sum+.35*damageFire+.4*damageBarrier)/Math.max(1,b.initialPower);
  if(leaderSkill)entries.push('리더 스킬 — '+leaderSkill.name+' · '+leaderSkill.description);
- const finished=attemptFinisher(b,finishKey,entries);let strike=finished!==false?Math.min(b.enemyHP,Math.round(b.enemyHP*finished)):Math.min(b.enemyHP,Math.max(sum>0?1:0,Math.round(18*Math.pow(Math.max(0,ratio),.72)*relative*attack*(.8+rnd()*.4))));
+ const finished=attemptFinisher(b,finishKey,entries);let strike=finished!==false?combatTypeFinisherStrike(b,finished):Math.min(b.enemyHP,Math.max(sum>0?1:0,Math.round(18*Math.pow(Math.max(0,ratio),.72)*relative*attack*(.8+rnd()*.4))));
  const previousEnemyHP=b.enemyHP;applyBattleEnemyStrike(b,strike);entries.push('아군 공격 — 적 HP -'+(previousEnemyHP-b.enemyHP)+'%p (잔여 '+b.enemyHP+'%)');
  if(b.enemyHP>0&&units.length){
   let counter=22*Math.pow(1/Math.max(.01,ratio),.72)*(.4+.6*b.enemyHP/100)*protection*combatTypeCounterMultiplier(units,totalPower,summonWeak)/(1+Math.min(1.5,barrier/Math.max(1,totalPower)));
