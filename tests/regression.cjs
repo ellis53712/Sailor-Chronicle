@@ -117,8 +117,15 @@ function runCore(html,editor){
  try {
   const sentinel='normal-sandbox-isolation';localStorage.setItem(KEY,sentinel);
   generate('색상',1,'sandbox-new-test',false,null,true);debugSession=null;
-  if(!s.sandbox||s.planets.length!==0||s.stars.length!==1||s.stage!==2||!valid(s))throw Error('new sandbox invalid');
-  const p=sandboxCreateBody({kind:'planet',parent:s.stars[0].id,planetKind:'생명 후보',orbit:1.2,color:'#abcdef',name:'테스트',concept:'빛'});
+  if(!s.sandbox||s.planets.length!==0||s.stars.length!==0||s.stage!==2||!valid(s))throw Error('new sandbox invalid');
+  if(!sandboxAwaitingStar()||s.starLost||nextEvent()||nextProgressAge()!==Infinity)throw Error('empty sandbox advances');
+  persist();const empty=JSON.parse(localStorage.getItem(SANDBOX_KEY));if(!valid(empty)||empty.stars.length)throw Error('empty save');
+  s=empty;initExtended();if(s.stars.length)throw Error('migration creates star');
+  let noHost=false;try{sandboxCreateBody({kind:'planet',planetKind:'암석'})}catch{noHost=true}if(!noHost)throw Error('planet without star');
+  const first=sandboxCreateBody({kind:'star',starType:'G',separation:''});if(first.id!=='S-001'||s.systemLayout!=='single'||s.starSeparation!==0||s.starLost||sandboxAwaitingStar())throw Error('first star');
+  $('sbKind').value='planet';sandboxRefresh();if($('sbParent').value!==first.id)throw Error('default parent');
+  const p=sandboxCreateBody({kind:'planet',parent:'',planetKind:'생명 후보',orbit:'',color:'#abcdef',name:'테스트',concept:'빛'});
+  schedule();if(!s.planets.includes(p)||!Number.isFinite(p.orbitAU)||!inGoldilocks(p)||!Number.isFinite(nextProgressAge())||!valid(s))throw Error('automatic planet creation');
   if(s.civ||s.stage!==2||p.lifeOutcome==='civilization'||typeof sandboxCivilize!=='undefined')throw Error('direct civilization editing available');
   for(const [kind,visible] of [['star',['sbStarType','sbSeparation']],['planet',['sbParent','sbPlanetKind','sbOrbit']],['moon',['sbParent']],['dwarf',[]],['asteroid',[]],['comet',[]]]){
    $('sbKind').value=kind;sandboxUpdateBodyFields();
@@ -147,7 +154,7 @@ function runCore(html,editor){
  debugSession={state:null};debugBuilding=true;running=false;job=null;
  try{
   generate('색상',1,'sandbox-delete-test',false,null,true);debugSession=null;
-  const host=s.stars[0],other=sandboxCreateBody({kind:'star',starType:'M',separation:100});
+  const host=sandboxCreateBody({kind:'star',starType:'G'}),other=sandboxCreateBody({kind:'star',starType:'M',separation:''});if(!(s.starSeparation>=50&&s.starSeparation<=500))throw Error('automatic star gap');
   const p=sandboxCreateBody({kind:'planet',parent:host.id,planetKind:'암석',orbit:1});
   const m=sandboxCreateBody({kind:'moon',parent:p.id,diameter:100});
   const q=sandboxCreateBody({kind:'planet',parent:other.id,planetKind:'암석',orbit:1});
