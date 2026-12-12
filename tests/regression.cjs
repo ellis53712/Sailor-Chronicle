@@ -7,7 +7,7 @@ function runCore(html,editor){
  const events=JSON.parse(html.match(/const DEBUG_EVENTS=(\[[^\n]+\]);/)[1]),pop=JSON.parse(editor.match(/const POPUP_CATALOG=(\[[^\n]+\]);/)[1]),catalog=JSON.parse(editor.match(/<script id="catalog" type="application\/json">([\s\S]*?)<\/script>/)[1]);
  const active=events.map((e,i)=>({e,i})).filter(({e})=>!e.disabled).map(({i})=>i),ids=pop.filter(e=>/^\d+$/.test(e.id)).map(e=>Number(e.id));if(ids.length!==active.length||new Set(ids).size!==ids.length||active.some(i=>!ids.includes(i)))throw Error("Debug/editor IDs differ");
  const spec=h=>JSON.parse(h.match(/SC_EDITOR_SPEC=(\[[^\n]+\]);/)[1]);if(JSON.stringify(spec(html))!==JSON.stringify(spec(editor)))throw Error("Settings schemas differ");if(catalog.entries.some(r=>html.slice(r.offset,r.offset+r.old.length)!==r.old))throw Error("Catalog source offsets differ");
- const nodes=new Map(),store=new Map();function node(){let attrs={},n={style:{setProperty(){},removeProperty(){}},dataset:{},classList:{add(){},remove(){},toggle(){},contains(){return false}},value:"",checked:false,open:false,children:[],addEventListener(){},removeEventListener(){},setAttribute(k,v){attrs[k]=v},getAttribute(k){return attrs[k]??(k==="viewBox"?"0 0 800 600":null)},removeAttribute(k){delete attrs[k]},append(){},appendChild(x){return x},replaceChildren(){},querySelector(){return node()},querySelectorAll(){return []},getBoundingClientRect(){return {width:800,height:600,left:0,top:0}},close(){this.open=false},showModal(){this.open=true},scrollIntoView(){},matches(){return false},remove(){}};return n}
+ const nodes=new Map(),store=new Map();function node(){let attrs={},n={style:{setProperty(){},removeProperty(){}},dataset:{},classList:{add(){},remove(){},toggle(){},contains(){return false}},value:"",checked:false,open:false,children:[],addEventListener(){},removeEventListener(){},setAttribute(k,v){attrs[k]=v},getAttribute(k){return attrs[k]??(k==="viewBox"?"0 0 800 600":null)},removeAttribute(k){delete attrs[k]},append(){},appendChild(x){return x},replaceChildren(){},hasChildNodes(){return false},querySelector(){return node()},querySelectorAll(){return []},getBoundingClientRect(){return {width:800,height:600,left:0,top:0}},close(){this.open=false},showModal(){this.open=true},scrollIntoView(){},matches(){return false},remove(){}};return n}
  const doc={getElementById(id){if(!nodes.has(id))nodes.set(id,node());return nodes.get(id)},createElement:node,createElementNS:node,querySelectorAll(){return []},querySelector(){return node()},addEventListener(){},documentElement:node(),body:node(),head:node()},win={addEventListener(){},matchMedia(){return {matches:true,addEventListener(){}}},innerHeight:800},storage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};
  const out=new Function("document","window","localStorage","requestAnimationFrame","cancelAnimationFrame","setTimeout","clearTimeout","setInterval","clearInterval","performance","getComputedStyle","crypto",core+`\n
  let results=[];const marker='regression-save-sentinel';localStorage.setItem(KEY,marker);
@@ -239,6 +239,20 @@ function runCore(html,editor){
   }
   results.push({i:'sandbox-instant-birth',title:'문명 이전 즉시 생성·각성/미각성 팝업·크리스탈·저장',ok:true});
  }catch(err){results.push({i:'sandbox-instant-birth',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null;debugSession={state:null}}
+
+ debugSession={state:null};debugBuilding=true;running=false;job=null;
+ try{
+  generate('색상',1,'sandbox-sky-move',false,null,true);debugSession=null;
+  const a=sandboxCreateBody({kind:'star',starType:'G'}),b=sandboxCreateBody({kind:'star',starType:'M',separation:100}),p=sandboxCreateBody({kind:'planet',parent:a.id,planetKind:'생명 후보',orbit:1.2}),m=sandboxCreateBody({kind:'moon',parent:p.id,diameter:100});
+  renderSky();const pos=skyLastPositions.get(p.id),radius=skyMapDistance(20,.001,100000,pos.bounds.planetInner,pos.bounds.planetOuter),d=sandboxSkyTarget(p.id,{clientX:pos.cx+radius,clientY:pos.cy},{a:1,b:0,c:0,d:1,e:0,f:0});
+  if(!d||Math.abs(d.value-20)>.001)throw Error('AU mapping');sandboxApplySkyMove(d);if(p.orbitAU!==20||!p.orbitalClimateBlocked)throw Error('orbit climate update');
+  sandboxApplySkyMove({id:b.id,kind:'star',value:40});if(s.starSeparation!==40||!sandboxOrbitRisk(p)||!Number.isFinite(p.sandboxOrbitReviewAt))throw Error('star separation risk');
+  sandboxApplySkyMove({id:m.id,kind:'visual',phase:1,radius:25});renderSky();if(s.sandboxSkyPoses[m.id].radius!==25||Math.abs(skyLastPositions.get(m.id).x-skyLastPositions.get(p.id).x-25*Math.cos(1))>.001)throw Error('moon layout');
+  schedule();persist();if(!valid(s)||JSON.parse(localStorage.getItem(SANDBOX_KEY)).sandboxSkyPoses[m.id].radius!==25)throw Error('move save');
+  sandboxDeleteBody(m.id);if(s.sandboxSkyPoses[m.id])throw Error('deleted pose retained');
+  s.sandbox=false;let blocked=false;try{sandboxApplySkyMove(d)}catch{blocked=true}if(!blocked||sandboxSkyMovable(p.id))throw Error('normal move allowed');
+  results.push({i:'sandbox-sky-move',title:'샌드박스 관측도 이동·AU·환경·위성 배치·세이브',ok:true});
+ }catch(err){results.push({i:'sandbox-sky-move',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null;debugSession={state:null}}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length};
 }
