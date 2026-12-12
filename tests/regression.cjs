@@ -266,6 +266,31 @@ function runCore(html,editor){
   s.sandbox=false;let blocked=false;try{sandboxApplySkyMove(d)}catch{blocked=true}if(!blocked||sandboxSkyMovable(p.id))throw Error('normal move allowed');
   results.push({i:'sandbox-sky-move',title:'샌드박스 관측도 이동·AU·환경·위성 배치·세이브',ok:true});
  }catch(err){results.push({i:'sandbox-sky-move',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null;debugSession={state:null}}
+ debugSession={state:null};debugBuilding=true;running=false;job=null;
+ try{
+let astBefore=0,astAfter=0,smallBefore=0,smallAfter=0,large=0;
+ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ for(let i=0;i<256;i++){
+  s={seed:'minor-balance-'+i,age:1e8,sandbox:true};
+  const oldBodies=buildMinorBodies();s.sandbox=false;const newBodies=buildMinorBodies();
+  const by=(rows,k)=>rows.filter(b=>b.smallType===k);
+  const a=by(oldBodies,'asteroid'),b=by(newBodies,'asteroid');if(b.length!==Math.floor(a.length/2)||!same(b,a.slice(0,b.length)))throw Error('asteroid reduction');
+  for(const k of ['dwarf','comet'])if(!same(by(oldBodies,k),by(newBodies,k)))throw Error('unrelated body changed');
+  astBefore+=a.length;astAfter+=b.length;
+  for(const [kind,minor] of [['가스 거대',null],['얼음 거대',null],['암석',null],['생명 후보',null],[null,'dwarf']]){
+   const p={id:'P-'+i+'-'+(kind||minor),kind,smallType:minor,formed:true};
+   s.sandbox=true;const full={...p};formExtraMoons(full);s.sandbox=false;const reduced={...p};formExtraMoons(reduced);
+   const all=full.extraMoonPlans,got=reduced.extraMoonPlans,small=all.filter(m=>m.moonSize==='smallMoon'),kept=got.filter(m=>m.moonSize==='smallMoon');
+   if(Math.abs(kept.length-small.length/2)>.5||!same(all.filter(m=>m.moonSize==='largeMoon'),got.filter(m=>m.moonSize==='largeMoon'))||got.some(m=>!all.some(v=>same(v,m))))throw Error('moon preservation');
+   const stored=JSON.stringify(full);formExtraMoons(full);if(JSON.stringify(full)!==stored)throw Error('existing plans modified');
+   smallBefore+=small.length;smallAfter+=kept.length;large+=got.length-kept.length;
+   const solar={...p};s.solarEasterEgg=true;formExtraMoons(solar);if(solar.extraMoonPlans)throw Error('solar changed');delete s.solarEasterEgg;
+  }
+ }
+ if(!large||!astBefore||!smallBefore||Math.abs(smallAfter/smallBefore-.5)>.05)throw Error('aggregate reduction');
+
+ results.push({i:'minor-body-balance',title:'소행성·소형 추가 위성 절반 및 대형 위성·기존 계획·샌드박스 보존',ok:true});
+ }catch(err){results.push({i:'minor-body-balance',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null;debugSession={state:null}}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length};
 }
