@@ -78,21 +78,25 @@ function runCore(html,editor){
  debugSession={state:null};debugBuilding=true;running=false;job=null;
  try{
   debugFixture(false);s.stage=7;s.civ=4;s.theme='회귀검사용 미등록 테마';s.aiConcepts=[];s.nextSurveyAge=s.age+100000;s.nextMinorDiscoveryAge=s.age+100000;s.celestialDiscoveries={};
-  const targets=[...s.stars,...s.planets].filter(b=>b.formed&&!b.lost);if(targets.length<2)throw Error('fixture insufficient');
+  const host=s.stars[0],home=s.planets[0],near=s.planets[1],far=s.planets.at(-1);
+  for(const p of s.planets){p.lifeOutcome=p===home?'civilization':'noLife';delete p.settlement;p.hostIds=[host.id];p.orbitAU=p===home?1:p===near?2:1000;p.diameterKm=p===far?4000:12000}
+  const targets=[host,home,near];if(new Set(targets).size!==3||near===far)throw Error('fixture insufficient');
+  far.name=far.id;delete far.namedAt;delete far.concept;delete far.conceptFormedAt;delete s.cultureAccumulation[far.id];
   for(const b of targets){b.name=b.id;delete b.namedAt;delete b.concept;delete b.conceptFormedAt;delete s.cultureAccumulation[b.id]}
   if(completeModernMajorSurvey().length||targets.some(bodyObserved))throw Error('premature guaranteed survey');
   s.stage=8;s.civ=5;
   const moon=smallBodies().find(b=>b.formed&&!b.lost);if(moon){delete s.celestialDiscoveries[moon.id];if(moon.parent){const ms=moonSlot(moon);delete ms.moonNamedAt}else delete moon.namedAt}
   const a=s.age,cooldown=s.nextSurveyAge,minorCooldown=s.nextMinorDiscoveryAge;
   for(const b of targets)if(namingDue({body:b,type:b.type?'star':'planet'})!==a)throw Error('modern observation not due');
+  if(observationProfile(near).distance>8||observationProfile(far).distance<=8||modernMajorSurveyRequired(far)||Number.isFinite(rawNamingDue({body:far,type:'planet'})))throw Error('distant visibility bypassed');
   const count=completeModernMajorSurvey().length;
-  if(count!==targets.length||!planetarySurveyComplete()||targets.some(b=>b.namedAt!==a||!b.concept||b.name===b.id))throw Error('incomplete modern survey');
+  if(count!==targets.length||targets.some(b=>b.namedAt!==a||!b.concept||b.name===b.id)||bodyObserved(far))throw Error('incorrect modern survey');
   if(s.nextSurveyAge!==cooldown||s.nextMinorDiscoveryAge!==minorCooldown)throw Error('minor cooldown changed');
   if(moon&&bodyObserved(smallBodies().find(b=>b.id===moon.id)))throw Error('minor body incorrectly observed');
   const names=targets.map(b=>b.name).join('|'),notices=s.namingNotices.length;
   if(completeModernMajorSurvey().length||targets.map(b=>b.name).join('|')!==names||s.namingNotices.length!==notices)throw Error('duplicate survey');
-  results.push({i:'modern-major-survey',title:'현대 문명 항성·행성 전수 관측 및 중복 방지',ok:true});
- }catch(err){results.push({i:'modern-major-survey',title:'현대 문명 항성·행성 전수 관측 및 중복 방지',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
+  results.push({i:'modern-major-survey',title:'현대 문명 근거리 행성 관측 보장 및 원거리 관측 조건 유지',ok:true});
+ }catch(err){results.push({i:'modern-major-survey',title:'현대 문명 근거리 행성 관측 보장 및 원거리 관측 조건 유지',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length};
 }
