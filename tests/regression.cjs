@@ -291,6 +291,7 @@ let astBefore=0,astAfter=0,smallBefore=0,smallAfter=0,large=0;
 
  results.push({i:'minor-body-balance',title:'소행성·소형 추가 위성 절반 및 대형 위성·기존 계획·샌드박스 보존',ok:true});
  }catch(err){results.push({i:'minor-body-balance',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null;debugSession={state:null}}
+ try{const normal=birthNoteMarkup(['스타 시드의 힘은 아직 잠들어 있습니다','14~18세 사이에 각성합니다']),solar=birthNoteMarkup(['크리스탈의 힘은 아직 잠들어 있습니다.','16세에 각성합니다.']),other=birthNoteMarkup(['다른 안내 문장','14~18세 사이에 각성합니다']),separate=birthNoteMarkup(['스타 시드의 힘은 아직 잠들어 있습니다','다른 안내 문장','14~18세 사이에 각성합니다']);if(!normal.includes('birth-note-awakening-continuation">14~18세')||!solar.includes('birth-note-awakening-continuation">16세')||other.includes('birth-note-awakening-continuation')||separate.includes('birth-note-awakening-continuation'))throw Error('awakening spacing scope');results.push({i:'birth-awakening-spacing',title:'미각성 안내 문장 사이 여백만 축소',ok:true})}catch(err){results.push({i:'birth-awakening-spacing',error:String(err.message)})}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length};
 }
