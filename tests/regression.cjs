@@ -293,28 +293,23 @@ function runCore(html,editor){
  }catch(err){results.push({i:'sandbox-sky-move',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null;debugSession={state:null}}
  debugSession={state:null};debugBuilding=true;running=false;job=null;
  try{
-let astBefore=0,astAfter=0,smallBefore=0,smallAfter=0,large=0;
- const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
  for(let i=0;i<256;i++){
   s={seed:'minor-balance-'+i,age:1e8,sandbox:true};
   const oldBodies=buildMinorBodies();s.sandbox=false;const newBodies=buildMinorBodies();
   const by=(rows,k)=>rows.filter(b=>b.smallType===k);
-  const a=by(oldBodies,'asteroid'),b=by(newBodies,'asteroid');if(b.length!==Math.floor(a.length/2)||!same(b,a.slice(0,b.length)))throw Error('asteroid reduction');
+  const a=by(oldBodies,'asteroid'),b=by(newBodies,'asteroid');if(a.length>20||b.length>20||b.length>a.length||!same(b,a.slice(0,b.length)))throw Error('asteroid cap');
   for(const k of ['dwarf','comet'])if(!same(by(oldBodies,k),by(newBodies,k)))throw Error('unrelated body changed');
-  astBefore+=a.length;astAfter+=b.length;
   for(const [kind,minor] of [['가스 거대',null],['얼음 거대',null],['암석',null],['생명 후보',null],[null,'dwarf']]){
-   const p={id:'P-'+i+'-'+(kind||minor),kind,smallType:minor,formed:true};
-   s.sandbox=true;const full={...p};formExtraMoons(full);s.sandbox=false;const reduced={...p};formExtraMoons(reduced);
-   const all=full.extraMoonPlans,got=reduced.extraMoonPlans,small=all.filter(m=>m.moonSize==='smallMoon'),kept=got.filter(m=>m.moonSize==='smallMoon');
-   if(Math.abs(kept.length-small.length/2)>.5||!same(all.filter(m=>m.moonSize==='largeMoon'),got.filter(m=>m.moonSize==='largeMoon'))||got.some(m=>!all.some(v=>same(v,m))))throw Error('moon preservation');
-   const stored=JSON.stringify(full);formExtraMoons(full);if(JSON.stringify(full)!==stored)throw Error('existing plans modified');
-   smallBefore+=small.length;smallAfter+=kept.length;large+=got.length-kept.length;
-   const solar={...p};s.solarEasterEgg=true;formExtraMoons(solar);if(solar.extraMoonPlans)throw Error('solar changed');delete s.solarEasterEgg;
+   for(const sandbox of [true,false]){
+    s.sandbox=sandbox;const p={id:'P-'+i+'-'+(kind||minor),kind,smallType:minor,formed:true,moonPlan:{kind:'disk',at:s.age+1}};formExtraMoons(p);
+    if(p.extraMoonPlans.length>9)throw Error('moon cap with primary reservation');
+    const stored=JSON.stringify(p);formExtraMoons(p);if(JSON.stringify(p)!==stored)throw Error('existing plans modified');
+   }
   }
  }
- if(!large||!astBefore||!smallBefore||Math.abs(smallAfter/smallBefore-.5)>.05)throw Error('aggregate reduction');
-
- results.push({i:'minor-body-balance',title:'소행성·소형 추가 위성 절반 및 대형 위성·기존 계획·샌드박스 보존',ok:true});
+ const legacy={moon:true,extraMoons:Array.from({length:12},(_,i)=>({moonBodyId:'old'+i})),extraMoonPlans:[{moonBodyId:'future',moonSize:'largeMoon',at:1}]};trimExtraMoonPlans(legacy);if(satelliteCount(legacy)!==13||legacy.extraMoonPlans.length)throw Error('legacy satellites removed or extra plan retained');
+ results.push({i:'minor-body-balance',title:'위성 10개·소행성 20개 상한 및 기존 천체 보존',ok:true});
  }catch(err){results.push({i:'minor-body-balance',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null;debugSession={state:null}}
  try{const normal=birthNoteMarkup(['스타 시드의 힘은 아직 잠들어 있습니다','14~18세 사이에 각성합니다']),solar=birthNoteMarkup(['크리스탈의 힘은 아직 잠들어 있습니다.','16세에 각성합니다.']),other=birthNoteMarkup(['다른 안내 문장','14~18세 사이에 각성합니다']),separate=birthNoteMarkup(['스타 시드의 힘은 아직 잠들어 있습니다','다른 안내 문장','14~18세 사이에 각성합니다']);if(!normal.includes('birth-note-awakening-continuation">14~18세')||!solar.includes('birth-note-awakening-continuation">16세')||other.includes('birth-note-awakening-continuation')||separate.includes('birth-note-awakening-continuation'))throw Error('awakening spacing scope');results.push({i:'birth-awakening-spacing',title:'미각성 안내 문장 사이 여백만 축소',ok:true})}catch(err){results.push({i:'birth-awakening-spacing',error:String(err.message)})}
  debugSession={state:null};debugBuilding=true;running=false;job=null;
@@ -361,6 +356,7 @@ let astBefore=0,astAfter=0,smallBefore=0,smallAfter=0,large=0;
   for(const [id] of ROLES)sample(run,id,[id,'N-Type','A-Type','H-Type','W-Type'],[50,50,50,50,50]);
  }
 results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효과·양쪽 전투 경로',ok:true})}catch(err){results.push({i:'typed-leader-skills',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null;debugSession={state:null}}
+ debugSession={state:null};debugBuilding=true;running=false;job=null;try{debugFixture(false);s.solarEasterEgg=false;const counts={};for(let i=0;i<700;i++){const w={id:'unknown-'+i,concept:'미등록 고유명'+i,attack:'에테르',attribute:'코스모스'};const v=attackElementFor(w,undefined,.99);counts[v]=(counts[v]||0)+1;if(attackElementFor(w,undefined,.99)!==v)throw Error('unstable element');}if(Object.keys(counts).length!==7||Object.values(counts).some(n=>n<50||n>150))throw Error('unclassified distribution '+JSON.stringify(counts));for(const [concept,attack,element] of [['불','화염','火'],['얼음','얼음','水'],['번개','번개','木'],['바람','바람','天'],['바다','물','海'],['시간','이공간','冥'],['금속','금속','光'],['에테르','에테르','光']])if(attackElementFor({concept,attack,attribute:'코스모스'},undefined,.99)!==element)throw Error('known motif '+concept);if(attackElementFor({concept:'미등록 이름',attack:'에테르',attribute:'코스모스',attackElement:'光'})!=='光')throw Error('stored element changed');if(attackElementFor({concept:'미등록 이름',attribute:'카오스'},undefined,0)!=='闇'||attackElementFor({concept:'미등록 이름',attribute:'코스모스'},undefined,0)!=='聖')throw Error('rare odds changed');results.push({i:'element-fallback-diversity',title:'미분류 공격 속성 7계열 분산·명확한 모티브와 기존 속성 보존',ok:true});}catch(err){results.push({i:'element-fallback-diversity',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null;debugSession={state:null}}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length};
 }
