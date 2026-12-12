@@ -197,6 +197,18 @@ function runCore(html,editor){
   s.pending={type:'planetEvent',bodyId:lost.id};syncPlanetSkyFocus();if(!$('planetSkyFocus').hidden||!$('planetSkyReturn').hidden)throw Error('lost target button visible');
   clearPlanetSkyViewing();results.push({i:'celestial-modal-sky',title:'천체 팝업 관측도 이동·소실 제외·대기 사건 보존',ok:true});
  }catch(err){results.push({i:'celestial-modal-sky',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null;debugSession={state:null}}
+
+ debugSession={state:null};debugBuilding=true;running=false;job=null;
+ try{
+  debugFixture(false);s.theme='회귀검사용 미등록 테마';s.aiConcepts=['푸른 용'];s.aiNamingRoots=[{name:'푸른 용',language:'English',word:'Blue',stem:'Blue',reading:'블루',basis:'푸른 용의 색상'}];const b={id:'P-COLOR',name:'P-COLOR',concept:'푸른 용',color:'#2a3439'};
+  if(namingConceptColorCompatible(b,b.concept)||westernPlanetName(b,new Set(),b.concept)!==null)throw Error('incompatible root accepted');
+  s.theme='색상';if(namingConceptColorCompatible(b,'레드')||namingConceptColorCompatible(b,'스카이 블루'))throw Error('wrong color concept accepted');
+  if(!namingConceptColorCompatible(b,'건메탈'))throw Error('matching color rejected');
+  const chosen=formCulturalConcept(b,new Set(),true);if(chosen!=='건메탈')throw Error('color theme selected '+chosen);
+  if(formCulturalConcept(b,new Set(['건메탈']),true)!==null)throw Error('exhausted color pool selected mismatch');
+  if(conciseNameLore('창작 표기: Test\\n색상 불일치: 건메탈 · 기존 이름 유지\\n문화적 해석: 상징').includes('불일치'))throw Error('legacy mismatch text remained');
+  results.push({i:'strict-color-naming',title:'색상 불일치 후보·어근 차단 및 레거시 문구 제거',ok:true});
+ }catch(err){results.push({i:'strict-color-naming',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null;debugSession={state:null}}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length};
 }
