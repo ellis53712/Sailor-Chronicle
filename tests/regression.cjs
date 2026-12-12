@@ -185,6 +185,18 @@ function runCore(html,editor){
   if(!combatTypeTextMarkup('루멘 와/과 계약').includes('루멘과 계약'))throw Error('markup particle');
   results.push({i:'korean-particles',title:'받침·역순·슬래시·괄호·띄어쓰기·기존 문구 조사 검증',ok:true});
  }catch(err){results.push({i:'korean-particles',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null;debugSession={state:null}}
+
+ debugSession={state:null};debugBuilding=true;running=false;job=null;
+ try{
+  debugFixture(false);
+  const p=s.planets[0],q=s.planets[1],lost={id:'P-LOST',name:'소실성'},positions=new Map([[p.id,{x:10,y:10}],[q.id,{x:20,y:20}],[lost.id,{x:30,y:30}]]),bodies=[p,q],history=[lost];
+  const check=(note,expected)=>{const got=liveNoticeSkyTargets(note,bodies,history,positions);if(got.join('|')!==expected.join('|'))throw Error('sky targets '+JSON.stringify(note)+' => '+got)};
+  check({bodyId:p.id},[p.id]);check({bodyId:lost.id,bodyIds:[q.id]},[]);check({bodyIds:[p.id,lost.id,q.id]},[p.id,q.id]);check({extra:{beastContract:{bodyId:p.id}}},[p.id]);check({text:'해당 행성: '+p.name},[p.id]);check({text:'해당 행성: '+lost.name},[]);check({title:'무관한 사건'},[]);
+  s.pending=null;s.namingNotices=[];minorBodyNotice(p,'궤도 변화','확인 필요','planetEvent',[q],true);if(!showNextNamingNotice()||s.pending.bodyId!==p.id||s.pending.bodyIds[0]!==q.id)throw Error('modal target metadata lost');
+  skyLastPositions=positions;syncPlanetSkyFocus();if($('planetSkyFocus').hidden)throw Error('modal target button hidden');const pending=s.pending;planetSkyViewing=pending;syncPlanetSkyFocus();if($('planetSkyReturn').hidden||!returnPlanetSkyView()||s.pending!==pending||!$('planetDialog').open)throw Error('event view did not preserve pending');$('planetDialog').close();
+  s.pending={type:'planetEvent',bodyId:lost.id};syncPlanetSkyFocus();if(!$('planetSkyFocus').hidden||!$('planetSkyReturn').hidden)throw Error('lost target button visible');
+  clearPlanetSkyViewing();results.push({i:'celestial-modal-sky',title:'천체 팝업 관측도 이동·소실 제외·대기 사건 보존',ok:true});
+ }catch(err){results.push({i:'celestial-modal-sky',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null;debugSession={state:null}}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length};
 }
