@@ -1,0 +1,34 @@
+// Real browser smoke test: exercise actual HTML select values, UI clicks and persisted sandbox data.
+const {chromium}=require('playwright');
+const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+(async()=>{
+ const root=path.resolve(__dirname,'..');
+ const server=http.createServer((req,res)=>{const url=new URL(req.url,'http://localhost');const name=url.pathname==='/'?'index.html':url.pathname.slice(1);const file=path.resolve(root,name);if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return}if(!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404).end();return}res.setHeader('Content-Type',name.endsWith('.html')?'text/html; charset=utf-8':name.endsWith('.js')?'text/javascript; charset=utf-8':name.endsWith('.json')?'application/json':'application/octet-stream');fs.createReadStream(file).pipe(res)});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
+ try{
+ browser=await chromium.launch({headless:true});
+ const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ const alerts=[];page.on('dialog',async d=>{alerts.push(d.message());await d.accept()});
+ await page.route('https://**/*',route=>route.abort());
+ await page.goto('http://127.0.0.1:'+server.address().port+'/');
+ await page.waitForFunction(()=>typeof document.getElementById('sandboxNew')?.onclick==='function'&&!document.querySelector('main').inert);
+ const click=id=>page.evaluate(id=>document.getElementById(id).click(),id);
+ const state=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('stellar-chronicles-v01-sandbox')||'null'));
+ const select=async(id,value)=>{const actual=await page.selectOption('#'+id,value);assert.deepEqual(actual,[value],id+' rejected '+value)};
+ await click('sandboxNew');await page.waitForFunction(()=>!document.getElementById('sandboxPanel').hidden);
+ const roles=await page.locator('#sbRole option').evaluateAll(a=>a.map(o=>[o.value,o.textContent]));assert.equal(roles.length,10);
+ for(const [id,label] of roles)assert.equal(label,'TYPE-'+id[0]);
+ await select('sbKind','star');await select('sbStarType','G');await click('sbCreateBody');
+ assert.equal((await state()).stars.length,1);
+ for(const [idx,[role]] of roles.entries()){
+  if(idx>0){await select('sbKind','planet');await page.locator('#sbOrbit').fill(String(1+idx*5));await click('sbCreateBody')}
+  const s=await state();const body=idx===0?s.stars[0]:s.planets.at(-1);assert.ok(body);
+  await select('sbGuardianBody',body.id);await select('sbGrade','7');await select('sbRole',role);await select('sbRare','없음');await select('sbAttribute','코스모스');await select('sbAttack','火');await select('sbAwake','yes');await select('sbCrystal','no');
+  await click('sbCreateWarrior');
+  const saved=await state();const warrior=saved.warriors.find(w=>w.bodyId===body.id);assert.ok(warrior,role+' '+await page.locator('#sbStatus').innerText()+' '+alerts.join(' | '));assert.equal(warrior.role,role);
+  for(let n=0;n<20;n++){if(!(await state()).pending)break;const open=await page.locator('#planetDialog').evaluate(d=>d.open);if(!open)break;await click('planetConfirm')}
+  assert.equal((await state()).pending,null,'unresolved notice');
+ }
+ assert.equal(alerts.length,0,alerts.join(' | '));console.log('Real browser: all ten combat types created and saved');
+ }finally{if(browser)await browser.close();await new Promise(r=>server.close(r))}
+})().catch(e=>{console.error(e);process.exitCode=1});

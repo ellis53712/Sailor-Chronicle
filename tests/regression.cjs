@@ -268,7 +268,7 @@ function runCore(html,editor){
   const host=sandboxCreateBody({kind:'star',starType:'G'}),p=sandboxCreateBody({kind:'planet',parent:host.id,planetKind:'암석',orbit:1}),m=sandboxCreateBody({kind:'moon',parent:p.id,diameter:100});
   const age=s.age;sandboxRefresh();
   for(const [body,awake,crystal] of [[host,'yes','no'],[p,'yes','yes'],[m,'no','no']]){
-   s.pending=null;$('sbGuardianBody').value=body.id;for(const [id,v] of Object.entries({sbGrade:'7',sbRole:'N-Type',sbRare:'없음',sbAttribute:'코스모스',sbAttack:'빛',sbAwake:awake,sbCrystal:crystal,sbBeast:'',sbWarriorName:''}))$(id).value=v;
+   s.pending=null;$('sbGuardianBody').value=body.id;for(const [id,v] of Object.entries({sbGrade:'7',sbRole:'N-Type',sbRare:'없음',sbAttribute:'코스모스',sbAttack:'光',sbAwake:awake,sbCrystal:crystal,sbBeast:'',sbWarriorName:''}))$(id).value=v;
    $('sbCreateWarrior').onclick();const w=s.warriors.find(v=>v.bodyId===body.id);
    if(!w||s.age!==age||s.civ||s.pending?.type!=='warriorBirth'||s.pending.extra.warriorId!==w.id||$('sbWarrior').value!==w.id||awakeningPending(w)!==(awake==='no')||w.g!==7||w.role!=='N-Type')throw Error('instant creation UI '+body.id+' '+$('sbStatus').textContent);
    if(awake==='yes'&&(!active().includes(w)||birthRevealMode(s.pending,w)!=='glyph'))throw Error('instant awakening missing');
@@ -334,6 +334,7 @@ let astBefore=0,astAfter=0,smallBefore=0,smallAfter=0,large=0;
   results.push({i:'sandbox-create-render-transaction',title:'즉시 생성 실제 렌더 경로·잘못된 조합·중복 요청·표시 오류 저장 보존',ok:true});
  }catch(err){results.push({i:'sandbox-create-render-transaction',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null;debugSession={state:null}}
  try{const el=$('sbRole'),prior=el.value;const roles=ROLES.map(r=>[r[0],r[0]]);sandboxOptions('sbRole',roles);for(const [v] of roles){if(!el.innerHTML.includes('value="'+v+'">TYPE-'+v[0]+'</option>'))throw Error('option value or label changed: '+v)}el.value='N-Type';sandboxOptions('sbRole',roles);if(el.value!=='N-Type')throw Error('selection lost');el.value=prior;results.push({i:'sandbox-role-option-values',title:'샌드박스 전투 타입 내부값 보존',ok:true})}catch(err){results.push({i:'sandbox-role-option-values',error:String(err.message)})}
+ try{for(const [id] of ROLES){for(const alias of [id,displayCombatTypeNames(id),displayCombatTypeNames(id).toLowerCase()])if(sandboxCanonicalRole(alias)!==id)throw Error('alias '+alias)}for(const invalid of ['',null,'TYPE-Z','unknown'])if(sandboxCanonicalRole(invalid)!==null)throw Error('invalid alias accepted');results.push({i:'sandbox-role-aliases',title:'전투 타입 표시값 및 내부값 호환',ok:true})}catch(err){results.push({i:'sandbox-role-aliases',error:String(err.message)})}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length};
 }
