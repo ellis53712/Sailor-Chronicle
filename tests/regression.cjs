@@ -124,6 +124,14 @@ function runCore(html,editor){
    $('sbKind').value=kind;sandboxUpdateBodyFields();
    for(const id of ['sbParent','sbPlanetKind','sbStarType','sbOrbit','sbSeparation'])if($(id+'Field').hidden===visible.includes(id)||$(id).disabled===visible.includes(id))throw Error('body field visibility '+kind+' '+id);
   }
+  if(!sandboxSyncColor('#AB12CD',true)||$('sbColorHex').value!=='#ab12cd'||$('sbColorPreview').style.backgroundColor!=='#ab12cd'||sandboxSyncColor('invalid'))throw Error('color selection synchronization');
+  const a=sandboxCreateBody({kind:'star',starType:'M',separation:100,color:'#9299a6',name:'테스트 항성',concept:'달'});
+  const m=sandboxCreateBody({kind:'moon',parent:p.id,diameter:100,color:'#9299a6',name:'테스트 위성',concept:'밤'});
+  const d=sandboxCreateBody({kind:'dwarf',diameter:500,color:'#9299a6',name:'테스트 왜행성',concept:'별'});
+  migrateCelestialColors();
+  if(a.color!=='#9299a6'||!a.colorAssigned||moonSlot(m).moonColor!=='#9299a6'||!moonSlot(m).moonColorAssigned||d.color!=='#9299a6'||!d.colorAssigned||p.color!=='#abcdef')throw Error('custom color overwritten');
+  let invalidColor=false;try{sandboxCreateBody({kind:'comet',color:'invalid'})}catch{invalidColor=true}if(!invalidColor)throw Error('invalid color accepted');
+  if(s.civ||[a,p,d].some(b=>b.lifeOutcome==='civilization'))throw Error('civilization assigned on creation');
   // Test-only naturally established civilization fixture for royal appointment.
   p.lifeOutcome='civilization';p.civilizationFoundedAt=s.age;s.hasLife=true;s.habitable=true;s.civ=5;s.stage=8;enterCivEra();
   const w=sandboxCreateWarrior(p.id,{grade:7,role:'C-Type',rare:'창생',attribute:'코스모스',attack:'빛',awake:'yes',beast:'공격',crystal:'no'});
