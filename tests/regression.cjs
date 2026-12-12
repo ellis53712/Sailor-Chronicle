@@ -165,6 +165,19 @@ function runCore(html,editor){
   s.sandbox=false;blocked=false;try{sandboxDeleteBody(x.id)}catch{blocked=true}if(!blocked)throw Error('normal deletion allowed');
   results.push({i:'sandbox-delete',title:'샌드박스 삭제·종속 천체·전사·ID·세이브 검증',ok:true});
  }catch(err){results.push({i:'sandbox-delete',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null;debugSession={state:null}}
+
+ debugSession={state:null};debugBuilding=true;running=false;job=null;
+ try{
+  debugFixture(false);
+  const rows=[['사무르그이스','와/과','사무르그이스와'],['루멘','와/과','루멘과'],['사무르그이스','과/와','사무르그이스와'],['별','로/으로','별로'],['빛','으로/로','빛으로'],['바다','가/이','바다가'],['달','는/은','달은'],['별','를/을','별을'],['사무르그이스 ','와 / 과','사무르그이스와']];
+  for(const [word,pair,expected] of rows)if(withKoreanParticle(word,pair)!==expected)throw Error('particle '+word+' '+pair);
+  const sample='사무르그이스 와/과 서로의 힘에 공명\\n루멘과/와 계약\\n별(으)로 이동\\n달 이(가) 탄생\\n빛 을 / 를 선택\\n사무르그이스와(과) 계약\\n바다 는/은 푸르다';
+  const expected='사무르그이스와 서로의 힘에 공명\\n루멘과 계약\\n별로 이동\\n달이 탄생\\n빛을 선택\\n사무르그이스와 계약\\n바다는 푸르다';
+  if(normalizeKoreanParticles(sample)!==expected||displayProse(sample)!==expected)throw Error('legacy particle normalization '+normalizeKoreanParticles(sample));
+  if(normalizeKoreanParticles(expected)!==expected||normalizeKoreanParticles('공격/방어 · 21/100 · TYPE-W')!=='공격/방어 · 21/100 · TYPE-W')throw Error('unrelated prose changed');
+  if(!combatTypeTextMarkup('루멘 와/과 계약').includes('루멘과 계약'))throw Error('markup particle');
+  results.push({i:'korean-particles',title:'받침·역순·슬래시·괄호·띄어쓰기·기존 문구 조사 검증',ok:true});
+ }catch(err){results.push({i:'korean-particles',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null;debugSession={state:null}}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length};
 }
