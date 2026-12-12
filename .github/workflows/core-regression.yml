@@ -1,0 +1,26 @@
+name: Core regression
+on:
+  push:
+    paths:
+      - 'index.html'
+      - 'probability-editor.html'
+      - 'tests/**'
+      - '.github/workflows/core-regression.yml'
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'probability-editor.html'
+      - 'tests/**'
+      - '.github/workflows/core-regression.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/regression.cjs
