@@ -15,6 +15,19 @@ function runCore(html,editor){
 
  debugSession={state:null};debugBuilding=true;running=false;job=null;
  try{
+  for(const id of [20,21,22,23,208,209]){
+   debugStartEvent(DEBUG_EVENTS[id]);const w=s.warriors.find(v=>v.id===s.pending.extra?.warriorId);if(!w)throw Error('missing awakening warrior');
+   const expected=['수호성','전투 타입','전사 유형','전사 등급','키워드','수호 상징','전사 속성','공격 속성','희귀 권능','아이템','테마 컬러'];
+   const check=(text,want)=>{const keys=text.split('\\n').slice(1).filter(line=>line.includes(': ')).map(line=>line.split(': ')[0]);if(JSON.stringify(keys)!==JSON.stringify(want)||/성계 연령:|동력원:|동력 상태:|탄생 경로:|유지비:|핵심 키워드:/.test(text))throw Error('awakening rows: '+keys.join(','))};
+   w.rare='없음';check(birthNoticeText(w,true),expected);
+   w.rare='창생';w.attribute='빛';check(birthNoticeText(w,true),[...expected.slice(0,8),'특공 대상',...expected.slice(8)]);if(!birthNoticeText(w,true).includes('특공 대상: 카오스')||birthNoticeText(w,true).includes('×2.5'))throw Error('special target label');
+   if(w.artificial){s.energy=0;w.upkeep=100;w.active=false;refreshArtPower();if(!w.alive||!w.active||s.energy!==0)throw Error('energy-free artificial power');w.core=false;refreshArtPower();if(w.active)throw Error('destroyed core active');w.core=true;refreshArtPower();if(w.artType==='종속형'){const master=s.warriors.find(v=>v.id===w.masterId);master.alive=false;refreshArtPower();if(w.active||!w.alive)throw Error('dependency status');master.alive=true;refreshArtPower();if(!w.active)throw Error('dependency restoration')}}
+  }
+  results.push({i:'awakening-profile-no-upkeep',title:'공통 각성 프로필·특공 대상·인공 전사 무유지비',ok:true});
+ }catch(err){results.push({i:'awakening-profile-no-upkeep',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
+
+ debugSession={state:null};debugBuilding=true;running=false;job=null;
+ try{
   debugFixture(false);s.stage=9;s.civ=6;s.civNamingEraAt={9:s.age-200};s.nextSurveyAge=0;s.nextMinorDiscoveryAge=0;s.theme='회귀검사용 미등록 테마';s.aiConcepts=[];
   const p=s.planets.at(-1);p.lifeOutcome='noLife';p.name=p.id;delete p.namedAt;delete p.concept;delete p.conceptFormedAt;s.celestialDiscoveries={};delete s.cultureAccumulation?.[p.id];
   if(bodyObserved(p)||!unnamedObservationMarkup(p).includes('미발견'))throw Error('undiscovered label');
