@@ -293,23 +293,33 @@ function runCore(html,editor){
  }catch(err){results.push({i:'sandbox-sky-move',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null;debugSession={state:null}}
  debugSession={state:null};debugBuilding=true;running=false;job=null;
  try{
-const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+let maxAsteroids=0,maxMoons=0;
  for(let i=0;i<256;i++){
   s={seed:'minor-balance-'+i,age:1e8,sandbox:true};
-  const oldBodies=buildMinorBodies();s.sandbox=false;const newBodies=buildMinorBodies();
-  const by=(rows,k)=>rows.filter(b=>b.smallType===k);
-  const a=by(oldBodies,'asteroid'),b=by(newBodies,'asteroid');if(a.length>20||b.length>20||b.length>a.length||!same(b,a.slice(0,b.length)))throw Error('asteroid cap');
-  for(const k of ['dwarf','comet'])if(!same(by(oldBodies,k),by(newBodies,k)))throw Error('unrelated body changed');
-  for(const [kind,minor] of [['가스 거대',null],['얼음 거대',null],['암석',null],['생명 후보',null],[null,'dwarf']]){
-   for(const sandbox of [true,false]){
-    s.sandbox=sandbox;const p={id:'P-'+i+'-'+(kind||minor),kind,smallType:minor,formed:true,moonPlan:{kind:'disk',at:s.age+1}};formExtraMoons(p);
-    if(p.extraMoonPlans.length>9)throw Error('moon cap with primary reservation');
-    const stored=JSON.stringify(p);formExtraMoons(p);if(JSON.stringify(p)!==stored)throw Error('existing plans modified');
-   }
-  }
+  const sandboxBodies=buildMinorBodies();s.sandbox=false;const natural=buildMinorBodies();
+  if(JSON.stringify(sandboxBodies)!==JSON.stringify(natural))throw Error('natural/sandbox formation difference');
+  maxAsteroids=Math.max(maxAsteroids,natural.filter(b=>b.smallType==='asteroid').length);
+  const p={id:'P-'+i,kind:'가스 거대',formed:true,moonPlan:{kind:'disk',at:s.age+1}};formExtraMoons(p);
+  maxMoons=Math.max(maxMoons,p.extraMoonPlans.length+1);
+  const stored=JSON.stringify(p);formExtraMoons(p);if(JSON.stringify(p)!==stored)throw Error('existing plans modified');
  }
- const legacy={moon:true,extraMoons:Array.from({length:12},(_,i)=>({moonBodyId:'old'+i})),extraMoonPlans:[{moonBodyId:'future',moonSize:'largeMoon',at:1}]};trimExtraMoonPlans(legacy);if(satelliteCount(legacy)!==13||legacy.extraMoonPlans.length)throw Error('legacy satellites removed or extra plan retained');
- results.push({i:'minor-body-balance',title:'위성 10개·소행성 20개 상한 및 기존 천체 보존',ok:true});
+ if(maxAsteroids<35||maxMoons<35)throw Error('old limits still active '+maxAsteroids+'/'+maxMoons);
+ debugFixture(false);s.solarEasterEgg=false;
+ const raw={id:'A-test',name:'A-test',concept:'',smallType:'asteroid',formed:true};
+ s.celestialDiscoveries={};
+ if(celestialRegistered(raw)||registeredMinorBodies([raw]).length)throw Error('unnamed minor registered');
+ s.celestialDiscoveries[raw.id]={at:s.age};
+ if(celestialRegistered(raw))throw Error('observed but unnamed registered');
+ if(!skyMinorBodyMarkup(raw,1,2,3,'#aaa').startsWith('<circle'))throw Error('unnamed map not lightweight');
+ Object.assign(raw,{name:'테스트 천체',namedAt:s.age,concept:'별'});
+ if(!celestialRegistered(raw)||registeredMinorBodies([raw]).length!==1)throw Error('named minor not registered');
+ if(!celestialRegistered({id:'P-test'})||!celestialRegistered({id:'S-test'}))throw Error('major body hidden');
+ const host={id:'P-test',name:'테스트 행성',formed:true,kind:'가스 거대',extraMoons:Array.from({length:40},(_,i)=>({moonBodyId:'M-test-'+i,moonSeedIntact:true,moonDiameterKm:40,moonSize:'smallMoon'}))};
+ if(satellites(host).length!==40||registeredMinorBodies(satellites(host)).length||satelliteListMarkup(host)!=='')throw Error('hidden moons or physical count');
+ Object.assign(host.extraMoons[0],{moonName:'테스트 위성',moonNamedAt:s.age,moonConcept:'별'});
+ if(registeredMinorBodies(satellites(host)).length!==1||!satelliteListMarkup(host).includes('테스트 위성'))throw Error('named moon missing');
+ s.minorBodies=Array.from({length:80},(_,i)=>({id:'A-'+i,name:'A-'+i,smallType:'asteroid',formed:true,seedIntact:true}));if(!valid(s))throw Error('large save rejected');
+ results.push({i:'minor-body-balance',title:'천체 수 제한 해제·미명명 지도 전용·명명 후 목록 등록·대규모 세이브 검증',ok:true});
  }catch(err){results.push({i:'minor-body-balance',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null;debugSession={state:null}}
  try{const normal=birthNoteMarkup(['스타 시드의 힘은 아직 잠들어 있습니다','14~18세 사이에 각성합니다']),solar=birthNoteMarkup(['크리스탈의 힘은 아직 잠들어 있습니다.','16세에 각성합니다.']),other=birthNoteMarkup(['다른 안내 문장','14~18세 사이에 각성합니다']),separate=birthNoteMarkup(['스타 시드의 힘은 아직 잠들어 있습니다','다른 안내 문장','14~18세 사이에 각성합니다']);if(!normal.includes('birth-note-awakening-continuation">14~18세')||!solar.includes('birth-note-awakening-continuation">16세')||other.includes('birth-note-awakening-continuation')||separate.includes('birth-note-awakening-continuation'))throw Error('awakening spacing scope');results.push({i:'birth-awakening-spacing',title:'미각성 안내 문장 사이 여백만 축소',ok:true})}catch(err){results.push({i:'birth-awakening-spacing',error:String(err.message)})}
  debugSession={state:null};debugBuilding=true;running=false;job=null;
