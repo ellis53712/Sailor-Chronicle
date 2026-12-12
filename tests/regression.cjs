@@ -223,6 +223,22 @@ function runCore(html,editor){
   const next=sandboxCreateBody({kind:'star',starType:'M'});schedule();if(next.id===first.id||!valid(s)||sandboxAwaitingStar())throw Error('restart after last star deletion failed');
   results.push({i:'sandbox-legacy-default-star',title:'기존 기본 항성 제거·사용자 항성 보존·빈 성계 복귀',ok:true});
  }catch(err){results.push({i:'sandbox-legacy-default-star',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null;debugSession={state:null}}
+
+ debugSession={state:null};debugBuilding=true;running=false;job=null;
+ try{
+  generate('색상',1,'sandbox-instant-birth',false,null,true);debugSession=null;installSandboxControls();
+  const host=sandboxCreateBody({kind:'star',starType:'G'}),p=sandboxCreateBody({kind:'planet',parent:host.id,planetKind:'암석',orbit:1}),m=sandboxCreateBody({kind:'moon',parent:p.id,diameter:100});
+  const age=s.age;sandboxRefresh();
+  for(const [body,awake,crystal] of [[host,'yes','no'],[p,'yes','yes'],[m,'no','no']]){
+   s.pending=null;$('sbGuardianBody').value=body.id;for(const [id,v] of Object.entries({sbGrade:'7',sbRole:'N-Type',sbRare:'없음',sbAttribute:'코스모스',sbAttack:'빛',sbAwake:awake,sbCrystal:crystal,sbBeast:'',sbWarriorName:''}))$(id).value=v;
+   $('sbCreateWarrior').onclick();const w=s.warriors.find(v=>v.bodyId===body.id);
+   if(!w||s.age!==age||s.civ||s.pending?.type!=='warriorBirth'||s.pending.extra.warriorId!==w.id||$('sbWarrior').value!==w.id||awakeningPending(w)!==(awake==='no')||w.g!==7||w.role!=='N-Type')throw Error('instant creation UI '+body.id+' '+$('sbStatus').textContent);
+   if(awake==='yes'&&(!active().includes(w)||birthRevealMode(s.pending,w)!=='glyph'))throw Error('instant awakening missing');
+   if(crystal==='yes'&&(!warriorPersonalCrystal(w)||!s.crystalBloomNotices.some(n=>n.warriorId===w.id)))throw Error('crystal notice lost');
+   if(!JSON.parse(localStorage.getItem(SANDBOX_KEY)).warriors.some(v=>v.id===w.id))throw Error('instant creation not saved');
+  }
+  results.push({i:'sandbox-instant-birth',title:'문명 이전 즉시 생성·각성/미각성 팝업·크리스탈·저장',ok:true});
+ }catch(err){results.push({i:'sandbox-instant-birth',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null;debugSession={state:null}}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length};
 }
