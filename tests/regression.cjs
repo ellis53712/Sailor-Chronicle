@@ -30,7 +30,7 @@ function runCore(html,editor){
   const x={kind:'외부 문명',faction:'테스트',externalRoster:[{id:'e1',name:'테스트 목 전사',attribute:'코스모스',attackElement:'木',power:100,hp:100}]},bb={ctx:{a:100},waveIndex:0,waves:[{enemies:[{sourceId:'e1',name:'테스트 목 전사',weight:1,hp:100}]}]},ally={attribute:'코스모스',attackElement:'火'};
   ensureBattleEnemyElements(x,bb);if(bb.waves[0].enemies[0].attackElement!=='木'||battleElementMultiplier(bb,x,ally)!==1.25||battleElementMultiplier(bb,x,ally,true)!==.8)throw Error('wave matchup');
   bb.waves[0].enemies[0].hp=0;if(battleElementMultiplier(bb,x,ally)!==1)throw Error('defeated enemy still counts');
-  if(!attackElementHelpMarkup('光').includes('빛과 금속을 조작')||!attackElementHelpMarkup('冥').includes('시간, 이공간, 정신을 조작')||!attackElementHelpMarkup('光').includes('방어 우위'))throw Error('matchup tooltip');
+  if(!attackElementHelpMarkup('光').includes('빛과 금속, 에너지를 조작')||!attackElementHelpMarkup('冥').includes('시간, 이공간, 정신을 조작')||!attackElementHelpMarkup('光').includes('방어 우위'))throw Error('matchup tooltip');
   const holy={...w,attackElement:'聖'};if(chaosSpecialMultiplier(holy,'카오스')!==2.5||chaosSpecialMultiplier(holy,'외교')!==1||chaosSpecialMultiplier({...holy,rare:'창생'},'카오스')!==2.5||chaosSpecialAttack(holy))throw Error('holy damage or rare power coupling');
   for(const row of ATTACK_ELEMENT_ROWS){const m=attackElementHelpMarkup(row[0]);if(!m.includes(row[2])||!m.includes(row[3])||!m.includes('aria-describedby')||!m.includes('memory-help-trigger'))throw Error('element tooltip '+row[0])}
   const target=s.warriors[0];target.rare='없음';target.attackElement='光';delete target.equipment;for(const crystal of crystalList().filter(c=>c.holderId===target.id))crystal.holderId=null;
