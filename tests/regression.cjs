@@ -23,6 +23,14 @@ function runCore(html,editor){
   if(attackElementFor(c,undefined,0)!=='闇'||attackElementFor(c,undefined,1)!=='火'||attackElementFor(w,undefined,0)!=='聖'||attackElementFor(w,undefined,1)!=='火'||attackElementFor({attribute:'인공',concept:'불',attack:'화염'},undefined,0)!=='火')throw Error('rare element restrictions');
   if(attackElementFor({...w,attackElement:'闇'},undefined,1)==='闇'||attackElementFor({...c,attackElement:'聖'},undefined,1)==='聖')throw Error('invalid stored element');
   if(attackElementFor({...w,attackElement:'火'},undefined,0)!=='火')throw Error('established element rerolled');
+  for(const [a,d] of Object.entries(ELEMENT_CYCLE_WIN)){
+   if(elementDamageMultiplier(a,d)!==1.25||elementDamageMultiplier(d,a)!==.8||elementDamageMultiplier(a,'光')!==.75||elementDamageMultiplier('光',a)!==1)throw Error('element cycle '+a+' '+d)
+  }
+  if(elementDamageMultiplier('闇','光')!==1.5||elementDamageMultiplier('光','闇')!==.8||elementDamageMultiplier('聖','闇')!==1.5||elementDamageMultiplier('闇','聖')!==.8||elementDamageMultiplier('火','天')!==1||elementDamageMultiplier('水','水')!==1||elementDamageMultiplier('火',null)!==1)throw Error('special matchups');
+  const x={kind:'외부 문명',faction:'테스트',externalRoster:[{id:'e1',name:'테스트 목 전사',attribute:'코스모스',attackElement:'木',power:100,hp:100}]},bb={ctx:{a:100},waveIndex:0,waves:[{enemies:[{sourceId:'e1',name:'테스트 목 전사',weight:1,hp:100}]}]},ally={attribute:'코스모스',attackElement:'火'};
+  ensureBattleEnemyElements(x,bb);if(bb.waves[0].enemies[0].attackElement!=='木'||battleElementMultiplier(bb,x,ally)!==1.25||battleElementMultiplier(bb,x,ally,true)!==.8)throw Error('wave matchup');
+  bb.waves[0].enemies[0].hp=0;if(battleElementMultiplier(bb,x,ally)!==1)throw Error('defeated enemy still counts');
+  if(!attackElementHelpMarkup('光').includes('방어 우위'))throw Error('matchup tooltip');
   const holy={...w,attackElement:'聖'};if(chaosSpecialMultiplier(holy,'카오스')!==2.5||chaosSpecialMultiplier(holy,'외교')!==1||chaosSpecialMultiplier({...holy,rare:'창생'},'카오스')!==2.5||chaosSpecialAttack(holy))throw Error('holy damage or rare power coupling');
   for(const row of ATTACK_ELEMENT_ROWS){const m=attackElementHelpMarkup(row[0]);if(!m.includes(row[2])||!m.includes(row[3])||!m.includes('aria-describedby')||!m.includes('memory-help-trigger'))throw Error('element tooltip '+row[0])}
   const target=s.warriors[0];target.rare='없음';target.attackElement='光';delete target.equipment;for(const crystal of crystalList().filter(c=>c.holderId===target.id))crystal.holderId=null;
