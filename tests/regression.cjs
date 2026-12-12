@@ -143,6 +143,28 @@ function runCore(html,editor){
   if(!valid(s)||!JSON.parse(localStorage.getItem(SANDBOX_KEY)).sandbox||localStorage.getItem(KEY)!==sentinel||localStorage.getItem(MODE_KEY)!=='sandbox')throw Error('sandbox save isolation failed');
   results.push({i:'sandbox-new-queen',title:'신규 샌드박스·천체별 입력·문명 직접 설정 차단·퀸·저장 분리',ok:true});
  }catch(err){results.push({i:'sandbox-new-queen',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null;debugSession={state:null}}
+
+ debugSession={state:null};debugBuilding=true;running=false;job=null;
+ try{
+  generate('색상',1,'sandbox-delete-test',false,null,true);debugSession=null;
+  const host=s.stars[0],other=sandboxCreateBody({kind:'star',starType:'M',separation:100});
+  const p=sandboxCreateBody({kind:'planet',parent:host.id,planetKind:'암석',orbit:1});
+  const m=sandboxCreateBody({kind:'moon',parent:p.id,diameter:100});
+  const q=sandboxCreateBody({kind:'planet',parent:other.id,planetKind:'암석',orbit:1});
+  const o={grade:7,role:'N-Type',rare:'없음',attribute:'코스모스',attack:'빛',awake:'yes',crystal:'no'};
+  const w=sandboxCreateWarrior(p.id,o),v=sandboxCreateWarrior(m.id,o),old=w.id;
+  s.pending=null;sandboxAppoint(w);s.pending=null;sandboxDeleteWarrior(w.id);
+  if(s.warriors.some(x=>x.id===old)||s.rep===old||!p.seedIntact||!sandboxBodies().some(x=>x.id===p.id))throw Error('warrior deletion damaged body or representative');
+  s.pending=null;const replacement=sandboxCreateWarrior(p.id,o);if(replacement.id===old||replacement.id===v.id)throw Error('warrior ID reused');
+  s.pending=null;sandboxDeleteBody(p.id);if(sandboxBodies().some(x=>x.id===p.id||x.id===m.id)||s.warriors.some(x=>[v.id,replacement.id].includes(x.id)))throw Error('planet cascade failed');
+  const fresh=sandboxCreateBody({kind:'planet',parent:host.id,planetKind:'암석',orbit:1});if(fresh.id===p.id)throw Error('body ID reused');
+  s.pending=null;sandboxDeleteBody(other.id);if(s.stars.length!==1||s.systemLayout!=='single'||s.planets.includes(q)||!s.planets.includes(fresh))throw Error('star cascade failed');
+  let blocked=false;try{sandboxDeleteBody(host.id)}catch{blocked=true}if(!blocked)throw Error('last star deletion allowed');
+  const x=sandboxCreateBody({kind:'dwarf',diameter:500});const moon=sandboxCreateBody({kind:'moon',parent:x.id,diameter:20});sandboxDeleteBody(moon.id);if(sandboxBodies().some(b=>b.id===moon.id)||!s.minorBodies.includes(x))throw Error('individual moon deletion failed');
+  schedule();persist();if(!valid(s)||!JSON.parse(localStorage.getItem(SANDBOX_KEY)).sandboxDeletedBodyIds.includes(p.id))throw Error('deletion save invalid');
+  s.sandbox=false;blocked=false;try{sandboxDeleteBody(x.id)}catch{blocked=true}if(!blocked)throw Error('normal deletion allowed');
+  results.push({i:'sandbox-delete',title:'샌드박스 삭제·종속 천체·전사·ID·세이브 검증',ok:true});
+ }catch(err){results.push({i:'sandbox-delete',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null;debugSession={state:null}}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length};
 }
