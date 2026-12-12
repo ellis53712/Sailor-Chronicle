@@ -209,6 +209,20 @@ function runCore(html,editor){
   if(conciseNameLore('창작 표기: Test\\n색상 불일치: 건메탈 · 기존 이름 유지\\n문화적 해석: 상징').includes('불일치'))throw Error('legacy mismatch text remained');
   results.push({i:'strict-color-naming',title:'색상 불일치 후보·어근 차단 및 레거시 문구 제거',ok:true});
  }catch(err){results.push({i:'strict-color-naming',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null;debugSession={state:null}}
+
+ debugSession={state:null};debugBuilding=true;running=false;job=null;
+ try{
+  generate('색상',1,'sandbox-default-star-test',false,null,true);debugSession=null;
+  const empty=clone(s);const legacy=()=>{s=clone(empty);s.stars=[createStar(0,'G',1e8+STAR_LIFETIMES.G)];Object.assign(s.stars[0],{name:'S-001',formed:true,seedIntact:true,formedAt:1e8,colorAssigned:true});syncStars();return s.stars[0]};
+  legacy();initExtended();schedule();if(s.stars.length||!sandboxAwaitingStar()||!valid(s)||nextEvent())throw Error('old default star survived migration');
+  legacy();s.history.push({age:s.age,text:'[샌드박스] S-001 생성'});initExtended();if(s.stars.length!==1)throw Error('manual legacy star removed');
+  legacy();s.sandbox=false;initExtended();if(s.stars.length!==1)throw Error('normal star removed');
+  const a=legacy();sandboxCreateBody({kind:'planet',parent:a.id,planetKind:'암석',orbit:1});initExtended();if(s.stars.length!==1||s.planets.length!==1)throw Error('occupied legacy star removed');
+  s=clone(empty);const first=sandboxCreateBody({kind:'star',starType:'G',color:STAR_COLORS.G});initExtended();if(s.stars.length!==1||!first.sandboxCreated)throw Error('new manual star removed');
+  sandboxDeleteBody(first.id);schedule();persist();if(!sandboxAwaitingStar()||!valid(s)||nextEvent()||JSON.parse(localStorage.getItem(SANDBOX_KEY)).stars.length)throw Error('last isolated star deletion failed');
+  const next=sandboxCreateBody({kind:'star',starType:'M'});schedule();if(next.id===first.id||!valid(s)||sandboxAwaitingStar())throw Error('restart after last star deletion failed');
+  results.push({i:'sandbox-legacy-default-star',title:'기존 기본 항성 제거·사용자 항성 보존·빈 성계 복귀',ok:true});
+ }catch(err){results.push({i:'sandbox-legacy-default-star',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null;debugSession={state:null}}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length};
 }
