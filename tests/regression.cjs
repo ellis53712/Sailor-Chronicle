@@ -112,6 +112,23 @@ function runCore(html,editor){
   s.sandbox=false;let blocked=false;try{sandboxCreateBody({})}catch{blocked=true}if(!blocked)throw Error('normal mode editing');
   results.push({i:'sandbox-mode',title:'샌드박스 분리·천체·전사·궤도 위험·대표 지정',ok:true});
  }catch(err){results.push({i:'sandbox-mode',title:'샌드박스 분리·천체·전사·궤도 위험·대표 지정',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null;debugSession={state:null}}
+
+ debugSession={state:null};debugBuilding=true;running=false;job=null;
+ try {
+  const sentinel='normal-sandbox-isolation';localStorage.setItem(KEY,sentinel);
+  generate('색상',1,'sandbox-new-test',false,null,true);debugSession=null;
+  if(!s.sandbox||s.planets.length!==0||s.stars.length!==1||s.stage!==2||!valid(s))throw Error('new sandbox invalid');
+  const p=sandboxCreateBody({kind:'planet',parent:s.stars[0].id,planetKind:'생명 후보',orbit:1.2,color:'#abcdef',name:'테스트',concept:'빛'});
+  sandboxCivilize(p.id,8);
+  const w=sandboxCreateWarrior(p.id,{grade:7,role:'C-Type',rare:'창생',attribute:'코스모스',attack:'빛',awake:'yes',beast:'공격',crystal:'no'});
+  if(!warriorGuardianBeast(w))throw Error('beast missing');
+  sandboxAppoint(w,true);
+  if(w.royalRank!=='퀸'||!warriorPersonalCrystal(w)||!queenRetired(w))throw Error('queen failed');
+  s.pending=null;sandboxAbdicate(w);updateRoyalCivilizations();if(w.royalRank==='퀸')throw Error('queen reappointed');
+  schedule();persist();
+  if(!valid(s)||!JSON.parse(localStorage.getItem(SANDBOX_KEY)).sandbox||localStorage.getItem(KEY)!==sentinel||localStorage.getItem(MODE_KEY)!=='sandbox')throw Error('sandbox save isolation failed');
+  results.push({i:'sandbox-new-queen',title:'신규 샌드박스·문명·수호수·크리스탈·퀸·저장 분리',ok:true});
+ }catch(err){results.push({i:'sandbox-new-queen',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null;debugSession={state:null}}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length};
 }
