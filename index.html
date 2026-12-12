@@ -156,6 +156,8 @@ button.naming-toast-focus-hint:hover,button.naming-toast-focus-hint:focus-visibl
 #minorBodies>details.celestial-count-section:not([open])::details-content{display:none}.minor-notice-options{display:flex;gap:6px 14px;flex-wrap:wrap;margin:9px 0}.minor-notice-settings>summary{cursor:pointer}.minor-notice-options label{display:inline-flex;align-items:center;gap:5px;font:inherit;cursor:pointer}.minor-notice-position{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0;font:inherit}.minor-notice-position select{font:inherit;max-width:100%;padding:4px 8px}.minor-notice-settings>small{font:inherit}.minor-notice-options input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:#a38bce}
 .memory-help{position:relative;display:inline-block;max-width:100%;vertical-align:baseline}
 .memory-help>.memory-help-trigger,#planetDialog .memory-help>.memory-help-trigger,#debugEventDialog .memory-help>.memory-help-trigger{display:inline;width:auto;margin:0;padding:0;border:0;border-radius:0;background:transparent;color:inherit;font:inherit;text-align:inherit;cursor:help;text-decoration:underline dotted;text-underline-offset:3px}
+.memory-help>.memory-help-trigger.combat-type-help-trigger,#planetDialog .memory-help>.memory-help-trigger.combat-type-help-trigger,#debugEventDialog .memory-help>.memory-help-trigger.combat-type-help-trigger{display:inline-block;position:relative;text-decoration:none;white-space:nowrap}
+.memory-help>.combat-type-help-trigger::after{content:"";position:absolute;left:0;right:0;bottom:-2px;border-bottom:1px dotted currentColor;pointer-events:none}
 .memory-help>.memory-help-trigger:focus-visible{outline:1px solid var(--accent);outline-offset:3px}
 /* v0.6.134: original golden orbital insignia for the current representative. */
 .memory-help.representative-mark{margin-left:5px;vertical-align:middle;line-height:1;color:#eac15d}.memory-help.representative-mark>.memory-help-trigger{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;vertical-align:middle;text-decoration:none;color:inherit}.representative-mark .representative-insignia{width:20px;height:20px;display:block;flex-shrink:0;pointer-events:none}.representative-mark .help-role{color:#eac15d}.memory-help.queen-mark{margin-left:5px;vertical-align:middle;line-height:1;color:#dce4f1}.memory-help.queen-mark>.memory-help-trigger{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;vertical-align:middle;text-decoration:none;color:inherit}.queen-mark .queen-insignia{width:20px;height:20px;display:block;flex-shrink:0;pointer-events:none}.queen-mark .help-role{color:#dce4f1}
@@ -5352,10 +5354,10 @@ function birthStampRevealMarkup(glyph){
 }
 function birthGlyphRevealMarkup(w){return birthStampRevealMarkup(warriorGlyphMarkup(w,true))}
 let memoryHelpSerial=0;
-function memoryHelpMarkup(value,heading=''){
+function memoryHelpMarkup(value,heading='',isCombatType=false){
  const sep=String(value).indexOf(' · ');if(sep<0)return esc(value);
  const label=value.slice(0,sep),detail=value.slice(sep+3),id='memory-help-'+(++memoryHelpSerial);
- return '<span class="memory-help"><button type="button" class="memory-help-trigger" aria-describedby="'+id+'">'+(heading?combatTypeTextMarkup(label):esc(label))+'</button><span class="memory-help-tip'+(heading?' combat-help-tip':'')+'" popover="manual" role="tooltip" id="'+id+'">'+(heading?'<span class="help-role">'+esc(heading)+'</span><span class="help-description">'+esc(detail)+'</span>':esc(detail))+'</span></span>'
+ return '<span class="memory-help"><button type="button" class="memory-help-trigger'+(isCombatType?' combat-type-help-trigger':'')+'" aria-describedby="'+id+'">'+(heading?combatTypeTextMarkup(label):esc(label))+'</button><span class="memory-help-tip'+(heading?' combat-help-tip':'')+'" popover="manual" role="tooltip" id="'+id+'">'+(heading?'<span class="help-role">'+esc(heading)+'</span><span class="help-description">'+esc(detail)+'</span>':esc(detail))+'</span></span>'
 }
 const COMBAT_TYPE_HELP={
  'B-Type':['딜탱','뛰어난 공격력과 생존력을 지닌 돌격형 타입'],
@@ -5426,7 +5428,7 @@ function combatTypeTextMarkup(value){return esc(value).replace(/(?:[≋∿⬡»�
 function rarePowerLabel(value){return canonicalRare(value||'없음')}
 function combatTypeHelpMarkup(role,w){
  const type=combatType(w?.role||role,w?.tags),detail=COMBAT_TYPE_HELP[type],label=combatTypeDisplay(type,w);
- return detail?memoryHelpMarkup(label+' · '+detail[1],detail[0]):combatTypeTextMarkup(label)
+ return detail?memoryHelpMarkup(label+' · '+detail[1],detail[0],true):combatTypeTextMarkup(label)
 }
 function compactBirthEquipmentRows(text){return String(text??'').split('\n').filter(line=>!/^\s*장비 (?:유형|효과)\s*:/.test(line)).join('\n')}
 function birthNoticeMarkup(w,reveal='legacy'){
