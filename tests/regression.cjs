@@ -56,6 +56,22 @@ function runCore(html,editor){
   if(!combatTypeTextMarkup('<script>TYPE-C</script>').includes('&lt;script&gt;'))throw Error('unescaped text');
   results.push({i:'combat-icon-svg',title:'전투 타입 SVG 및 기존 표시 호환',ok:true});
  }catch(err){results.push({i:'combat-icon-svg',title:'전투 타입 SVG 및 기존 표시 호환',error:String(err.message)})}
+
+ debugSession={state:null};debugBuilding=true;running=false;job=null;const savedDamage={...SC_EDITOR_PREFS.values};
+ try{
+  debugFixture(false);const letters='BNASWDHJFC';const trial=(version,letter,pct,finish=false)=>{s.rng=finish?1:123456;SC_EDITOR_PREFS.values['damageType'+letter]=pct;const u={id:'test-'+letter,name:'회귀 전사',role:letter+'-Type',hp:100,power:100,attack:'빛',trainingRole:0,trainingDefense:0,summonAction:'공격',equipment:'테스트 장비',equipmentProfile:{ability:'direct',mode:0}};const b={balanceVersion:version,units:[u],ctx:{d:100,a:100},round:finish?4:1,enemyHP:100,initialPower:100,last:[],turns:[],unionTurns:0,summonedIds:[u.id]};runBattleTurn({kind:'일반',faction:'회귀 상대'},b,finish?'finish:'+u.id:'balanced');return 100-b.enemyHP};
+  for(const version of [1,2])for(const letter of letters){const zero=trial(version,letter,0),base=trial(version,letter,100),high=trial(version,letter,200);if(zero!==0||(letter==='F'&&base===0?high!==0:base<=0||Math.abs(high-2*base)>2))throw Error('turn damage '+version+' '+letter+' '+[zero,base,high]);delete SC_EDITOR_PREFS.values['damageType'+letter]}
+  for(const version of [1,2])for(const pct of [0,50,100,200])if(trial(version,'F',pct,true)!==Math.min(100,pct))throw Error('finisher '+version+' '+pct);
+  results.push({i:'combat-type-damage',title:'10종 타입 피해량 실제 전투 적용',ok:true});
+ }catch(err){results.push({i:'combat-type-damage',title:'10종 타입 피해량 실제 전투 적용',error:String(err.message)})}finally{SC_EDITOR_PREFS.values=savedDamage;debugBuilding=false;running=false;job=null}
+ debugSession={state:null};debugBuilding=true;running=false;job=null;
+ try{
+  debugFixture(false);const context={attribute:'코스모스',beast:{}};let f=0,c=0;for(let i=0;i<10000;i++){const role=newBirthCombatRole('N-Type','파멸',null,'rarity-'+i,[],context);if(role==='F-Type')f++;if(role==='C-Type')c++}if(f>150||c>150||!f||!c)throw Error('rarity '+f+' '+c);
+  for(let i=0;i<100;i++)if(['F-Type','C-Type'].includes(newBirthCombatRole('N-Type','없음',null,'ordinary-'+i,[],{attribute:'코스모스'})))throw Error('ineligible specialist');
+  const w={...s.warriors[0],born:s.age,awakenAt:s.age+16};delete w.awakenedAt;if(birthNoticeAgeRows(w).length||/나이 0세/.test(birthNoticeText(w)))throw Error('zero birth age visible');
+  Object.assign(w,{birthOrigin:'native',birthOriginAt:s.age,exceptionalBirthAge:16,awakenedAt:s.age});delete w.awakenAt;if(birthNoticeAgeRows(w).join()!=='신체 연령 16세')throw Error('special age');
+  results.push({i:'rare-types-birth-age',title:'희귀 타입 출현 및 탄생 나이 표시',ok:true});
+ }catch(err){results.push({i:'rare-types-birth-age',title:'희귀 타입 출현 및 탄생 나이 표시',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length};
 }
