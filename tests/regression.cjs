@@ -333,6 +333,7 @@ let astBefore=0,astAfter=0,smallBefore=0,smallAfter=0,large=0;
   if(s.warriors.length!==2||s.pending?.type!=='warriorBirth'||!$('sbStatus').textContent.includes('화면 표시 오류')||JSON.parse(localStorage.getItem(SANDBOX_KEY)).warriors.length!==2)throw Error('render failure lost warrior: '+$('sbStatus').textContent);
   results.push({i:'sandbox-create-render-transaction',title:'즉시 생성 실제 렌더 경로·잘못된 조합·중복 요청·표시 오류 저장 보존',ok:true});
  }catch(err){results.push({i:'sandbox-create-render-transaction',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null;debugSession={state:null}}
+ try{const el=$('sbRole'),prior=el.value;const roles=ROLES.map(r=>[r[0],r[0]]);sandboxOptions('sbRole',roles);for(const [v] of roles){if(!el.innerHTML.includes('value="'+v+'">TYPE-'+v[0]+'</option>'))throw Error('option value or label changed: '+v)}el.value='N-Type';sandboxOptions('sbRole',roles);if(el.value!=='N-Type')throw Error('selection lost');el.value=prior;results.push({i:'sandbox-role-option-values',title:'샌드박스 전투 타입 내부값 보존',ok:true})}catch(err){results.push({i:'sandbox-role-option-values',error:String(err.message)})}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length};
 }
