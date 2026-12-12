@@ -20,13 +20,34 @@ function runCore(html,editor){
   if(bodyObserved(p)||!unnamedObservationMarkup(p).includes('미발견'))throw Error('undiscovered label');
   const due=rawNamingDue({body:p,type:'planet'});if(!Number.isFinite(due)||due>s.age)throw Error('space survey overdue');
   if(nextSurveyCandidate()?.e.body.id!==p.id)throw Error('major observation starved');
-  nameObservedBodies();if(!bodyObserved(p)||Number.isFinite(p.namedAt)||!unnamedObservationMarkup(p).includes('발견 완료')||!planetarySurveyComplete())throw Error('discovery depends on name');
+  nameObservedBodies();if(!bodyObserved(p)||p.namedAt!==s.age||!p.concept||p.name===p.id||!planetarySurveyComplete())throw Error('major body not named on discovery');
   if(!culturalScores(p).observed)throw Error('culture does not accrue on discovery');
-  const notices=s.namingNotices.filter(n=>n.bodyId===p.id&&n.title==='천체 발견').length;if(notices!==1)throw Error('missing discovery notice');
-  s.age+=5;nameObservedBodies();if(s.namingNotices.filter(n=>n.bodyId===p.id&&n.title==='천체 발견').length!==1)throw Error('duplicate discovery');
+  if(s.namingNotices.filter(n=>n.bodyId===p.id).length!==1)throw Error('missing or duplicate naming notice');
+  const preserved=p.name;s.age+=5;nameObservedBodies();if(p.name!==preserved||s.namingNotices.filter(n=>n.bodyId===p.id).length!==1)throw Error('duplicate naming');
   s.nextSurveyAge=s.age+10000;s.spaceSurveyVersion=1;migrateSpaceSurvey();if(s.nextSurveyAge>s.age+4)throw Error('legacy cooldown not shortened');
   results.push({i:'space-survey',title:'우주 문명 행성 관측·명명 분리',ok:true});
  }catch(err){results.push({i:'space-survey',title:'우주 문명 행성 관측·명명 분리',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
+
+ debugSession={state:null};debugBuilding=true;running=false;job=null;
+ try{
+  debugFixture(false);s.stage=9;s.civ=6;s.theme='회귀검사용 미등록 테마';s.aiConcepts=[];s.nextSurveyAge=s.age+1000;s.nextMinorDiscoveryAge=s.age+1000;
+  for(const p of s.planets){p.moon=false;p.extraMoons=[]}
+  const home=s.planets[0],other=s.planets.at(-1);home.lifeOutcome='civilization';other.lifeOutcome='noLife';other.kind='사막';
+  const slot=(id,size)=>({moon:true,moonBodyId:id,moonSize:size,moonBorn:s.age-1000,moonDiameterKm:size==='largeMoon'?3000:50,moonSeedIntact:true});
+  Object.assign(home,slot('M-TEST-L','largeMoon'));home.extraMoons=[slot('M-TEST-S','smallMoon')];Object.assign(other,slot('M-TEST-N','smallMoon'));
+  const large=satellites(home)[0],small=satellites(home)[1],nonhome=satellites(other)[0];
+  if(!immediateCelestialNaming(large)||!immediateCelestialNaming(small)||immediateCelestialNaming(nonhome)||delayedMinorNaming(small)||!delayedMinorNaming(nonhome))throw Error('moon class');
+  s.celestialDiscoveries={};for(const b of [large,small,nonhome])registerCelestialDiscovery(b,true);
+  if(namingDue({body:small,type:namingType(small)},false)!==s.age||Number.isFinite(discoveryNamingAge(nonhome,false)))throw Error('legacy moon due');
+  const star=s.stars[0];delete star.namedAt;delete star.concept;star.name=star.id;registerCelestialDiscovery(star,true);
+  const previousCulture={unconscious:11,symbolism:11,at:s.age};s.cultureAccumulation[star.id]=previousCulture;
+  const age=s.age;for(let j=0;j<3;j++)nameObservedBodies();
+  const moons=satellites(home);if(star.namedAt!==age||moons.some(m=>m.namedAt!==age||!m.concept||m.name===m.id)||!star.concept||star.name===star.id)throw Error('immediate names missing');
+  if(new Set([star,...moons].map(b=>b.concept)).size!==3||new Set([star,...moons].map(b=>b.name)).size!==3)throw Error('fallback collision');
+  if(s.cultureAccumulation[star.id]!==previousCulture||previousCulture.unconscious!==11||previousCulture.symbolism!==11)throw Error('discovery culture reset');
+  if(Number.isFinite(satellites(other)[0].namedAt))throw Error('ordinary moon named early');
+  results.push({i:'immediate-major-naming',title:'항성·생명권 위성 즉시 명명 및 기존 발견 이관',ok:true});
+ }catch(err){results.push({i:'immediate-major-naming',title:'항성·생명권 위성 즉시 명명 및 기존 발견 이관',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length};
 }
