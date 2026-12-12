@@ -335,6 +335,32 @@ let astBefore=0,astAfter=0,smallBefore=0,smallAfter=0,large=0;
  }catch(err){results.push({i:'sandbox-create-render-transaction',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null;debugSession={state:null}}
  try{const el=$('sbRole'),prior=el.value;const roles=ROLES.map(r=>[r[0],r[0]]);sandboxOptions('sbRole',roles);for(const [v] of roles){if(!el.innerHTML.includes('value="'+v+'">TYPE-'+v[0]+'</option>'))throw Error('option value or label changed: '+v)}el.value='N-Type';sandboxOptions('sbRole',roles);if(el.value!=='N-Type')throw Error('selection lost');el.value=prior;results.push({i:'sandbox-role-option-values',title:'샌드박스 전투 타입 내부값 보존',ok:true})}catch(err){results.push({i:'sandbox-role-option-values',error:String(err.message)})}
  try{for(const [id] of ROLES){for(const alias of [id,displayCombatTypeNames(id),displayCombatTypeNames(id).toLowerCase()])if(sandboxCanonicalRole(alias)!==id)throw Error('alias '+alias)}for(const invalid of ['',null,'TYPE-Z','unknown'])if(sandboxCanonicalRole(invalid)!==null)throw Error('invalid alias accepted');results.push({i:'sandbox-role-aliases',title:'전투 타입 표시값 및 내부값 호환',ok:true})}catch(err){results.push({i:'sandbox-role-aliases',error:String(err.message)})}
+ debugSession={state:null};debugBuilding=true;running=false;job=null;
+ try{const assert=(v,m)=>{if(!v)throw Error(m)};const close=(a,b)=>Math.abs(a-b)<1e-9;
+ const u={id:'lead',role:'B-Type',hp:50,power:100},v={id:'other',role:'B-Type',hp:0,power:100},b={units:[u,v],leaderSkill:{...leaderSkillForType('F-Type'),warriorId:'lead'}};
+ assert(ROLES.every(([id])=>leaderSkillForType(id)?.type===id)&&Object.keys(LEADER_SKILLS).length===10,'all ten types');
+ assert(close(leaderPowerFactor(b),1.3),'F average HP');u.hp=100;v.hp=100;assert(close(leaderPowerFactor(b),1),'F full HP');u.hp=0;assert(leaderPowerFactor(b)===1,'KO leader disabled');u.hp=50;v.hp=0;
+ assert(leaderTargetWeight(u,{...leaderSkillForType('B-Type'),warriorId:'lead'})===4.4&&leaderTargetWeight(v,{...leaderSkillForType('B-Type'),warriorId:'lead'})===2.2,'B leader only');
+ assert(leaderDirectFactor(leaderSkillForType('N-Type'))===1.2&&leaderDirectFactor(leaderSkillForType('N-Type'),true)===1&&leaderDirectFactor(leaderSkillForType('A-Type'),true)===1.25,'N/A separate');
+ const c=leaderSummonEffect({direct:100,barrier:100,heal:100,fire:100,weak:100},leaderSkillForType('C-Type'));assert(c.direct===125&&c.barrier===125&&c.heal===125&&c.fire===100&&c.weak===100,'C scope');
+ assert(close(combatTypeCounterMultiplier([{role:'W-Type',hp:100,power:100}],100,0,leaderSkillForType('W-Type')),.64),'W weakening');
+ assert(leaderSkillForType('D-Type').protection===.85&&leaderSkillForType('H-Type').heal===1.25&&leaderSkillForType('S-Type').buff===1.2,'support effects');
+ assert(leaderSkillForType('J-Type').attack===1.08&&leaderSkillForType('J-Type').protection===.92&&leaderSkillForType('J-Type').heal===1.08,'J balance');
+ debugFixture(false);s.sandbox=true;const w=s.warriors[0];w.sandboxRepresentative=true;s.rep=w.id;for(const [id] of ROLES){w.role=id;assert(representativeLeaderSkill(w)?.type===id,'representative '+id)}s.rep=null;assert(!representativeLeaderSkill(w),'temporary leader');
+ function sample(run,leader,roles,hps=[100,100,100,100,100],actions=[]){
+  s.rng=123456;s.solarEasterEgg=false;
+  const units=roles.map((role,i)=>({id:'unit'+i,name:'unit'+i,role,attack:'빛',attackElement:'光',attribute:'코스모스',rare:'없음',hp:hps[i],power:100,trainingRole:0,trainingDefense:0,summonAction:actions[i]}));
+  const bb={balanceVersion:2,ctx:{a:500,d:500},units,initialPower:500,enemyHP:100,round:1,turns:[],summonedIds:units.map(u=>u.id),leaderSkill:leader?{...leaderSkillForType(leader),warriorId:units[0].id}:null};run({kind:'테스트',faction:'테스트'},bb,'balanced');assert(Number.isFinite(bb.enemyHP)&&bb.units.every(u=>Number.isFinite(u.hp)),'finite battle '+leader);return bb
+ }
+ for(const run of [runLegacyBattleTurn,runPrincessBattleTurn]){
+  const n=['N-Type','N-Type','N-Type','N-Type','N-Type'],a=['A-Type','A-Type','A-Type','A-Type','A-Type'],d=['D-Type','N-Type','N-Type','N-Type','N-Type'],c=['C-Type','C-Type','C-Type','C-Type','C-Type'];
+  assert(sample(run,'N-Type',n).enemyHP<sample(run,null,n).enemyHP,'N attack integration');
+  assert(sample(run,'A-Type',a).enemyHP<sample(run,null,a).enemyHP,'A attack integration');
+  assert(sample(run,'D-Type',d).units.reduce((s,u)=>s+u.hp,0)>sample(run,null,d).units.reduce((s,u)=>s+u.hp,0),'D damage integration');
+  assert(sample(run,'C-Type',c,undefined,Array(5).fill('공격')).enemyHP<sample(run,null,c,undefined,Array(5).fill('공격')).enemyHP,'C damage integration');
+  for(const [id] of ROLES)sample(run,id,[id,'N-Type','A-Type','H-Type','W-Type'],[50,50,50,50,50]);
+ }
+results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효과·양쪽 전투 경로',ok:true})}catch(err){results.push({i:'typed-leader-skills',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null;debugSession={state:null}}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length};
 }
