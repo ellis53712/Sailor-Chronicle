@@ -12,6 +12,21 @@ function runCore(html,editor){
  const out=new Function("document","window","localStorage","requestAnimationFrame","cancelAnimationFrame","setTimeout","clearTimeout","setInterval","clearInterval","performance","getComputedStyle","crypto",core+`\n
  let results=[];const marker='regression-save-sentinel';localStorage.setItem(KEY,marker);
  for(let i=0;i<DEBUG_EVENTS.length;i++){const e=DEBUG_EVENTS[i];if(e.disabled)continue;debugSession={state:null};debugBuilding=true;running=false;job=null;try{debugStartEvent(e);if(!(s.pending||s.namingNotices?.some(n=>n.auto)))throw Error('No pending event');if(s.pending&&(!s.pending.title||!s.pending.options?.length))throw Error('Incomplete pending event');persist();if(localStorage.getItem(KEY)!==marker)throw Error('Debug altered saved game');if([208,209].includes(i)){const w=s.warriors.find(w=>w.id===s.pending.extra?.warriorId);if(!w||!active().includes(w)||awakeningPending(w)||birthRevealMode(s.pending,w)!=='glyph'||/잠들어|14~18세 사이에 각성/.test(s.pending.text))throw Error('Exceptional birth not battle-ready')}results.push({i,title:e.title,ok:true})}catch(err){results.push({i,title:e.title,error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}}
+
+ debugSession={state:null};debugBuilding=true;running=false;job=null;
+ try{
+  debugFixture(false);s.stage=9;s.civ=6;s.civNamingEraAt={9:s.age-200};s.nextSurveyAge=0;s.nextMinorDiscoveryAge=0;s.theme='회귀검사용 미등록 테마';s.aiConcepts=[];
+  const p=s.planets.at(-1);p.lifeOutcome='noLife';p.name=p.id;delete p.namedAt;delete p.concept;delete p.conceptFormedAt;s.celestialDiscoveries={};delete s.cultureAccumulation?.[p.id];
+  if(bodyObserved(p)||!unnamedObservationMarkup(p).includes('미발견'))throw Error('undiscovered label');
+  const due=rawNamingDue({body:p,type:'planet'});if(!Number.isFinite(due)||due>s.age)throw Error('space survey overdue');
+  if(nextSurveyCandidate()?.e.body.id!==p.id)throw Error('major observation starved');
+  nameObservedBodies();if(!bodyObserved(p)||Number.isFinite(p.namedAt)||!unnamedObservationMarkup(p).includes('발견 완료')||!planetarySurveyComplete())throw Error('discovery depends on name');
+  if(!culturalScores(p).observed)throw Error('culture does not accrue on discovery');
+  const notices=s.namingNotices.filter(n=>n.bodyId===p.id&&n.title==='천체 발견').length;if(notices!==1)throw Error('missing discovery notice');
+  s.age+=5;nameObservedBodies();if(s.namingNotices.filter(n=>n.bodyId===p.id&&n.title==='천체 발견').length!==1)throw Error('duplicate discovery');
+  s.nextSurveyAge=s.age+10000;s.spaceSurveyVersion=1;migrateSpaceSurvey();if(s.nextSurveyAge>s.age+4)throw Error('legacy cooldown not shortened');
+  results.push({i:'space-survey',title:'우주 문명 행성 관측·명명 분리',ok:true});
+ }catch(err){results.push({i:'space-survey',title:'우주 문명 행성 관측·명명 분리',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length};
 }
