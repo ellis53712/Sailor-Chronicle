@@ -48,6 +48,8 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),
  for(const quality of ['high','simple']){
   await page.evaluate(q=>{const select=document.getElementById('graphicsQuality');select.value=q;select.dispatchEvent(new Event('change',{bubbles:true}))},quality);
   await page.locator('#sky').scrollIntoViewIfNeeded();
+  const retained=await page.evaluate(()=>{const sky=document.getElementById('sky'),before=sky.querySelector('[data-sky-motion]');document.getElementById('play').click();const after=sky.querySelector('[data-sky-motion]');document.getElementById('pause').click();return !!before&&before===after&&before===sky.querySelector('[data-sky-motion]')});
+  assert.equal(retained,true,'unchanged scene rebuilt on playback controls: '+quality);
   const moved=page.evaluate(()=>new Promise(resolve=>{
    const sky=document.getElementById('sky');let frames=0,checked=0;
    const finish=result=>{clearTimeout(timer);observer.disconnect();resolve(result)};

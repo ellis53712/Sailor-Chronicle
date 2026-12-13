@@ -541,6 +541,10 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   const scene={parts},focus={};
   if(!bindSkyMotionNodes(scene,[nodes[0],nodes[2],nodes[4],nodes[5],nodes[1],nodes[3]],focus)||!scene.ready||parts.some((p,i)=>p.node!==nodes[i])||parts[5].tail!==tail)throw Error('SVG labels and bodies mismatched');
   if(bindSkyMotionNodes(scene,[nodes[0],nodes[0],nodes[2],nodes[3],nodes[4],nodes[5]],focus)||scene.ready)throw Error('duplicate motion id accepted');
+  const prevPlan={world:s,ready:true,baseTime:1,sceneMarkup:'same',parts:[{node:{}}],focusNode:{},focusMarkup:''};
+  const nextPlan={world:s,baseTime:1,parts:[{}]};
+  if(!reuseSkyScene(nextPlan,prevPlan,'same')||nextPlan.parts!==prevPlan.parts||!nextPlan.ready)throw Error('unchanged scene not retained');
+  if(reuseSkyScene({world:s,baseTime:1,parts:[{}]},prevPlan,'different')||reuseSkyScene({world:{},baseTime:1,parts:[{}]},prevPlan,'same')||reuseSkyScene({world:s,baseTime:1,parts:[{}]},{...prevPlan,transient:true},'same'))throw Error('changed scene incorrectly reused');
   const savedQuality=graphicsQuality;
   try{
    for(const quality of ['high','simple']){
