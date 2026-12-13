@@ -50,6 +50,32 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),
  await page.evaluate(()=>window.__restoreSaveWrite());
  await click('sandboxLoad');assert.equal(await page.locator('#sandboxModeLabel').innerText(),'샌드박스 모드');
  console.log('Real browser: current and destination save failures preserve slots and mode');
+ // Intercept delayed generation without using a real API or paid provider.
+ await click('normalLoad');await click('pause');await click('save');
+ const beforeAI=await slots();let requested=0,releaseAI,requestArrived;const delayed=new Promise(r=>{releaseAI=r}),arrived=new Promise(r=>{requestArrived=r});
+ await page.route('https://sailor-chronicle.onrender.com/api/concepts',async route=>{
+  if(route.request().method()!=='POST')return route.fulfill({status:204,headers:{'access-control-allow-origin':'*','access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'content-type'}});
+  const payload=route.request().postDataJSON();if(payload?.existingConcepts)return route.abort();
+  requested++;requestArrived();await delayed;
+  try{await route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({concepts:['빛','열','생명']})})}catch{}
+ });
+ try{
+  await page.locator('#theme').fill('테스트용 가상 보석 공예');
+  await click('generateSystem');
+  await page.waitForFunction(()=>!document.getElementById('aiCancel').hidden);
+  await Promise.race([arrived,new Promise((_,reject)=>setTimeout(()=>reject(Error('AI mock request missing')),5000))]);
+  await click('generateSystem');await click('sandboxNew');
+  assert.equal(await page.locator('#sandboxNew').isDisabled(),true);
+  await click('aiCancel');assert.equal(await page.locator('#aiCancel').isHidden(),true);
+  assert.equal(await page.locator('#generateSystem').isEnabled(),true);
+  releaseAI();await page.waitForTimeout(100);
+  assert.deepEqual(await slots(),beforeAI);
+  assert.equal(await page.locator('#sandboxModeLabel').innerText(),'일반 모드');
+  assert.match(await page.locator('#message').innerText(),/취소/);
+  assert.equal(requested,1,'duplicate AI requests');
+  console.log('Real browser: AI cancellation preserves existing saves and restores controls');
+ }finally{releaseAI()}
+
 
  }finally{if(browser)await browser.close();await new Promise(r=>server.close(r))}
 })().catch(e=>{console.error(e);process.exitCode=1});

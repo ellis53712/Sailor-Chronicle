@@ -495,6 +495,19 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   w.alive=false;if(rosterSeedAngle(w,false)!==1.25)throw Error('stopped seed angle lost');
   results.push({i:'mobile-render-cache',title:'중복 목록 갱신 방지·회전 프레임 유지·관측도 정렬 동등성',ok:true})
  }catch(err){results.push({i:'mobile-render-cache',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
+ try{
+  debugSession={state:null};debugBuilding=true;debugFixture(false);debugSession=null;
+  const controller=()=>({signal:{aborted:false},abort(){this.signal.aborted=true}});
+  const world=s,request={world,controller:controller(),disabled:{generateSystem:false,import:true}};
+  activeAIGeneration=request;$('generateSystem').disabled=true;$('import').disabled=true;
+  if(!generationCurrent(request))throw Error('current request rejected');
+  if(metadataRetryDelay({status:429})!==300000||metadataRetryDelay({status:403})!==600000||metadataRetryDelay({})!==60000)throw Error('retry delay');
+  for(const value of [null,[],42]){let rejected=false;try{aiPayloadObject(value)}catch{rejected=true}if(!rejected)throw Error('malformed payload accepted')}
+  cancelAIGeneration();if(generationCurrent(request)||!request.controller.signal.aborted||activeAIGeneration||$('generateSystem').disabled||!$('import').disabled||!$('aiCancel').hidden||s!==world)throw Error('cancel did not restore controls/world');
+  const newer={world,controller:controller(),disabled:{}};activeAIGeneration=newer;finishAIGeneration(request);if(activeAIGeneration!==newer)throw Error('stale request cleared newer request');finishAIGeneration(newer);
+  const metadata={world,controller:controller()};activeMetadataRequest=metadata;cancelMetadataRequest();if(!metadata.controller.signal.aborted)throw Error('metadata cancel failed');activeMetadataRequest=null;
+  results.push({i:'ai-request-lifecycle',title:'AI 요청 취소·중복 완료 방지·응답 검증·재시도 간격',ok:true})
+ }catch(err){results.push({i:'ai-request-lifecycle',error:String(err.message)})}finally{activeAIGeneration=null;activeMetadataRequest=null;debugSession={state:null};debugBuilding=false;running=false;job=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
