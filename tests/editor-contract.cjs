@@ -9,7 +9,7 @@ function runEditorContract(html,editor,publicProfile=null){
  const entries=cat.entries.filter(x=>x.runtimeKey);
  check(entries.length===keys.length&&new Set(entries.map(x=>x.runtimeKey)).size===keys.length,'Runtime mappings missing or duplicated');
  const calls=[...html.matchAll(/scLocalProb\('([^']+)',([^)\n]+)\)/g)];
- check(calls.length===keys.length&&new Set(calls.map(x=>x[1])).size===keys.length,'Runtime call mapping differs');
+ check(new Set(calls.map(x=>x[1])).size===keys.length&&keys.every(k=>calls.some(x=>x[1]===k)),'Runtime call mapping differs'); // Shared birth weights may be read at multiple call sites; validate each fallback below.
  const numeric=text=>{check(/^\s*[\d.eE+-]+(?:\/[\d.eE+-]+)?\s*$/.test(text),'Unsupported literal '+text);const [a,b]=text.split('/').map(Number);return b===undefined?a:a/b};
  for(const [_,key,raw] of calls)check(Object.hasOwn(schema,key)&&numeric(raw)===schema[key][0],'Game fallback differs: '+key);
  const current=extract(editor,'function current(e){','\nfunction fmt('),literal=extract(editor,'function probabilityLiteral(n){','\nfunction editorNumericInputMode('),builder=extract(editor,'function buildRuntimeProfile(){','\n$(\'applyGame\').onclick');
@@ -60,6 +60,14 @@ function runEditorContract(html,editor,publicProfile=null){
    const input={format:'sc-editor-preferences-v1',values:{[id]:v}},g=prefGame(input,id,base);
    check(g.actual===base&&!Object.hasOwn(g.clean.values,id),'Invalid preference accepted: '+id)
   }
+ }
+ const maturitySrc=extract(editor,'function prefMaturityRate(','\nfunction cultureSpeedSummary(');
+ const maturity=new Function('decimalValue',maturitySrc+'\nreturn {prefNumberDisplay,prefNumberRead}') (raw=>raw===''?null:Number(raw));
+ check(maturity.prefNumberDisplay('cultureStarUnconsciousBaseRate',25)===2.5&&maturity.prefNumberRead('cultureStarUnconsciousBaseRate','2.5')===25&&maturity.prefNumberRead('cultureStarWorshipBaseRate','2.5')===2.5,'Maturity percent conversion differs');
+ for(let i=0;i<=10;i++){
+  const values=Object.fromEntries(Array.from({length:6},(_,j)=>['culturePromotion'+i+'Grade'+j,j===5?100:0]));
+  const input={format:'sc-editor-preferences-v1',values};
+  for(const [id,v] of Object.entries(values)){const base=settings.find(r=>r[0]===id)[2];check(prefGame(input,id,base).actual===v,'Promotion row setting rejected: '+id)}
  }
  const birthBlock=h=>extract(h,'\nconst SC_BIRTH_GRADE_SPEC=','\nfunction scBirthGradeRead(');
  check(birthBlock(html)===birthBlock(editor),'Birth-grade schemas differ');

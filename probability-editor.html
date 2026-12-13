@@ -669,7 +669,7 @@ async function prefSectionSave(section,reset=false){
   if(!await verifyEditorSource())throw Error('게임과 편집기 동기화를 먼저 확인하세요.');
   const saved=scReadEditorPrefs(),draft=reset?scValidateEditorPrefs(null):prefSectionRead(section),candidate=prefSectionValidate(saved,draft,section);
   localStorage.setItem(SC_EDITOR_KEY,JSON.stringify(candidate));
-  prefDraft=prefSectionMerge(prefDraft,candidate,section);if(['culturePromotion','cultureSecular'].includes(section))prefRender('culture');else if(['speed','life','rebirth','power','font','motion','culture','align'].includes(section))prefRender(section);
+  prefDraft=prefSectionMerge(prefDraft,candidate,section);if(['culturePromotion','cultureSecular'].includes(section)){for(const [id,,base,,,,group] of SC_EDITOR_SPEC)if(group===section){const inp=document.querySelector('[data-pref="'+id+'"]');if(inp)inp.value=String(prefNumberDisplay(id,candidate.values[id]??base))}prefPromotionPreview()}else if(['speed','life','rebirth','power','font','motion','culture','align'].includes(section))prefRender(section);
   out.textContent=(reset?'이 항목 기본값 복원 완료.':'이 항목 저장 완료.')+' 다른 설정은 유지됩니다. 게임을 저장한 뒤 다시 열어주세요.';
   window.dispatchEvent(new CustomEvent('sc-pref-section-saved',{detail:section.startsWith('culture')?'culture':section.startsWith('power')?'power':section.startsWith('speed')?'speed':section}));window.scPublicApplied?.('pref');
  }catch(e){out.textContent=e.message}
