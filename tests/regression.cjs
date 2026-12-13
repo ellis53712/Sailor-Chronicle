@@ -530,9 +530,14 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
  }catch(err){results.push({i:'save-load-compatibility',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
  try{
   debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();
+  const mock=(quality,legacy)=>({getItem:key=>key===GRAPHICS_QUALITY_KEY?quality:legacy});
+  for(const [quality,legacy,expected] of [['high','1','high'],['simple','0','simple'],['low','0','simple'],['low','1','simple'],[null,'1','simple'],[null,null,'high'],['invalid','0','high']]){
+   if(readGraphicsQuality(mock(quality,legacy))!==expected)throw Error('graphics preference migration '+quality+' '+legacy)
+  }
+  if(readGraphicsQuality({getItem(){throw Error('blocked')}})!=='high'||normalizeGraphicsQuality('invalid')!==null)throw Error('graphics fallback');
   const savedQuality=graphicsQuality;
   try{
-   for(const quality of ['high','simple','low']){
+   for(const quality of ['high','simple']){
     graphicsQuality=quality;skyOrbitTime=.25;renderSky();const plan=skyMotionPlan,raw=JSON.stringify(s);
     if(!plan.movers.length||!plan.parts.length)throw Error('missing scene motion plan');
     for(const time of [1.75,7.5,24.125]){

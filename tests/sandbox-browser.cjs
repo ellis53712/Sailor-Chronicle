@@ -10,8 +10,12 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),
  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  const alerts=[];page.on('dialog',async d=>{alerts.push(d.message());await d.accept()});
  await page.route('https://**/*',route=>route.abort());
+ await page.addInitScript(()=>{if(localStorage.getItem('sc-graphics-quality-v1')===null){localStorage.setItem('sc-graphics-quality-v1','low');localStorage.setItem('sc-light-graphics-v1','1')}});
  await page.goto('http://127.0.0.1:'+server.address().port+'/');
  await page.waitForFunction(()=>typeof document.getElementById('sandboxNew')?.onclick==='function'&&!document.querySelector('main').inert);
+ assert.deepEqual(await page.locator('#graphicsQuality option').evaluateAll(options=>options.map(o=>o.value)),['high','simple']);
+ assert.equal(await page.locator('#graphicsQuality').inputValue(),'simple');
+ assert.equal(await page.evaluate(()=>localStorage.getItem('sc-graphics-quality-v1')),'simple');
  const click=id=>page.evaluate(id=>document.getElementById(id).click(),id);
  const state=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('stellar-chronicles-v01-sandbox')||'null'));
  const select=async(id,value)=>{const actual=await page.selectOption('#'+id,value);assert.deepEqual(actual,[value],id+' rejected '+value)};
