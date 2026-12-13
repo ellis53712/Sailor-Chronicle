@@ -629,6 +629,30 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   for(const flag of ['artificial','foreign','nonSailor']){warrior[flag]=true;if(stellarGuarded(star)||hasSmallGuardian(star))throw Error('nonregular guardian reserved body '+flag);warrior[flag]=false}
   results.push({i:'guardian-birth-crystal-identity',title:'항성·소천체 각성 중복 방지 및 크리스탈 유래 ID 우선',ok:true})
  }catch(err){results.push({i:'guardian-birth-crystal-identity',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
+
+ try{
+  debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();s.solarEasterEgg=false;
+  const w=s.warriors[0],b=sharedSeedBody(w);w.alive=false;w.hp=0;setSharedWarriorSeed(w,false);delete w.extinguishedSeed;delete w.seedExtinguishedAt;w.diedAt=s.age;
+  if(!planExtinguishedSeed(w)||w.extinguishedSeed.at!==s.age+100000)throw Error('standard restoration schedule changed');
+  const reserved=JSON.stringify(w.extinguishedSeed);
+  if(planExtinguishedSeed(w)||JSON.stringify(w.extinguishedSeed)!==reserved)throw Error('waiting schedule rerolled');
+  s.age=w.extinguishedSeed.at;
+  const n={kind:'lost',key:'audit-seed',age:s.age};
+  if(seedCreationAction(n,w)!=='restore')throw Error('eligible lost seed cannot restore');
+  const checkBlocked=label=>{const before=JSON.stringify(w),world=JSON.stringify(s);if(extinguishedSeedAge(w)!==Infinity||extinguishedSeedTick(w,true)||seedCreationAction(n,w)!==null||JSON.stringify(w)!==before||JSON.stringify(s)!==world)throw Error('blocked seed changed '+label)};
+  for(const flag of ['detached','exiled','foreign','artificial','nonSailor','alive','guardianBodyDestroyed']){w[flag]=true;checkBlocked(flag);w[flag]=false}
+  w.seedStolenBy='audit';checkBlocked('stolen');delete w.seedStolenBy;
+  for(const flag of ['dead','starLost']){s[flag]=true;checkBlocked(flag);s[flag]=false}
+  w.extinguishedSeed.at=null;
+  if(extinguishedSeedAge(w)!==s.age||JSON.stringify(w.extinguishedSeed)!==reserved)throw Error('invalid deadline not recovered from original loss');
+  w.extinguishedSeed={status:'waiting',at:null,lostAt:null};delete w.seedExtinguishedAt;
+  if(extinguishedSeedAge(w)!==s.age+100000||!Number.isFinite(nextSailorLifeAge()))throw Error('legacy missing dates not repaired');
+  s.age=w.extinguishedSeed.at;
+  if(!extinguishedSeedTick(w,false)||w.extinguishedSeed.status!=='failed'||extinguishedSeedAge(w)!==Infinity||planExtinguishedSeed(w))throw Error('failed one-time roll repeated');
+  delete w.extinguishedSeed;delete w.seedExtinguishedAt;planExtinguishedSeed(w);s.age=w.extinguishedSeed.at;
+  if(!extinguishedSeedTick(w,true)||!w.seedIntact||w.extinguishedSeed.status!=='restored'||!w.coldronFreshBirthPending||!Number.isFinite(w.naturalRebirthAt)||w.alive||extinguishedSeedAge(w)!==Infinity)throw Error('valid seed restoration or rebirth schedule changed');
+  results.push({i:'seed-restoration-eligibility-contract',title:'콜드론 재생 예약·소멸 시각 복구·이탈/탈취/종료 차단·창생 복구 자격',ok:true})
+ }catch(err){results.push({i:'seed-restoration-eligibility-contract',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
