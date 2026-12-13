@@ -528,6 +528,24 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   }finally{for(const [key,raw] of [[KEY,prev],[SANDBOX_KEY,prevSandbox]]){if(raw===null)localStorage.removeItem(key);else localStorage.setItem(key,raw)}}
   results.push({i:'save-load-compatibility',title:'구버전 전투 문구 중복 복구·손상 레코드·중첩 선택지·저장 슬롯 검증',ok:true})
  }catch(err){results.push({i:'save-load-compatibility',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
+ try{
+  debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();
+  const savedQuality=graphicsQuality;
+  try{
+   for(const quality of ['high','simple','low']){
+    graphicsQuality=quality;skyOrbitTime=.25;renderSky();const plan=skyMotionPlan,raw=JSON.stringify(s);
+    if(!plan.movers.length||!plan.parts.length)throw Error('missing scene motion plan');
+    for(const time of [1.75,7.5,24.125]){
+     const animated=skyMotionPositions(plan,time);skyOrbitTime=time;renderSky();
+     if(animated.size!==skyLastPositions.size)throw Error('body count changed');
+     for(const [id,actual] of animated){const full=skyLastPositions.get(id);for(const k of ['x','y','cx','cy','r'])if(actual[k]!==full?.[k]&&Math.abs(actual[k]-full?.[k])>1e-9)throw Error('orbit differs '+quality+' '+id+' '+k)}
+    }
+    if(JSON.stringify(s)!==raw)throw Error('motion changed simulation');
+   }
+  }finally{graphicsQuality=savedQuality}
+  const label=skyMotionLabelPoint(900,-5,30);if(label.x!==530||label.y!==10)throw Error('label bounds');
+  results.push({i:'retained-sky-motion',title:'관측도 재사용 프레임과 전체 렌더의 궤도 동일성',ok:true})
+ }catch(err){results.push({i:'retained-sky-motion',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null;skyMotionPlan=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }

@@ -40,6 +40,20 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),
   assert.equal((await state()).pending,null,'unresolved notice');
  }
  assert.equal(alerts.length,0,alerts.join(' | '));console.log('Real browser: all ten combat types created and saved');
+ // Real SVG nodes must survive an animated frame (both high and simplified quality).
+ for(const quality of ['high','simple']){
+  await page.evaluate(q=>{const select=document.getElementById('graphicsQuality');select.value=q;select.dispatchEvent(new Event('change',{bubbles:true}))},quality);
+  await page.locator('#sky').scrollIntoViewIfNeeded();
+  const moved=page.evaluate(()=>new Promise(resolve=>{
+   const sky=document.getElementById('sky'),timer=setTimeout(()=>{observer.disconnect();resolve(false)},4500);
+   const observer=new MutationObserver(records=>{if(records.some(r=>r.type==='attributes'&&r.attributeName==='transform'&&r.target.hasAttribute('data-sky-motion')&&sky.contains(r.target))){clearTimeout(timer);observer.disconnect();resolve(true)}});
+   observer.observe(sky,{attributes:true,subtree:true,attributeFilter:['transform']});document.getElementById('play').click()
+  }));
+  assert.equal(await moved,true,'retained animation missing: '+quality);
+  await click('pause')
+ }
+ console.log('Real browser: high/simple sky animation updates existing SVG nodes');
+
  // Inject storage failures through real controls; never overwrite an existing slot.
  const normalKey='stellar-chronicles-v01',sandboxKey=normalKey+'-sandbox',modeKey=normalKey+'-mode';
  await page.locator('#theme').fill('색상');
