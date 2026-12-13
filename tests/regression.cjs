@@ -607,6 +607,28 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   if(sharedSeedBody(wb)!==b)throw Error('surviving guardian lost identity');
   results.push({i:'guardian-identity-contract',title:'동명이천체·왕국·지역 소속·크리스탈 우선순위·이탈과 파괴 분리',ok:true})
  }catch(err){results.push({i:'guardian-identity-contract',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
+
+ try{
+  debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();s.solarEasterEgg=false;
+  const star=s.stars[0],planet=s.planets[0],base=s.warriors[0],name='동명이천체';
+  star.name=planet.name=name;star.concept='시간';planet.concept='장미';
+  const locals=[{...base,id:'guardian-audit-a',name:'세일러 검사',body:name,bodyId:planet.id,artificial:false,foreign:false,nonSailor:false,concept:'',alive:true}];
+  const warrior=locals[0];s.warriors=locals;
+  if(stellarGuarded(star)||!stellarGuarded(planet))throw Error('major-body identity mismatch');
+  for(const type of ['largeMoon','smallMoon','dwarf','asteroid','comet']){
+   const body={id:'audit-'+type,name,smallType:type};
+   if(hasSmallGuardian(body))throw Error('unrelated guardian blocks '+type);
+   warrior.bodyId=body.id;if(!hasSmallGuardian(body))throw Error('same ID not recognized '+type);
+   warrior.bodyId=planet.id;
+  }
+  const registered=crystalIdentity(warrior);if(registered.concept!=='장미')throw Error('crystal ignored valid guardian ID');
+  warrior.bodyId='missing-audit-body';const missing=crystalIdentity(warrior);if(missing.concept==='시간'||missing.concept==='장미')throw Error('crystal used unrelated same-name body');
+  if(stellarGuarded(star)||hasSmallGuardian(planet))throw Error('missing ID used name fallback');
+  delete warrior.bodyId;if(!stellarGuarded(star)||!hasSmallGuardian(planet)||crystalIdentity(warrior).concept!=='시간')throw Error('legacy name-only guardian not recognized');
+  warrior.bodyId=star.id;warrior.alive=false;if(!stellarGuarded(star))throw Error('historical guardian reservation lost');
+  for(const flag of ['artificial','foreign','nonSailor']){warrior[flag]=true;if(stellarGuarded(star)||hasSmallGuardian(star))throw Error('nonregular guardian reserved body '+flag);warrior[flag]=false}
+  results.push({i:'guardian-birth-crystal-identity',title:'항성·소천체 각성 중복 방지 및 크리스탈 유래 ID 우선',ok:true})
+ }catch(err){results.push({i:'guardian-birth-crystal-identity',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
