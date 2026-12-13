@@ -726,6 +726,23 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   debugFixture(false);debugClearQueues();debugQueenSuccession();
   results.push({i:'kingdom-regency-lifecycle',title:'혈연 후계 섭정 보호·왕위 계승·멸망 상태 정리·재건 역사 보존',ok:true})
  }catch(err){results.push({i:'kingdom-regency-lifecycle',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
+
+ try{
+  debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();s.solarEasterEgg=false;
+  const w=s.warriors[0],body=s.stars[0];s.stability=100;s.damage=0;s.corruption=0;
+  const minimum=cultureMinimum(body);if(minimum[1]!==0)throw Error('obsolete symbolism gate');
+  s.cultureAccumulation[body.id]={unconscious:minimum[0],symbolism:0,at:s.age};
+  if(!majorCultureEligible(body))throw Error('collective unconscious gate failed');
+  const f=guardianFaithRecord(w,royalCivilizationBodies());if(!f)throw Error('worship domain missing');
+  f.score=0;f.highest=0;if(guardianSymbolismStacks(w)!==0||guardianFaithCombatMultiplier(w)!==1)throw Error('initial symbolism');
+  f.score=50;if(guardianSymbolismStacks(w)!==5||guardianFaithCombatMultiplier(w)!==1.25||guardianFaithMarkup(w).split('symbolism-light lit').length!==6)throw Error('five lights or power');
+  f.score=95;if(guardianSymbolismStacks(w)!==10||guardianFaithCombatMultiplier(w)!==1.5||guardianFaithMarkup(w).split('symbolism-light lit').length!==11)throw Error('max or legacy compatibility');
+  f.score=9;guardianFaithVictory([w]);if(guardianSymbolismStacks(w)!==1)throw Error('victory worship stack');
+  const score=f.score;w.alive=false;s.age+=100;guardianFaithTick();if(f.score!==score||guardianFaithCombatMultiplier(w)!==1)throw Error('historical score or inactive power');
+  w.alive=true;w.seedStolenBy='test';guardianFaithVictory([w]);if(f.score!==score||guardianFaithCombatMultiplier(w)!==1)throw Error('stolen seed worship');
+  if(culturalGuardianBonuses(w).combat!==0||culturalGuardianBonuses(w).resonance!==0)throw Error('double culture bonus');
+  results.push({i:'symbolism-stack-contract',title:'집단무의식 단독 각성·상징성 10스택·신앙 통합·점등 및 효율',ok:true})
+ }catch(err){results.push({i:'symbolism-stack-contract',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
