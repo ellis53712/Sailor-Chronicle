@@ -1,7 +1,7 @@
 {
   "format": "sc-public-settings-v1",
-  "revision": 7,
-  "updatedAt": "2026-12-13T21:36:39Z",
+  "revision": 8,
+  "updatedAt": "2026-12-13T22:01:07.818Z",
   "data": {
     "sc-probability-runtime-v1": {
       "format": "sc-runtime-v1",
@@ -74,13 +74,10 @@
         "fontParent": 13,
         "gradeStampSeconds": 0.4,
         "gradeGapTwoSeconds": 0.2,
-        "cultureStarUnconsciousMin": 100,
         "cultureStarSymbolismMin": 100,
-        "cultureLivingPlanetUnconsciousMin": 100,
         "cultureLivingPlanetSymbolismMin": 100,
         "culturePlanetUnconsciousMin": 200,
         "culturePlanetSymbolismMin": 200,
-        "cultureHomeLargeMoonUnconsciousMin": 100,
         "cultureHomeLargeMoonSymbolismMin": 100,
         "cultureHomeSmallMoonUnconsciousMin": 200,
         "cultureHomeSmallMoonSymbolismMin": 200,
