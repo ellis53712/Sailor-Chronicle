@@ -15,6 +15,16 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),
  const click=id=>page.evaluate(id=>document.getElementById(id).click(),id);
  const state=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('stellar-chronicles-v01-sandbox')||'null'));
  const select=async(id,value)=>{const actual=await page.selectOption('#'+id,value);assert.deepEqual(actual,[value],id+' rejected '+value)};
+ const sandboxSettings=page.locator('#sandboxSettings');
+ assert.equal(await sandboxSettings.evaluate(d=>d.open),false,'sandbox setup must start closed');
+ assert.equal(await page.locator('#sandboxNew').isVisible(),false);
+ assert.equal(await page.locator('#bgmSettings').evaluate(d=>d.open),false);
+ await sandboxSettings.locator('summary').click();
+ assert.equal(await sandboxSettings.evaluate(d=>d.open),true);
+ assert.equal(await page.locator('#sandboxNew').isVisible(),true);
+ await sandboxSettings.locator('summary').click();
+ assert.equal(await page.locator('#sandboxNew').isVisible(),false);
+ await sandboxSettings.locator('summary').click();
  await click('sandboxNew');await page.waitForFunction(()=>!document.getElementById('sandboxPanel').hidden);
  const roles=await page.locator('#sbRole option').evaluateAll(a=>a.map(o=>[o.value,o.textContent]));assert.equal(roles.length,10);
  for(const [id,label] of roles)assert.equal(label,'TYPE-'+id[0]);
