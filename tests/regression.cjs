@@ -457,6 +457,27 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   if(!protectedWorldChange(()=>{s=clone(original);s.sandbox=true;return persist()})||!s.sandbox||localStorage.getItem(MODE_KEY)!=='sandbox')throw Error('normal switch failed');
   results.push({i:'protected-world-save',title:'저장 실패 시 원본·대상 슬롯 및 모드 보호',ok:true});
  }catch(err){results.push({i:'protected-world-save',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
+ try{
+  debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();debugOutcome=null;
+  const first={type:'eventResourceNotice',title:'자원 부족 검사',text:'테스트',options:[['ok','확인']],extra:{resume:{running:true,job:null}}};
+  const follow={type:'battleOutcomeNotice',title:'전투 결과 검사',text:'테스트',options:[['ok','확인']],extra:{resume:{running:false,job:null}}};
+  first.extra.nextPending=follow;first.extra.nextPlanetResume={running:false,job:null};s.pending=first;running=false;job=null;
+  const before=JSON.stringify(s);
+  if(resolve('invalid',first)!==false||JSON.stringify(s)!==before)throw Error('invalid choice mutated state');
+  resolve('ok',first);
+  if(s.pending!==follow||!follow.playbackResume?.running||running)throw Error('nested notice lost resume');
+  const second=JSON.stringify(s);
+  if(resolve('ok',first)!==false||JSON.stringify(s)!==second)throw Error('stale notice consumed follow-up');
+  const stored=JSON.parse(JSON.stringify(s));if(!valid(stored))throw Error('nested notice save invalid');
+  s=stored;const restored=s.pending;resolve('ok',restored);
+  if(s.pending||!running||job)throw Error('follow-up failed to resume');
+  debugClearQueues();celestialNotice('첫 확인','테스트');const old=s.pending;bindPlanetConfirm(old);const stale=$('planetConfirm').onclick;
+  celestialNotice('후속 확인','테스트');const current=s.pending;bindPlanetConfirm(current);
+  if(stale({detail:1})!==false||s.pending!==current)throw Error('stale modal click accepted');
+  if($('planetConfirm').onclick({detail:2})!==false||s.pending!==current)throw Error('double click consumed next notice');
+  $('planetConfirm').onclick({detail:1});if(s.pending)throw Error('single confirmation failed');
+  results.push({i:'event-chain-guards',title:'연쇄 이벤트·저장 복원·잘못된 선택·중복 확인 보호',ok:true})
+ }catch(err){results.push({i:'event-chain-guards',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
