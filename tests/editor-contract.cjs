@@ -69,6 +69,10 @@ function runEditorContract(html,editor,publicProfile=null){
   const input={format:'sc-editor-preferences-v1',values};
   for(const [id,v] of Object.entries(values)){const base=settings.find(r=>r[0]===id)[2];check(prefGame(input,id,base).actual===v,'Promotion row setting rejected: '+id)}
  }
+ const legacyIntro='천체와 연결된 특별한 생명이 태어났습니다. 이 아이는 세일러 전사로 각성할 잠재력을 지니고 있습니다.';
+ const legacyPopup={format:'sc-editor-preferences-v1',popupRules:[{scope:'modal',match:'축하합니다! 세일러 전사 탄생',title:'',body:'',parts:[{target:'title',from:'세일러 전사',to:'수호자의'},{target:'body',from:'세일러 엘리스가 새로운 생명으로 태어났습니다',to:legacyIntro}]}]};
+ const migrated=prefEdit(legacyPopup).popupRules[0];check(migrated.intro===legacyIntro&&migrated.parts.length===1&&migrated.parts[0].target==='title','Legacy birth intro not migrated');
+ check(equal(prefGame(legacyPopup,'',0).clean,prefEdit(legacyPopup)),'Game/editor birth intro migration differs');
  const birthBlock=h=>extract(h,'\nconst SC_BIRTH_GRADE_SPEC=','\nfunction scBirthGradeRead(');
  check(birthBlock(html)===birthBlock(editor),'Birth-grade schemas differ');
  const grades=JSON.parse(html.match(/SC_BIRTH_GRADE_SPEC=(\[[^\n]+\]);/)[1]),draw=extract(html,'function scBirthGradeDraw(','\n\nconst SC_BIRTH_GRADE_PREFS');
