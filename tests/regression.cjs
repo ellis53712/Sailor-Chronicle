@@ -871,6 +871,17 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   if(!earlyCulturalAwakening()||!s.warriors.some(w=>!w.artificial)||s.civ!==0)throw Error('no early birth');
   results.push({i:'intelligent-life-awakening',title:'문명 이전 실제 축적·사용자 속도 예약·자연 각성·상징성 툴팁',ok:true})
  }catch(err){results.push({i:'intelligent-life-awakening',error:String(err.message)})}finally{SC_EDITOR_PREFS.values=savedEarly;debugSession={state:null};debugBuilding=false;running=false;job=null}
+
+ const savedEarlyWeights={...SC_LOCAL_PROB_VALUES};
+ try{
+  debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();
+  const star={id:'early-star'},planet={id:'early-planet'},moon={id:'early-moon'};
+  SC_LOCAL_PROB_VALUES.L4993C848=0;SC_LOCAL_PROB_VALUES.L4993C851=100;SC_LOCAL_PROB_VALUES.L4993C855=0;
+  if(earlyFirstBirthCandidate(star,planet,moon)!==planet||earlyFirstBirthCandidate(null,planet,moon)!==planet)throw Error('editor first birth weights');
+  SC_LOCAL_PROB_VALUES.L4993C851=0;SC_LOCAL_PROB_VALUES.L4993C855=100;
+  if(earlyFirstBirthCandidate(star,planet,moon)!==moon)throw Error('editor moon weight');
+  results.push({i:'early-birth-editor-weights',title:'문명 이전 최초 탄생 대상 편집기 가중치 연동',ok:true})
+ }catch(err){results.push({i:'early-birth-editor-weights',error:String(err.message)})}finally{for(const k of Object.keys(SC_LOCAL_PROB_VALUES))delete SC_LOCAL_PROB_VALUES[k];Object.assign(SC_LOCAL_PROB_VALUES,savedEarlyWeights);debugSession={state:null};debugBuilding=false;running=false;job=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
