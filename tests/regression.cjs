@@ -952,6 +952,15 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
  if(!scBirthIntroText(explicit.intro,{name:'세일러 루나'}).includes('세일러 루나가'))throw Error('dynamic name substitution');
  results.push({i:'popup-birth-intro-migration',title:'구버전 탄생 첫 문장 실명 치환 및 사용자 문구 보존',ok:true})
  }catch(err){results.push({i:'popup-birth-intro-migration',error:String(err.message)})}
+ try{
+ const a=scPopupEventKey('modal','evolutionMilestone','신전 건립 — 세일러 엘리스'),b=scPopupEventKey('modal','evolutionMilestone','신전 건립 — 세일러 루나');if(a!==b||a===scPopupEventKey('modal','evolutionMilestone','종교 성립 — 세일러 루나'))throw Error('event identity');
+ const sample=scPopupMakeTemplate('세일러 엘리스가 120세에 사망했습니다',['세일러 엘리스']);const rule={scope:'modal',match:'신전 건립 — 세일러 엘리스',eventKey:a,title:'',body:'',parts:[],templates:[{target:'body',from:sample.text,to:'{이름1} {수치2}세에 생을 마쳤습니다'}]};
+ const cleaned=scValidateEditorPrefs({format:'sc-editor-preferences-v1',popupRules:[rule]}).popupRules[0];if(!cleaned||scPopupFindRule([cleaned],'modal','신전 건립 — 세일러 루나',b)!==cleaned)throw Error('rule identity saved');
+ if(scPopupEditText('세일러 루나가 87세에 사망했습니다',cleaned,'body')!=='세일러 루나가 87세에 생을 마쳤습니다')throw Error('dynamic values');
+ if(scPopupEditText('세일러 루나가 87세에 각성했습니다',cleaned,'body')!=='세일러 루나가 87세에 각성했습니다')throw Error('unrelated text altered');
+ if(scPopupTemplates([{target:'body',from:'{이름1} 사망',to:'{수치9}'}]).length)throw Error('unknown placeholder accepted');
+ results.push({i:'popup-semantic-template',title:'팝업 사건 식별 및 실제 이름·수치 치환',ok:true})
+ }catch(err){results.push({i:'popup-semantic-template',error:String(err.message)})}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
