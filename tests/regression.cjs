@@ -889,6 +889,22 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   if(earlyFirstBirthCandidate(star,planet,moon)!==moon)throw Error('editor moon weight');
   results.push({i:'early-birth-editor-weights',title:'문명 이전 최초 탄생 대상 편집기 가중치 연동',ok:true})
  }catch(err){results.push({i:'early-birth-editor-weights',error:String(err.message)})}finally{for(const k of Object.keys(SC_LOCAL_PROB_VALUES))delete SC_LOCAL_PROB_VALUES[k];Object.assign(SC_LOCAL_PROB_VALUES,savedEarlyWeights);debugSession={state:null};debugBuilding=false;running=false;job=null}
+
+ const savedTechDefaults={...SC_EDITOR_PREFS.values};
+ try{
+  debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();s.solarEasterEgg=false;
+  const expected=[.1,.25,.5,1,1.5,2,2.5,3],scopes=['Global','Star','LivingPlanet','Planet','HomeLargeMoon','HomeSmallMoon','LargeMoon','SmallMoon','Dwarf','Asteroid','Comet'];
+  for(const scope of scopes)for(let i=0;i<expected.length;i++){
+   const id='culture'+scope+'TechnologyStage'+(i+4);
+   delete SC_EDITOR_PREFS.values[id];
+   if(cultureTechnologyStageRate(scope,i+4)!==expected[i]||SC_EDITOR_SPEC.find(row=>row[0]===id)?.[2]!==expected[i])throw Error('tech default mismatch '+id);
+  }
+  SC_EDITOR_PREFS.values.cultureGlobalTechnologyStage11=2.75;
+  if(cultureTechnologyStageRate('Global',11)!==2.75)throw Error('explicit tech override ignored');
+  const legacy=scValidateEditorPrefs({format:'sc-editor-preferences-v1',values:{cultureTechnologyGlobal:2}});
+  if(legacy.values.cultureGlobalTechnologyStage11!==16)throw Error('legacy tech preference changed');
+  results.push({i:'technology-defaults-v0729',title:'문명 기술 88개 기본값·실제 배율·기존 사용자 설정 검증',ok:true})
+ }catch(err){results.push({i:'technology-defaults-v0729',error:String(err.message)})}finally{SC_EDITOR_PREFS.values=savedTechDefaults;debugSession={state:null};debugBuilding=false;running=false;job=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
