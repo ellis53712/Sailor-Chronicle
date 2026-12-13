@@ -792,15 +792,19 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   const b=royalCivilizationBodies()[0],w=s.warriors[0];if(!b||!w)throw Error('missing fixture');
   const b2={...b,id:'test-second-civilization',name:'제2 문명',lifeOutcome:'civilization'};s.planets.push(b2);
   s.royalDomains=s.royalDomains||{};s.royalDomains[b.id]={prosperity:90,rulerId:w.id,rank:'퀸'};s.royalDomains[b2.id]={prosperity:42};
-  for(let stage=4;stage<=11;stage++){const html=civilizationStageIcons(stage);if((html.match(/class="civ-stage-icon lit"/g)||[]).length!==stage-3||!html.includes('aria-label="'+STAGES[stage][0]+'"'))throw Error('civilization stage '+stage)}
-  for(let score=0;score<=100;score++){const html=prosperityStackMarkup(score);if((html.match(/class="prosperity-icon lit"/g)||[]).length!==Math.floor(score/10)||html.replace(/<[^>]*>/g,'')!=='문명 번영도')throw Error('prosperity stack '+score)}
+  for(let stage=4;stage<=11;stage++){
+   const html=civilizationStageIcons(stage,'test-body');
+   if((html.match(/class="memory-help civ-stage-icon lit"/g)||[]).length!==stage-3||!html.includes('role="group" aria-label="'+STAGES[stage][0]+'"')||(html.match(/role="tooltip"/g)||[]).length!==8)throw Error('civilization stage '+stage);
+   for(let i=0;i<8;i++){if(!html.includes('aria-describedby="civ-help-test-body-'+i+'"')||!html.includes('id="civ-help-test-body-'+i+'"')||!html.includes(CIV_STAGE_ICON_HELP[i][1])||!html.includes(STAGES[i+4][0]))throw Error('tooltip '+i)}
+   if(html!==civilizationStageIcons(stage,'test-body'))throw Error('unstable markup')
+  }
   const first=planetCultureMarkup(b),second=planetCultureMarkup(b2);
-  if(!first.includes('집단무의식')||!first.includes('symbolism-light')||!first.includes('문명 번영도 90/100')||!first.includes('퀸')||first.indexOf('문명 번영도')<first.indexOf('symbolism-light')||!first.includes('</small><div class="muted royal-domain">'))throw Error('first civilization layout');
-  if((first.match(/class="prosperity-icon lit"/g)||[]).length!==9||(second.match(/class="prosperity-icon lit"/g)||[]).length!==4||!second.includes('문명 번영도 42/100')||second.includes('90/100')||!second.includes('</small><div class="muted royal-domain">'))throw Error('second civilization layout');
-  if(royalDomainMarkup(s.stars[0]))throw Error('prosperity on non-civilized body');
+  if(!first.includes('집단무의식')||!first.includes('symbolism-light')||!first.includes('문명 단계')||!first.includes('퀸')||first.includes('문명 번영도')||!first.includes('</small><div class="muted royal-domain">'))throw Error('first civilization layout');
+  if(!second.includes('문명 단계')||second.includes('문명 번영도')||!second.includes('</small><div class="muted royal-domain">')||second.includes('id="civ-help-'+encodeURIComponent(b.id)+'-0"'))throw Error('second civilization layout');
+  if(royalDomainMarkup(s.stars[0]))throw Error('icons on non-civilized body');
   const high=civilizationProsperityMultiplier();s.royalDomains[b.id].prosperity=0;if(!(civilizationProsperityMultiplier()<high))throw Error('prosperity effect lost');
-  results.push({i:'prosperity-display-below-culture',title:'8개 문명 단계·번영도 10스택·복수 문명 개별 표시',ok:true})
- }catch(err){results.push({i:'prosperity-display-below-culture',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
+  results.push({i:'civilization-stage-tooltip',title:'8개 문명 단계 툴팁 및 복수 문명 표시, 번영도 내부 효과 유지',ok:true})
+ }catch(err){results.push({i:'civilization-stage-tooltip',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
