@@ -696,6 +696,36 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   for(const i of [219,220]){debugStartEvent(DEBUG_EVENTS[i]);if(!s.pending?.title)throw Error('missing dynasty debug '+i)}
   results.push({i:'dynasty-marriage-succession',title:'크리스탈 소지 제한·혼인·독립 후계자 탄생·각성 후 혈연 계승·디버그',ok:true})
  }catch(err){results.push({i:'dynasty-marriage-succession',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
+
+ try{
+  debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();s.solarEasterEgg=false;
+  const queen=s.warriors[0],p=sharedSeedBody(queen),bodies=royalCivilizationBodies();
+  delete s.royalDomains[p.id];debugEnsureCrystal(queen);const faith=guardianFaithRecord(queen,bodies);faith.score=100;faith.highest=100;updateRoyalCivilizations();
+  const d=s.royalDomains[p.id],k=d.kingdom,orig=warriorPersonalCrystal(queen);if(!k||queen.royalRank!=='퀸')throw Error('queen setup');
+  s.age=nextDynastyMarriageAge();if(!processDynastyMarriages())throw Error('marriage setup');
+  s.age+=1;const star=s.stars.find(a=>namedGuardian(a)&&!celestialGuardians(a).length&&royalDomain({bodyId:a.id,body:a.name})?.id===p.id),child=star&&makeWarrior(star);
+  if(!child||!dynastyFamilies().some(f=>f.childId===child.id))throw Error('blood heir setup');
+  const other=s.warriors[1];p.moon=true;p.moonBodyId='M-AUDIT-RIVAL';p.moonName='회귀 검사 위성';p.moonConcept='조화';p.moonSeedIntact=true;p.moonNamedAt=s.age-100;p.moonCivilization=null;
+  other.bodyId=p.moonBodyId;other.body=p.moonName;other.royalBodyId=p.id;debugEnsureCrystal(other);const rival=warriorPersonalCrystal(other);
+  const otherFaith=guardianFaithRecord(other,royalCivilizationBodies());otherFaith.score=100;otherFaith.highest=100;
+  queen.alive=false;queen.hp=0;queen.diedAt=s.age;debugClearQueues();updateRoyalCivilizations();
+  if(k.status!=='섭정'||k.crystalId!==orig.id||k.heirId!==child.id||!k.heirWaiting||other.royalRank==='퀸'||warriorPersonalCrystal(child))throw Error('waiting blood line displaced');
+  updateRoyalCivilizations();if(k.status!=='섭정'||k.crystalId!==orig.id)throw Error('repeat update bypassed regency');
+  s.age=child.awakenAt;child.awakenedAt=s.age;delete child.awakenAt;updateRoyalCivilizations();
+  if(k.status!=='존속'||k.rulerId!==child.id||k.crystalId!==orig.id||k.heirWaiting||warriorPersonalCrystal(child)?.id!==orig.id||warriorPersonalCrystal(other)?.id!==rival.id)throw Error('blood throne transfer failed');
+  const founding=k.foundedAt,founder=k.founderId,name=k.name;
+  p.lost=true;p.moonCivilization='왕국';
+  if(royalCivilizationBodies().some(b=>b.id===p.id||b.parent===p)||kingdomCivilizationExists(p.id)||kingdomCivilizationExists(p.moonBodyId))throw Error('lost domain counted');
+  updateRoyalCivilizations();
+  if(k.status!=='멸망'||k.rulerId||k.rulerName||k.heirId||k.heirName||k.heirWaiting)throw Error('fallen kingdom retained live officials');
+  const fallen=k.fallenAt;s.age+=1;updateRoyalCivilizations();if(k.fallenAt!==fallen)throw Error('fall date overwritten');
+  delete p.lost;p.lifeOutcome='civilization';p.moonCivilization=null;
+  child.royalRank='퀸';child.royalBodyId=p.id;updateRoyalCivilizations();
+  const rebuilt=s.royalDomains[p.id].kingdom;
+  if(rebuilt.status!=='존속'||rebuilt.name!==name||rebuilt.foundedAt!==founding||rebuilt.founderId!==founder||rebuilt.rebuiltAt!==s.age)throw Error('kingdom reconstruction history lost');
+  debugFixture(false);debugClearQueues();debugQueenSuccession();
+  results.push({i:'kingdom-regency-lifecycle',title:'혈연 후계 섭정 보호·왕위 계승·멸망 상태 정리·재건 역사 보존',ok:true})
+ }catch(err){results.push({i:'kingdom-regency-lifecycle',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
