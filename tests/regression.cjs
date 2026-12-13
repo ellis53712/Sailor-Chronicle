@@ -874,7 +874,7 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   accumulateCulture(s.age+Math.ceil(years));s.age+=Math.ceil(years);
   if(!majorCultureEligible(body))throw Error('natural progress');
   if(!celestialSymbolismMarkup(body).includes('data-symbolism-tip'))throw Error('missing points tooltip');
-  debugClearQueues();s.constellationBirthChecked=true;
+  debugClearQueues();s.constellationBirthChecked=true;v.unconscious=1000;
   if(!earlyCulturalAwakening()||!s.warriors.some(w=>!w.artificial)||s.civ!==0)throw Error('no early birth');
   results.push({i:'intelligent-life-awakening',title:'문명 이전 실제 축적·사용자 속도 예약·자연 각성·상징성 툴팁',ok:true})
  }catch(err){results.push({i:'intelligent-life-awakening',error:String(err.message)})}finally{SC_EDITOR_PREFS.values=savedEarly;debugSession={state:null};debugBuilding=false;running=false;job=null}
@@ -905,6 +905,24 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   if(legacy.values.cultureGlobalTechnologyStage11!==16)throw Error('legacy tech preference changed');
   results.push({i:'technology-defaults-v0729',title:'문명 기술 88개 기본값·실제 배율·기존 사용자 설정 검증',ok:true})
  }catch(err){results.push({i:'technology-defaults-v0729',error:String(err.message)})}finally{SC_EDITOR_PREFS.values=savedTechDefaults;debugSession={state:null};debugBuilding=false;running=false;job=null}
+
+ const savedNaturalCurve={...SC_EDITOR_PREFS.values};
+ try{
+  debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();s.solarEasterEgg=false;s.warriors=[];s.everWarrior=false;s.smallAwakenUnlocked=false;s.stage=3;s.civ=0;
+  for(const p of s.planets){p.lifeOutcome='life';delete p.intelligenceDevelopment;delete p.civilizationFoundedAt;p.guarded=false}
+  for(const b of s.stars)b.guarded=false;
+  const body=s.stars[0],planet=s.planets[0],prefix='culture'+cultureType(body);
+  beginIntelligenceDevelopment(planet);debugClearQueues();s.constellationBirthChecked=true;
+  SC_EDITOR_PREFS.values[prefix+'UnconsciousMin']=100;SC_EDITOR_PREFS.values[prefix+'WorshipMin']=200;
+  if(cultureAwakeningChance(100)!==.5||cultureAwakeningChance(550)!==.75||cultureAwakeningChance(1000)!==1||cultureAwakeningChance(5000)!==1)throw Error('probability curve');
+  const target=cultureAwakeningTarget(body);if(target<100||target>1000||target!==cultureAwakeningTarget(body))throw Error('stable percentile');
+  const v=s.cultureAccumulation[body.id]={unconscious:1000,symbolism:0,worshipProgress:199,at:s.age};
+  if(cultureNaturalReady(body))throw Error('symbolism gate bypassed');
+  v.worshipProgress=200;
+  if(!cultureNaturalReady(body)||!Number.isFinite(nextNaturalCultureReviewAge()))throw Error('guaranteed review missing');
+  if(!cultureNaturalAttempt(body,new Set())||!s.warriors.some(w=>w.bodyId===body.id))throw Error('guaranteed birth blocked');
+  results.push({i:'culture-cumulative-awakening',title:'집단무의식 100점 50%, 550점 75%, 1000점 확정·상징성 조건·문명 이전 탄생',ok:true})
+ }catch(err){results.push({i:'culture-cumulative-awakening',error:String(err.message)})}finally{SC_EDITOR_PREFS.values=savedNaturalCurve;debugSession={state:null};debugBuilding=false;running=false;job=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
