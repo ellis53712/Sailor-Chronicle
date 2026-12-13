@@ -478,6 +478,23 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   $('planetConfirm').onclick({detail:1});if(s.pending)throw Error('single confirmation failed');
   results.push({i:'event-chain-guards',title:'연쇄 이벤트·저장 복원·잘못된 선택·중복 확인 보호',ok:true})
  }catch(err){results.push({i:'event-chain-guards',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
+ try{
+  debugSession={state:null};debugBuilding=true;debugFixture(false);
+  const sample=[{id:'a',hostIds:['A'],orbitAU:8},{id:'b',hostIds:['B'],orbitAU:2},{id:'c',hostIds:['A'],orbitAU:1},{id:'d',hostIds:['A'],orbitAU:1},{id:'e',hostIds:['B'],orbitAU:3}];
+  const original=JSON.stringify(sample);
+  for(const wide of [false,true]){
+   const ranks=skyPlanetGroups(sample,wide);
+   for(const p of sample){const old=(wide?sample.filter(q=>q.hostIds[0]===p.hostIds[0]):sample).slice().sort((a,b)=>Number.isFinite(a.orbitAU)&&Number.isFinite(b.orbitAU)?a.orbitAU-b.orbitAU:0);
+    const rank=ranks.get(p);if(rank.index!==old.indexOf(p)||rank.length!==old.length)throw Error('orbit layout changed '+p.id)}
+  }
+  if(JSON.stringify(sample)!==original)throw Error('planet order mutated');
+  let writes=0;const fake={set innerHTML(v){writes++}};
+  if(!updateSectionMarkup(fake,'alpha')||updateSectionMarkup(fake,'alpha')||!updateSectionMarkup(fake,'beta')||writes!==2)throw Error('duplicate DOM write');
+  const w=s.warriors[0];if(rosterSeedAngle(w,true)!==.28)throw Error('unstable initial seed frame');
+  listSeedAngles.set(w.id,1.25);if(rosterSeedAngle(w,true)!==.28)throw Error('rotating markup changes');
+  w.alive=false;if(rosterSeedAngle(w,false)!==1.25)throw Error('stopped seed angle lost');
+  results.push({i:'mobile-render-cache',title:'중복 목록 갱신 방지·회전 프레임 유지·관측도 정렬 동등성',ok:true})
+ }catch(err){results.push({i:'mobile-render-cache',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
