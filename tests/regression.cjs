@@ -786,6 +786,17 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   }
   results.push({i:'symbolism-lights-only',title:'상징성 0~10 표시등만 표시 및 접근성 유지',ok:true})
  }catch(err){results.push({i:'symbolism-lights-only',error:String(err.message)})}
+
+ try{
+  debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();s.solarEasterEgg=false;
+  const b=royalCivilizationBodies()[0],w=s.warriors[0];
+  if(!b||!w)throw Error('missing fixture');
+  s.royalDomains=s.royalDomains||{};s.royalDomains[b.id]={prosperity:90,rulerId:w.id,rank:'퀸'};
+  const d=royalDomainParts(b);if(!d||!d.prosperity.includes('90/100')||!d.governance.length)throw Error('domain fixture');
+  const markup=planetCultureMarkup(b)+royalDomainMarkup(b);if(markup.includes('문명 번영도')||!markup.includes('퀸'))throw Error('prosperity display or governance');
+  const high=civilizationProsperityMultiplier();s.royalDomains[b.id].prosperity=0;if(!(civilizationProsperityMultiplier()<high))throw Error('prosperity effect lost');
+  results.push({i:'prosperity-display-hidden',title:'천체 목록 번영도 숨김 및 통치·에너지 효과 유지',ok:true})
+ }catch(err){results.push({i:'prosperity-display-hidden',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
