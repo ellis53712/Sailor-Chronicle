@@ -848,6 +848,29 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   if(Math.abs(cultureWorshipRate(body,cultureRates(body))-cultureWorshipRate(body,direct))>1e-12)throw Error('custom worship speed not independent');
   results.push({i:'editor-worship-sync',title:'상징성 편집기 기준·속도·이전 값 호환',ok:true})
  }catch(err){results.push({i:'editor-worship-sync',error:String(err.message)})}finally{SC_EDITOR_PREFS.values=savedWorship;debugSession={state:null};debugBuilding=false;running=false;job=null}
+
+ const savedEarly={...SC_EDITOR_PREFS.values};
+ try{
+  debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();s.solarEasterEgg=false;s.warriors=[];s.everWarrior=false;s.smallAwakenUnlocked=true;s.stage=3;s.civ=0;
+  for(const p of s.planets){p.lifeOutcome='life';delete p.intelligenceDevelopment;delete p.civilizationFoundedAt;p.guarded=false}
+  for(const b of s.stars)b.guarded=false;
+  const body=s.stars[0],p=s.planets[0],prefix='culture'+cultureType(body);
+  if(earlyCultureAwakeningEnabled())throw Error('no intelligence awakening');
+  beginIntelligenceDevelopment(p);debugClearQueues();
+  if(!earlyCultureAwakeningEnabled()||!namedGuardian(body))throw Error('early gate');
+  SC_EDITOR_PREFS.values[prefix+'WorshipBaseRate']=100;SC_EDITOR_PREFS.values[prefix+'WorshipBaseYears']=100;
+  SC_EDITOR_PREFS.values[prefix+'WorshipMin']=200;
+  const rate=cultureRates(body),v=s.cultureAccumulation[body.id]={unconscious:cultureMinimum(body)[0],symbolism:0,worshipProgress:150,at:s.age};
+  const years=50/(cultureWorshipRate(body,rate)*.1);
+  if(Math.abs(cultureYearsToThreshold(body,v)-years)>1e-8||!Number.isFinite(nextEarlyCultureReviewAge()))throw Error('custom rate schedule');
+  if(majorCultureEligible(body))throw Error('before threshold');
+  accumulateCulture(s.age+Math.ceil(years));s.age+=Math.ceil(years);
+  if(!majorCultureEligible(body))throw Error('natural progress');
+  if(!celestialSymbolismMarkup(body).includes('data-symbolism-tip'))throw Error('missing points tooltip');
+  debugClearQueues();s.constellationBirthChecked=true;
+  if(!earlyCulturalAwakening()||!s.warriors.some(w=>!w.artificial)||s.civ!==0)throw Error('no early birth');
+  results.push({i:'intelligent-life-awakening',title:'문명 이전 실제 축적·사용자 속도 예약·자연 각성·상징성 툴팁',ok:true})
+ }catch(err){results.push({i:'intelligent-life-awakening',error:String(err.message)})}finally{SC_EDITOR_PREFS.values=savedEarly;debugSession={state:null};debugBuilding=false;running=false;job=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
