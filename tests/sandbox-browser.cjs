@@ -45,7 +45,7 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),
  assert.deepEqual(await slots(),baseline);
  await page.evaluate(()=>window.__restoreSaveWrite());
  await page.evaluate(k=>{const original=Storage.prototype.setItem;window.__restoreSaveWrite=()=>Storage.prototype.setItem=original;Storage.prototype.setItem=function(key,value){if(key===k)throw new DOMException('test quota','QuotaExceededError');return original.call(this,key,value)}},sandboxKey);
- await click('sandboxCopy');assert.equal(await page.locator('#sandboxModeLabel').innerText(),'일반 모드');assert.match(await page.locator('#message').innerText(),/성계 변경 실패/);
+ await click('sandboxLoad');assert.equal(await page.locator('#sandboxModeLabel').innerText(),'일반 모드');assert.match(await page.locator('#message').innerText(),/성계 변경 실패/);
  const after=await slots();assert.deepEqual(after.slice(1),baseline.slice(1));
  await page.evaluate(()=>window.__restoreSaveWrite());
  await click('sandboxLoad');assert.equal(await page.locator('#sandboxModeLabel').innerText(),'샌드박스 모드');

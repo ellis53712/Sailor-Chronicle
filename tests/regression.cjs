@@ -391,6 +391,19 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
    localStorage.setItem=(k,v)=>{if(k===MODE_KEY)throw Error('quota');return write(k,v)};
    if(protectedWorldChange(()=>{s=clone(original);s.sandbox=true;return persist()})||s!==original||localStorage.getItem(SANDBOX_KEY)!==sandbox||localStorage.getItem(MODE_KEY)!==mode)throw Error('mode failure wrote destination');
   }finally{localStorage.setItem=write}
+  // A second write must never occur from candidate/rollback rendering or a failed preparation.
+  const liveBefore=JSON.stringify(s),savedBefore=localStorage.getItem(KEY),modeBefore=localStorage.getItem(MODE_KEY);
+  let stagedWrites=0;
+  try{
+   localStorage.setItem=(k,v)=>{if(k===SANDBOX_KEY)stagedWrites++;return write(k,v)};
+   if(protectedWorldChange(()=>{s=clone(original);s.sandbox=true;persist();return false})||stagedWrites||s!==original||localStorage.getItem(SANDBOX_KEY)!==sandbox||localStorage.getItem(MODE_KEY)!==modeBefore)throw Error('intermediate save committed');
+  }finally{localStorage.setItem=write}
+  const sameSlotBaseline=JSON.stringify(s);let normalWrites=0;
+  try{
+   localStorage.setItem=(k,v)=>{if(k===KEY&&++normalWrites===2)throw Error('same slot quota');return write(k,v)};
+   if(protectedWorldChange(()=>{s=clone(original);s.theme='new test';return persist()})||s!==original||localStorage.getItem(KEY)!==sameSlotBaseline||normalWrites!==2)throw Error('same slot rollback failed');
+  }finally{localStorage.setItem=write}
+  if(worldChangeStaging)throw Error('staging leaked');
   if(!protectedWorldChange(()=>{s=clone(original);s.sandbox=true;return persist()})||!s.sandbox||localStorage.getItem(MODE_KEY)!=='sandbox')throw Error('normal switch failed');
   results.push({i:'protected-world-save',title:'저장 실패 시 원본·대상 슬롯 및 모드 보호',ok:true});
  }catch(err){results.push({i:'protected-world-save',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
