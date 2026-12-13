@@ -755,6 +755,29 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   delete s.intelligentLifeAppeared;s.stage=4;s.civ=1;if(!intelligentCultureVisible())throw Error('legacy civilization hidden');
   results.push({i:'intelligent-culture-display',title:'지적 생명체 탄생 전 문화 지표 숨김 및 탄생 직후 표시',ok:true})
  }catch(err){results.push({i:'intelligent-culture-display',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
+
+ try{
+  debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();s.solarEasterEgg=false;
+  const a=s.stars[0],p=s.planets[0];s.warriors=[];s.stage=3;s.civ=0;delete s.intelligentLifeAppeared;
+  for(const b of s.planets){b.lifeOutcome='life';delete b.intelligenceDevelopment;delete b.civilizationFoundedAt}
+  s.cultureAccumulation[a.id]={unconscious:0,symbolism:123,at:s.age};
+  accumulateCulture(s.age+100);if(s.cultureAccumulation[a.id].unconscious||celestialSymbolismMarkup(a))throw Error('pre-intelligence culture');
+  s.age+=100;beginIntelligenceDevelopment(p);
+  const v=s.cultureAccumulation[a.id],rate=cultureRates(a).unconscious;
+  if(cultureAccumulationFactor()!==.1||!Number.isFinite(rate)||rate<=0)throw Error('early rate unavailable');
+  accumulateCulture(s.age+1000);s.age+=1000;
+  if(Math.abs(v.unconscious-rate*100)>1e-7||Math.abs(v.worshipProgress-rate*2)>1e-7||v.symbolism!==123)throw Error('slow accumulation or legacy value');
+  if(!culturalScoreMarkup(a).includes('상징성 0/10')||!planetCultureMarkup(p).includes('symbolism-light'))throw Error('celestial indicators absent');
+  const before=v.unconscious,previous=v.worshipProgress;accumulateCulture(s.age);if(v.unconscious!==before||v.worshipProgress!==previous)throw Error('double accumulation');
+  s.civ=1;s.stage=4;p.lifeOutcome='civilization';
+  const fullRate=cultureRates(a).unconscious;accumulateCulture(s.age+1000);s.age+=1000;
+  if(Math.abs(v.unconscious-before-fullRate*1000)>1e-7)throw Error('civilization rate');
+  s.stage=5;s.civ=2;v.worshipProgress=35;const w=makeWarrior(a);
+  if(!w||guardianSymbolismStacks(w)!==3||!culturalScoreMarkup(a).includes('상징성 3/10'))throw Error('birth transfer or shared display');
+  const old=v.worshipProgress;accumulateCulture(s.age+1000);if(v.worshipProgress!==old)throw Error('duplicate celestial worship after birth');
+  s.age+=1000;s.civ=0;p.lifeOutcome='extinct';delete p.intelligenceDevelopment;const prior=v.unconscious;accumulateCulture(s.age+1000);if(v.unconscious!==prior)throw Error('no living intelligent observer');
+  results.push({i:'early-culture-and-celestial-symbolism',title:'문명 이전 10% 축적·천체 표시등·출생 시 상징성 이전·중복 방지',ok:true})
+ }catch(err){results.push({i:'early-culture-and-celestial-symbolism',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
