@@ -30,5 +30,26 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),
   assert.equal((await state()).pending,null,'unresolved notice');
  }
  assert.equal(alerts.length,0,alerts.join(' | '));console.log('Real browser: all ten combat types created and saved');
+ // Inject storage failures through real controls; never overwrite an existing slot.
+ const normalKey='stellar-chronicles-v01',sandboxKey=normalKey+'-sandbox',modeKey=normalKey+'-mode';
+ await page.locator('#theme').fill('색상');
+ await click('generateSystem');
+ await page.waitForFunction(k=>localStorage.getItem(k)==='normal',modeKey);
+ await click('pause');
+ const slots=()=>page.evaluate(([n,s,m])=>[localStorage.getItem(n),localStorage.getItem(s),localStorage.getItem(m)],[normalKey,sandboxKey,modeKey]);
+ const baseline=await slots();
+ await page.evaluate(k=>{const original=Storage.prototype.setItem;window.__restoreSaveWrite=()=>Storage.prototype.setItem=original;Storage.prototype.setItem=function(key,value){if(key===k)throw new DOMException('test quota','QuotaExceededError');return original.call(this,key,value)}},normalKey);
+ await click('save');assert.match(await page.locator('#message').innerText(),/저장 실패/);
+ await click('sandboxLoad');assert.equal(await page.locator('#sandboxModeLabel').innerText(),'일반 모드');
+ await click('sandboxCopy');assert.equal(await page.locator('#sandboxModeLabel').innerText(),'일반 모드');
+ assert.deepEqual(await slots(),baseline);
+ await page.evaluate(()=>window.__restoreSaveWrite());
+ await page.evaluate(k=>{const original=Storage.prototype.setItem;window.__restoreSaveWrite=()=>Storage.prototype.setItem=original;Storage.prototype.setItem=function(key,value){if(key===k)throw new DOMException('test quota','QuotaExceededError');return original.call(this,key,value)}},sandboxKey);
+ await click('sandboxCopy');assert.equal(await page.locator('#sandboxModeLabel').innerText(),'일반 모드');assert.match(await page.locator('#message').innerText(),/성계 변경 실패/);
+ const after=await slots();assert.deepEqual(after.slice(1),baseline.slice(1));
+ await page.evaluate(()=>window.__restoreSaveWrite());
+ await click('sandboxLoad');assert.equal(await page.locator('#sandboxModeLabel').innerText(),'샌드박스 모드');
+ console.log('Real browser: current and destination save failures preserve slots and mode');
+
  }finally{if(browser)await browser.close();await new Promise(r=>server.close(r))}
 })().catch(e=>{console.error(e);process.exitCode=1});
