@@ -1,7 +1,7 @@
 // Runs actual game script with a minimal non-browser DOM. No network or dependencies.
 // Usage: node tests/regression.cjs
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
-function runCore(html,editor){
+function runCore(html,editor,stress=null){
  const scripts=h=>[...h.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(m=>!m[1].includes("application/json")&&m[2].trim()).map(m=>m[2]);for(const h of [html,editor])for(const code of scripts(h))new Function(code);
  const src=scripts(html).find(s=>s.includes("const DEBUG_EVENTS=")),start=src.indexOf("Promise.resolve(window.scPublicSettingsReady).then(()=>{")+"Promise.resolve(window.scPublicSettingsReady).then(()=>{".length,end=src.lastIndexOf("if(new URLSearchParams(location.search).get('popupEditorPreview')");if(start<50||end<=start)throw Error("Runtime boundary changed");const core=src.slice(start,end);
  const events=JSON.parse(html.match(/const DEBUG_EVENTS=(\[[^\n]+\]);/)[1]),pop=JSON.parse(editor.match(/const POPUP_CATALOG=(\[[^\n]+\]);/)[1]),catalog=JSON.parse(editor.match(/<script id="catalog" type="application\/json">([\s\S]*?)<\/script>/)[1]);
@@ -10,7 +10,57 @@ function runCore(html,editor){
  const nodes=new Map(),store=new Map();function node(){let attrs={},n={style:{setProperty(){},removeProperty(){}},dataset:{},classList:{add(){},remove(){},toggle(){},contains(){return false}},value:"",checked:false,open:false,children:[],childNodes:[],addEventListener(){},removeEventListener(){},setAttribute(k,v){attrs[k]=v},getAttribute(k){return attrs[k]??(k==="viewBox"?"0 0 800 600":null)},removeAttribute(k){delete attrs[k]},append(){},appendChild(x){return x},replaceChildren(){},hasChildNodes(){return false},querySelector(){return node()},querySelectorAll(){return []},getBoundingClientRect(){return {width:800,height:600,left:0,top:0}},close(){this.open=false},showModal(){this.open=true},scrollIntoView(){},matches(){return false},remove(){}};return n}
  const doc={createTreeWalker(){return {nextNode(){return null}}},getElementById(id){if(!nodes.has(id))nodes.set(id,node());return nodes.get(id)},createElement:node,createElementNS:node,querySelectorAll(){return []},querySelector(){return node()},addEventListener(){},documentElement:node(),body:node(),head:node()},win={addEventListener(){},matchMedia(){return {matches:true,addEventListener(){}}},innerHeight:800},storage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};
  const out=new Function("document","window","localStorage","requestAnimationFrame","cancelAnimationFrame","setTimeout","clearTimeout","setInterval","clearInterval","performance","getComputedStyle","crypto",'const NodeFilter={SHOW_TEXT:4};'+core+`\n
- let results=[];const marker='regression-save-sentinel';localStorage.setItem(KEY,marker);
+ let results=[];const STRESS_CONFIG=${JSON.stringify(stress)};
+ function runLongScenario(diff,limit,late=false){
+ debugSession={state:null};debugBuilding=true;debugOutcome=null;running=false;job=null;
+ const seed='stability-v1-'+diff;
+ if(late){debugFixture(false);s.diff=diff;s.debugEllisFixture=false;debugClearQueues();schedule()}
+ else generate('색상',diff,seed,true);
+ const targets=[100000000,1000000000,10000000000,100000000000],reached=targets.filter(x=>s.age>=x),startAge=s.age;
+ let steps=0,stationary=0,maxStationary=0,eventCount=0,choiceCount=0,maxBytes=0;const types={};
+ function assertWorld(){
+  if(!Number.isFinite(s.age)||!Number.isFinite(s.next)||!Number.isFinite(s.starLife)||!Number.isFinite(s.energy)||!Number.isFinite(s.stability))throw Error('non-finite world field at '+s.age);
+  if(!valid(s))throw Error('invalid save at '+s.age+' / '+(s.pending?.type||'none')+' / next '+s.next);
+  if(s.checkpoints.length>18)throw Error('unbounded checkpoints');
+  if(new Set(s.warriors.map(w=>w.id)).size!==s.warriors.length)throw Error('duplicate warrior ID');
+  if(s.pending&&(!s.pending.options.length||!s.pending.title))throw Error('invalid pending event');
+ }
+ assertWorld();
+ while(steps<limit&&!s.dead&&s.age<targets.at(-1)){
+  const age=s.age;
+  if(s.pending){
+   const p=s.pending;types[p.type]=(types[p.type]||0)+1;
+   const choice=p.options.find(o=>o[0]==='ok')||p.options.find(o=>o[0]==='balanced')||p.options[0];
+   if(!choice)throw Error('missing choice at '+age);
+   resolve(choice[0]);choiceCount++;
+  }else{
+   if(!Number.isFinite(nextProgressAge()))throw Error('no scheduled progress at '+age);
+   nextEvent();eventCount++;
+  }
+  steps++;if(s.age<age)throw Error('unexpected time reversal at '+age+' -> '+s.age);
+  stationary=s.age===age?stationary+1:0;maxStationary=Math.max(maxStationary,stationary);
+  if(stationary>80)throw Error('no age progress for 81 consecutive steps at '+s.age+' / '+(s.pending?.type||'none'));
+  assertWorld();
+  for(const target of targets)if(s.age>=target&&!reached.includes(target))reached.push(target);
+  if(steps%20===0||s.dead||steps===limit){
+   const raw=JSON.stringify(s);maxBytes=Math.max(maxBytes,raw.length);
+   const copy=JSON.parse(raw);if(!valid(copy)||copy.age!==s.age||copy.rng!==s.rng)throw Error('invalid serialized save at '+s.age);
+  }
+ }
+ return {diff,late,startAge,age:s.age,steps,eventCount,choiceCount,maxStationary,maxSaveChars:maxBytes,reached,ending:s.dead?'world-ended':s.age>=targets.at(-1)?'target-reached':'step-budget',types,digest:JSON.stringify({age:s.age,rng:s.rng,stage:s.stage,history:s.history,warriors:s.warriors,pending:s.pending})}
+}
+if(STRESS_CONFIG){
+ const diff=STRESS_CONFIG.diff,limit=STRESS_CONFIG.limit;
+ try{
+  const first=runLongScenario(diff,Math.min(limit,12)),second=runLongScenario(diff,Math.min(limit,12));
+  if(first.digest!==second.digest)throw Error('same-seed replay differs');
+  const fresh=runLongScenario(diff,limit),late=runLongScenario(diff,Math.min(limit,40),true);
+  delete fresh.digest;delete late.digest;
+  results.push({i:'long-simulation-'+diff,ok:true,seedReplay:true,fresh,late})
+ }catch(err){results.push({i:'long-simulation-'+diff,error:String(err.message)})}
+ return results
+}
+ const marker='regression-save-sentinel';localStorage.setItem(KEY,marker);
  for(let i=0;i<DEBUG_EVENTS.length;i++){const e=DEBUG_EVENTS[i];if(e.disabled)continue;debugSession={state:null};debugBuilding=true;running=false;job=null;try{debugStartEvent(e);if(!(s.pending||s.namingNotices?.some(n=>n.auto)))throw Error('No pending event');if(s.pending&&(!s.pending.title||!s.pending.options?.length))throw Error('Incomplete pending event');persist();if(localStorage.getItem(KEY)!==marker)throw Error('Debug altered saved game');if([208,209].includes(i)){const w=s.warriors.find(w=>w.id===s.pending.extra?.warriorId);if(!w||!active().includes(w)||awakeningPending(w)||birthRevealMode(s.pending,w)!=='glyph'||/잠들어|14~18세 사이에 각성/.test(s.pending.text))throw Error('Exceptional birth not battle-ready')}results.push({i,title:e.title,ok:true})}catch(err){results.push({i,title:e.title,error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}}
 
  debugSession={state:null};debugBuilding=true;running=false;job=null;
@@ -408,9 +458,10 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   results.push({i:'protected-world-save',title:'저장 실패 시 원본·대상 슬롯 및 모드 보호',ok:true});
  }catch(err){results.push({i:'protected-world-save',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
- return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length};
+ return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
 const root=path.resolve(__dirname,'..'),html=fs.readFileSync(path.join(root,'index.html'),'utf8'),editor=fs.readFileSync(path.join(root,'probability-editor.html'),'utf8');
 const cat=JSON.parse(editor.match(/<script id="catalog" type="application\/json">([\s\S]*?)<\/script>/)[1]);
 const bytes=Buffer.from(html,'utf8'),sha=crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');if(cat.sourceSha!==sha)throw Error('Editor source SHA differs');
-const report=runCore(html,editor);console.log(JSON.stringify(report,null,2));if(report.fail.length)process.exitCode=1;
+const stress=process.argv[2]==='--stress'?{diff:Number(process.argv[3]||0),limit:Number(process.argv[4]||160)}:null;if(stress&&(!Number.isInteger(stress.diff)||stress.diff<0||stress.diff>3||!Number.isInteger(stress.limit)||stress.limit<1||stress.limit>2000))throw Error('Invalid stress arguments');
+const report=runCore(html,editor,stress);console.log(JSON.stringify(report,null,2));if(report.fail.length)process.exitCode=1;
