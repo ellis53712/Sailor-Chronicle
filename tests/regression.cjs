@@ -561,6 +561,31 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   const label=skyMotionLabelPoint(900,-5,30);if(label.x!==530||label.y!==10)throw Error('label bounds');
   results.push({i:'retained-sky-motion',title:'관측도 재사용 프레임과 전체 렌더의 궤도 동일성',ok:true})
  }catch(err){results.push({i:'retained-sky-motion',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null;skyMotionPlan=null}
+ try{
+  debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();s.theme='색상';
+  const colors=colorKeywordRows();
+  for(const [ko,en] of colors){
+   const roots=groundedNamingRoots(ko,'색상');
+   if(roots.some(x=>x.reading.includes('산호')))throw Error('translated root leaked '+ko);
+   if(/\\bcoral\\b/i.test(en)&&!roots.some(x=>x.stem.toLowerCase()==='coral'&&x.reading==='코랄'))throw Error('missing Coral pronunciation '+ko)
+  }
+  for(const concept of ['산호 핑크','딥 산호 핑크','코럴 핑크','코랄 핑크','Coral Pink','산호']){
+   const roots=groundedNamingRoots(concept,'색상');
+   if(!roots.some(x=>x.stem.toLowerCase()==='coral'&&x.reading==='코랄'))throw Error('missing root '+concept);
+   for(let i=0;i<12;i++){
+    const body={id:'P-CORAL-'+i,name:'P-CORAL-'+i,concept,theme:'색상',color:'#f88379'},name=westernPlanetName(body,new Set(),concept);
+    if(!name||name.includes('산호'))throw Error('bad generated name '+concept+' '+name)
+   }
+  }
+  const row={name:'산호 핑크',language:'English',word:'Coral Pink',stem:'Coral',reading:'산호',basis:'산호 핑크의 색상명'};
+  if(normalizeNamingRoots([row],[row.name])[0]?.reading!=='코랄')throw Error('AI translation not corrected');
+  if(normalizeNamingRoots([{...row,word:'Pink',stem:'Pink'}],[row.name]).length)throw Error('unrelated translated root accepted');
+  const p=s.planets[0];s.warriors=[];p.name='산호리아';p.concept='산호 핑크';p.color='#f88379';p.namedAt=s.age;
+  s.bodyNameOrigins[p.name]={concept:p.concept,en:'Coralria',motifRoot:{language:'English',word:'Coral Pink',stem:'Coral',reading:'산호',basis:'산호 핑크의 색상명'}};
+  s.sandbox=false;s.debugEllisFixture=false;s.solarEasterEgg=false;migrateGroundedBodyNames();
+  if(p.name.includes('산호')||!s.bodyNameOrigins[p.name]?.motifRoot)throw Error('legacy translated name not corrected '+p.name);
+  results.push({i:'color-root-pronunciation',title:'색상표 독음·AI 산호 번역 차단·기존 미각성 천체명 보정',ok:true})
+ }catch(err){results.push({i:'color-root-pronunciation',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
