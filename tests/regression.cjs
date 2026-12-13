@@ -675,6 +675,27 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   debugFixture(false);debugClearQueues();debugQueenSuccession();
   results.push({i:'crystal-ownership-resonance-contract',title:'크리스탈 실제 소지·공명 소유자·손상 점수·1회 보상·왕위 계승',ok:true})
  }catch(err){results.push({i:'crystal-ownership-resonance-contract',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
+
+ try{
+  debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();s.solarEasterEgg=false;
+  const parent=s.warriors[0];s.crystals=0;s.crystalIdentities={};s.crystalHolders=[];
+  if(nextDynastyMarriageAge()!==Infinity||processDynastyMarriages())throw Error('marriage without crystal');
+  debugEnsureCrystal(parent);const orig=warriorPersonalCrystal(parent),at=nextDynastyMarriageAge();
+  if(!Number.isFinite(at)||at<s.age+20||processDynastyMarriages())throw Error('marriage schedule');
+  s.age=at;parent.supplyLost=true;if(processDynastyMarriages())throw Error('inactive crystal marriage');delete parent.supplyLost;
+  if(!processDynastyMarriages()||processDynastyMarriages()||dynastyFamilies().length!==1)throw Error('duplicate or missing marriage');
+  const f=dynastyFamilies()[0],domain=royalDomain(parent),star=s.stars.find(a=>namedGuardian(a)&&!celestialGuardians(a).length&&royalDomain({bodyId:a.id,body:a.name})?.id===domain.id);
+  if(!star)throw Error('fixture guardian body missing');s.age+=1;
+  const child=makeWarrior(star);if(!child||f.childId!==child.id||child.bodyId===parent.bodyId||!awakeningPending(child))throw Error('child not independent guardian');
+  if(registerDynastyChild(child,star))throw Error('duplicate child');
+  const saved=JSON.parse(JSON.stringify(s));if(!valid(saved)||saved.dynastyFamilies[0].childId!==child.id)throw Error('family save invalid');
+  parent.alive=false;parent.hp=0;updateRoyalCivilizations();
+  if(warriorPersonalCrystal(child))throw Error('unawakened heir inherited');
+  s.age=child.awakenAt;child.awakenedAt=s.age;delete child.awakenAt;updateRoyalCivilizations();
+  const inherited=warriorPersonalCrystal(child);if(!inherited||inherited.id!==orig.id||inherited.originHolderId!==parent.id||inherited.currentOwnerId!==child.id)throw Error('blood succession failed');
+  for(const i of [219,220]){debugStartEvent(DEBUG_EVENTS[i]);if(!s.pending?.title)throw Error('missing dynasty debug '+i)}
+  results.push({i:'dynasty-marriage-succession',title:'크리스탈 소지 제한·혼인·독립 후계자 탄생·각성 후 혈연 계승·디버그',ok:true})
+ }catch(err){results.push({i:'dynasty-marriage-succession',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
