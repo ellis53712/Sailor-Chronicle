@@ -653,6 +653,28 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   if(!extinguishedSeedTick(w,true)||!w.seedIntact||w.extinguishedSeed.status!=='restored'||!w.coldronFreshBirthPending||!Number.isFinite(w.naturalRebirthAt)||w.alive||extinguishedSeedAge(w)!==Infinity)throw Error('valid seed restoration or rebirth schedule changed');
   results.push({i:'seed-restoration-eligibility-contract',title:'콜드론 재생 예약·소멸 시각 복구·이탈/탈취/종료 차단·창생 복구 자격',ok:true})
  }catch(err){results.push({i:'seed-restoration-eligibility-contract',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
+
+ try{
+  debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();s.solarEasterEgg=false;
+  const w=s.warriors[0],other=s.warriors[1];w.alive=true;w.hp=100;w.seedIntact=true;delete w.awakenAt;delete w.supplyLost;delete w.coldronFreshBirthPending;
+  s.crystals=1;s.crystalIdentities={'generic-0':{...crystalIdentity(w),bloomedAt:s.age,bloomMethod:'miracle',resonancePending:{warriorId:w.id,score:0}}};
+  const c=s.crystalIdentities['generic-0'],p=c.resonancePending;const energy=s.crystalEnergy;
+  if(crystalAssignments()[0].holderId||nextCrystalInheritanceAge()!==s.age+500)throw Error('pending crystal active or deadline wrong');
+  p.score=null;if(nextCrystalInheritanceAge()!==s.age+500||p.score!==0||finishColdronCrystalInheritance()||s.crystalEnergy!==energy)throw Error('invalid score restored incorrectly');
+  p.score=NaN;if(finishColdronCrystalInheritance()||p.score!==0)throw Error('NaN score activated');
+  p.warriorId=other.id;p.score=100;
+  if(nextCrystalInheritanceAge()!==Infinity||finishColdronCrystalInheritance()||trainColdronCrystalResonance(other)||s.crystalEnergy!==energy)throw Error('wrong owner obtained resonance');
+  p.warriorId=w.id;p.score=90;
+  for(const flag of ['supplyLost','coldronFreshBirthPending','guardianBodyDestroyed','detached','exiled','saturnInfant']){
+   w[flag]=true;accumulateColdronCrystalResonance(s.age+50);
+   if(nextCrystalInheritanceAge()!==Infinity||trainColdronCrystalResonance(w)||p.score!==90||crystalLivingOwner(w)||royalEligible(w))throw Error('ineligible owner '+flag);
+   delete w[flag]
+  }
+  accumulateColdronCrystalResonance(s.age+25);if(p.score!==95||trainColdronCrystalResonance(w)!==5||c.resonancePending||c.resonance!==100||s.crystalEnergy!==energy+500||crystalAssignments()[0].holderId!==w.id||finishColdronCrystalInheritance())throw Error('normal completion failed or duplicate reward');
+  w.supplyLost=true;if(crystalAssignments()[0].holderId)throw Error('inactive crystal holder');delete w.supplyLost;
+  debugFixture(false);debugClearQueues();debugQueenSuccession();
+  results.push({i:'crystal-ownership-resonance-contract',title:'크리스탈 실제 소지·공명 소유자·손상 점수·1회 보상·왕위 계승',ok:true})
+ }catch(err){results.push({i:'crystal-ownership-resonance-contract',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
