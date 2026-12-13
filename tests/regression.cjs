@@ -738,25 +738,25 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();s.solarEasterEgg=false;
   const w=s.warriors[0],body=s.stars[0];s.stability=100;s.damage=0;s.corruption=0;
   const minimum=cultureMinimum(body);if(minimum[1]!==200)throw Error('symbolism gate');
-  s.cultureAccumulation[body.id]={unconscious:minimum[0],symbolism:0,worshipProgress:200,at:s.age};
-  if(!majorCultureEligible(body))throw Error('collective unconscious gate failed');
+  s.cultureAccumulation[body.id]={unconscious:1000,symbolism:0,worshipProgress:200,at:s.age};
+  if(seedMaturity(body)!==100)throw Error('maturity gate failed');
   const f=guardianFaithRecord(w,royalCivilizationBodies());if(!f)throw Error('worship domain missing');
   f.score=0;f.highest=0;if(guardianSymbolismStacks(w)!==0||guardianFaithCombatMultiplier(w)!==1)throw Error('initial symbolism');
-  f.score=500;if(guardianSymbolismStacks(w)!==5||guardianFaithCombatMultiplier(w)!==1.25||guardianFaithMarkup(w).split('symbolism-light lit').length!==6)throw Error('five lights or power');
-  f.score=1000;if(guardianSymbolismStacks(w)!==10||guardianFaithCombatMultiplier(w)!==1.5||guardianFaithMarkup(w).split('symbolism-light lit').length!==11)throw Error('max or legacy compatibility');
+  f.score=500;if(guardianSymbolismStacks(w)!==5||guardianFaithCombatMultiplier(w)!==1||guardianFaithMarkup(w).split('symbolism-light lit').length!==6)throw Error('five lights or power');
+  f.score=1000;if(guardianSymbolismStacks(w)!==10||guardianFaithCombatMultiplier(w)!==1||guardianFaithMarkup(w).split('symbolism-light lit').length!==11)throw Error('max or legacy compatibility');
   f.score=90;guardianFaithVictory([w]);if(guardianSymbolismStacks(w)!==1)throw Error('victory worship stack');
   const score=f.score;w.alive=false;s.age+=100;guardianFaithTick();if(f.score!==score||guardianFaithCombatMultiplier(w)!==1)throw Error('historical score or inactive power');
   w.alive=true;w.seedStolenBy='test';guardianFaithVictory([w]);if(f.score!==score||guardianFaithCombatMultiplier(w)!==1)throw Error('stolen seed worship');
   if(culturalGuardianBonuses(w).combat!==0||culturalGuardianBonuses(w).resonance!==0)throw Error('double culture bonus');
-  results.push({i:'symbolism-stack-contract',title:'집단무의식 및 상징성 각성·상징성 10스택·점등 및 효율',ok:true})
+  results.push({i:'symbolism-stack-contract',title:'집단무의식 및 상징도 각성·상징도 10스택·점등 및 효율',ok:true})
  }catch(err){results.push({i:'symbolism-stack-contract',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
 
  try{
   debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();s.solarEasterEgg=false;
   const w=s.warriors[0],p=s.planets[0],a=s.stars[0];w.faith={score:500};s.stage=3;s.civ=0;delete s.intelligentLifeAppeared;
   for(const b of s.planets){b.lifeOutcome='life';delete b.intelligenceDevelopment;delete b.civilizationFoundedAt}
-  if(intelligentCultureVisible()||culturalScoreText(a)||culturalScoreText(p)||guardianFaithMarkup(w)||culturalGuardianBonusMarkup(w))throw Error('premature culture display');
-  if(!beginIntelligenceDevelopment(p)||s.civ||!intelligentCultureVisible()||!culturalScoreText(a).includes('집단무의식')||!guardianFaithMarkup(w).includes('상징성 5/10'))throw Error('display did not unlock at intelligent life birth');
+  if(intelligentCultureVisible()||guardianFaithMarkup(w)||culturalGuardianBonusMarkup(w))throw Error('premature culture display');
+  if(!beginIntelligenceDevelopment(p)||s.civ||!intelligentCultureVisible()||!culturalScoreMarkup(a).includes('상징도')||!guardianFaithMarkup(w).includes('상징도 5/10'))throw Error('display did not unlock at intelligent life birth');
   const before=JSON.stringify(s.cultureAccumulation);culturalScoreText(a);guardianFaithMarkup(w);if(before!==JSON.stringify(s.cultureAccumulation))throw Error('display changed accumulated values');
   delete p.intelligenceDevelopment;p.lifeOutcome='extinct';if(!intelligentCultureVisible())throw Error('historical unlock lost');
   delete s.intelligentLifeAppeared;s.stage=4;s.civ=1;if(!intelligentCultureVisible())throw Error('legacy civilization hidden');
@@ -768,30 +768,30 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   const a=s.stars[0],p=s.planets[0];s.warriors=[];s.stage=3;s.civ=0;delete s.intelligentLifeAppeared;
   for(const b of s.planets){b.lifeOutcome='life';delete b.intelligenceDevelopment;delete b.civilizationFoundedAt}
   s.cultureAccumulation[a.id]={unconscious:0,symbolism:123,at:s.age};
-  accumulateCulture(s.age+100);if(s.cultureAccumulation[a.id].unconscious||celestialSymbolismMarkup(a))throw Error('pre-intelligence culture');
+  accumulateCulture(s.age+100);if(s.cultureAccumulation[a.id].unconscious||!celestialSymbolismMarkup(a).includes('상징도 0/10'))throw Error('pre-intelligence culture');
   s.age+=100;beginIntelligenceDevelopment(p);
   const v=s.cultureAccumulation[a.id],rate=cultureRates(a).unconscious;
   if(cultureAccumulationFactor()!==.1||!Number.isFinite(rate)||rate<=0)throw Error('early rate unavailable');
   accumulateCulture(s.age+1000);s.age+=1000;
   if(Math.abs(v.unconscious-rate*100)>1e-7||Math.abs(v.worshipProgress-rate*20)>1e-7||v.symbolism!==123)throw Error('slow accumulation or legacy value');
-  if(!culturalScoreMarkup(a).includes('상징성 0/10')||!planetCultureMarkup(p).includes('symbolism-light'))throw Error('celestial indicators absent');
+  if(!culturalScoreMarkup(a).includes('상징도 0/10')||!planetCultureMarkup(p).includes('symbolism-light'))throw Error('celestial indicators absent');
   const before=v.unconscious,previous=v.worshipProgress;accumulateCulture(s.age);if(v.unconscious!==before||v.worshipProgress!==previous)throw Error('double accumulation');
   s.civ=1;s.stage=4;p.lifeOutcome='civilization';
   const fullRate=cultureRates(a).unconscious;accumulateCulture(s.age+1000);s.age+=1000;
   if(Math.abs(v.unconscious-before-fullRate*1000)>1e-7)throw Error('civilization rate');
   s.stage=5;s.civ=2;v.worshipProgress=350;const w=makeWarrior(a);
-  if(!w||guardianSymbolismStacks(w)!==3||!culturalScoreMarkup(a).includes('상징성 3/10'))throw Error('birth transfer or shared display');
+  if(!w||guardianSymbolismStacks(w)!==3||!culturalScoreMarkup(a).includes('상징도 3/10'))throw Error('birth transfer or shared display');
   const old=v.worshipProgress;accumulateCulture(s.age+1000);if(v.worshipProgress!==old)throw Error('duplicate celestial worship after birth');
   s.age+=1000;s.civ=0;p.lifeOutcome='extinct';delete p.intelligenceDevelopment;const prior=v.unconscious;accumulateCulture(s.age+1000);if(v.unconscious!==prior)throw Error('no living intelligent observer');
-  results.push({i:'early-culture-and-celestial-symbolism',title:'문명 이전 10% 축적·천체 표시등·출생 시 상징성 이전·중복 방지',ok:true})
+  results.push({i:'early-culture-and-celestial-symbolism',title:'문명 이전 10% 축적·천체 표시등·출생 시 상징도 이전·중복 방지',ok:true})
  }catch(err){results.push({i:'early-culture-and-celestial-symbolism',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
 
  try{
   for(let n=0;n<=10;n++){
    const html=symbolismLightsMarkup(n),visible=html.replace(/<[^>]*>/g,'');
-   if(visible!=='상징성'||!html.includes('aria-label="상징성 '+n+'/10"')||(html.match(/class="symbolism-light(?: lit)?"/g)||[]).length!==10||(html.match(/class="symbolism-light lit"/g)||[]).length!==n)throw Error('symbolism display '+n)
+   if(visible!=='상징도'||!html.includes('aria-label="상징도 '+n+'/10"')||(html.match(/class="symbolism-light(?: lit)?"/g)||[]).length!==10||(html.match(/class="symbolism-light lit"/g)||[]).length!==n)throw Error('symbolism display '+n)
   }
-  results.push({i:'symbolism-lights-only',title:'상징성 0~10 표시등만 표시 및 접근성 유지',ok:true})
+  results.push({i:'symbolism-lights-only',title:'상징도 0~10 표시등만 표시 및 접근성 유지',ok:true})
  }catch(err){results.push({i:'symbolism-lights-only',error:String(err.message)})}
 
  try{
@@ -807,7 +807,7 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
    if(html!==civilizationStageIcons(stage,'test-body'))throw Error('unstable markup')
   }
   const first=planetCultureMarkup(b),second=planetCultureMarkup(b2);
-  if(!first.includes('집단무의식')||!first.includes('symbolism-light')||!first.includes('문명 단계')||!first.includes('퀸')||first.includes('문명 번영도')||!first.includes('</small><div class="muted royal-domain">'))throw Error('first civilization layout');
+  if(!first.includes('상징도')||!first.includes('symbolism-light')||!first.includes('문명 단계')||!first.includes('퀸')||first.includes('문명 번영도')||!first.includes('</small><div class="muted royal-domain">'))throw Error('first civilization layout');
   if(!second.includes('문명 단계')||second.includes('문명 번영도')||!second.includes('</small><div class="muted royal-domain">')||second.includes('id="civ-help-'+encodeURIComponent(b.id)+'-0"'))throw Error('second civilization layout');
   if(royalDomainMarkup(s.stars[0]))throw Error('icons on non-civilized body');
   const high=civilizationProsperityMultiplier();s.royalDomains[b.id].prosperity=0;if(!(civilizationProsperityMultiplier()<high))throw Error('prosperity effect lost');
@@ -821,18 +821,16 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   const legacy={warriors:[{faith:{score:95,highest:95}},{faith:{score:23}}],cultureAccumulation:{a:{worshipProgress:19}},checkpoints:[{state:{warriors:[{faith:{score:50}}]}}]};
   migrateSymbolismScale(legacy);migrateSymbolismScale(legacy);
   if(legacy.warriors[0].faith.score!==1000||legacy.warriors[1].faith.score!==230||legacy.cultureAccumulation.a.worshipProgress!==190||legacy.checkpoints[0].state.warriors[0].faith.score!==500)throw Error('save migration');
-  const a=s.stars[0],m=cultureMinimum(a),v=s.cultureAccumulation[a.id]={unconscious:m[0],symbolism:1000,worshipProgress:199,at:s.age};
-  if(majorCultureEligible(a))throw Error('premature awakening');
-  if(!Number.isFinite(nextCultureAge()))throw Error('symbolism wake schedule');
-  v.worshipProgress=200;if(!majorCultureEligible(a))throw Error('200 gate');
-  v.unconscious=m[0]-1;if(majorCultureEligible(a))throw Error('unconscious gate');
+  const a=s.stars[0],v=s.cultureAccumulation[a.id]={unconscious:999,symbolism:1000,worshipProgress:199,at:s.age};
+  if(seedMaturity(a)>=100)throw Error('premature maturity');
+  v.unconscious=1000;if(seedMaturity(a)!==100)throw Error('100% maturity');
   const w=s.warriors[0],p=s.planets[0];s.stage=4;s.civ=1;s.stability=100;s.damage=0;s.corruption=0;
   delete w.queenLife;delete w.royalRank;delete w.royalSince;delete s.royalDomains[p.id];debugEnsureCrystal(w);
   const f=guardianFaithRecord(w,royalCivilizationBodies());if(!f)throw Error('primitive royal domain');
   f.score=1000;f.highest=100;updateRoyalCivilizations();
   if(w.royalRank!=='퀸'||s.royalDomains[p.id]?.kingdom?.status!=='존속')throw Error('primitive kingdom');
   s.civ=0;updateRoyalCivilizations();if(s.royalDomains[p.id]?.kingdom?.status!=='멸망')throw Error('no civilization kingdom');
-  results.push({i:'symbolism-1000-early-kingdom',title:'상징성 100점 단위·200점 각성·구세이브 환산·원시 문명 건국',ok:true})
+  results.push({i:'symbolism-1000-early-kingdom',title:'상징도 100점 단위·200점 각성·구세이브 환산·원시 문명 건국',ok:true})
  }catch(err){results.push({i:'symbolism-1000-early-kingdom',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
 
  const savedWorship={...SC_EDITOR_PREFS.values};
@@ -842,18 +840,18 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   delete SC_EDITOR_PREFS.values[prefix+'WorshipMin'];delete SC_EDITOR_PREFS.values[prefix+'WorshipBaseRate'];
   SC_EDITOR_PREFS.values[prefix+'SymbolismMin']=999;SC_EDITOR_PREFS.values[prefix+'SymbolismBaseRate']=999;
   if(cultureMinimum(body)[1]!==200)throw Error('legacy minimum leaked');
-  const rate=cultureRates(body);if(Math.abs(cultureWorshipRate(body,rate)-rate.unconscious*.2)>1e-12)throw Error('default worship rate');
+  const rate=cultureRates(body);if(Math.abs(cultureWorshipRate(body,rate)-rate.unconscious*.2*symbolismCivilizationFactor())>1e-12)throw Error('default worship rate');
   SC_EDITOR_PREFS.values[prefix+'WorshipMin']=350;
   if(cultureMinimum(body)[1]!==350)throw Error('custom worship threshold');
-  s.cultureAccumulation[body.id]={unconscious:cultureMinimum(body)[0],symbolism:0,worshipProgress:349,at:s.age};
-  if(majorCultureEligible(body))throw Error('below custom threshold');
-  s.cultureAccumulation[body.id].worshipProgress=350;
-  if(!majorCultureEligible(body))throw Error('custom threshold not applied');
+  s.cultureAccumulation[body.id]={unconscious:999,symbolism:0,worshipProgress:349,at:s.age};
+  if(majorCultureEligible(body))throw Error('below maturity');
+  s.cultureAccumulation[body.id].unconscious=1000;
+  if(!majorCultureEligible(body))throw Error('obsolete threshold blocked maturity');
   SC_EDITOR_PREFS.values[prefix+'WorshipBaseRate']=40;SC_EDITOR_PREFS.values[prefix+'WorshipBaseYears']=100;
-  const direct=cultureRates(body);if(Math.abs(cultureWorshipRate(body,direct)-direct.worshipBase*.4)>1e-12)throw Error('custom worship speed');
+  const direct=cultureRates(body);if(Math.abs(cultureWorshipRate(body,direct)-direct.worshipBase*.4*symbolismCivilizationFactor())>1e-12)throw Error('custom worship speed');
   SC_EDITOR_PREFS.values[prefix+'UnconsciousBaseRate']=900;
   if(Math.abs(cultureWorshipRate(body,cultureRates(body))-cultureWorshipRate(body,direct))>1e-12)throw Error('custom worship speed not independent');
-  results.push({i:'editor-worship-sync',title:'상징성 편집기 기준·속도·이전 값 호환',ok:true})
+  results.push({i:'editor-worship-sync',title:'상징도 편집기 기준·속도·이전 값 호환',ok:true})
  }catch(err){results.push({i:'editor-worship-sync',error:String(err.message)})}finally{SC_EDITOR_PREFS.values=savedWorship;debugSession={state:null};debugBuilding=false;running=false;job=null}
 
  const savedEarly={...SC_EDITOR_PREFS.values};
@@ -867,16 +865,16 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   if(!earlyCultureAwakeningEnabled()||!namedGuardian(body))throw Error('early gate');
   SC_EDITOR_PREFS.values[prefix+'WorshipBaseRate']=100;SC_EDITOR_PREFS.values[prefix+'WorshipBaseYears']=100;
   SC_EDITOR_PREFS.values[prefix+'WorshipMin']=200;
-  const rate=cultureRates(body),v=s.cultureAccumulation[body.id]={unconscious:cultureMinimum(body)[0],symbolism:0,worshipProgress:150,at:s.age};
-  const years=50/(cultureWorshipRate(body,rate)*.1);
-  if(Math.abs(cultureYearsToThreshold(body,v)-years)>1e-8||!Number.isFinite(nextEarlyCultureReviewAge()))throw Error('custom rate schedule');
+  const rate=cultureRates(body),v=s.cultureAccumulation[body.id]={unconscious:950,symbolism:0,worshipProgress:150,at:s.age};
+  const years=50/(rate.unconscious*.1);
+  if(!Number.isFinite(nextEarlyCultureReviewAge()))throw Error('custom rate schedule');
   if(majorCultureEligible(body))throw Error('before threshold');
   accumulateCulture(s.age+Math.ceil(years));s.age+=Math.ceil(years);
   if(!majorCultureEligible(body))throw Error('natural progress');
   if(!celestialSymbolismMarkup(body).includes('data-symbolism-tip'))throw Error('missing points tooltip');
   debugClearQueues();s.constellationBirthChecked=true;v.unconscious=1000;
   if(!earlyCulturalAwakening()||!s.warriors.some(w=>!w.artificial)||s.civ!==0)throw Error('no early birth');
-  results.push({i:'intelligent-life-awakening',title:'문명 이전 실제 축적·사용자 속도 예약·자연 각성·상징성 툴팁',ok:true})
+  results.push({i:'intelligent-life-awakening',title:'문명 이전 실제 축적·사용자 속도 예약·자연 각성·상징도 툴팁',ok:true})
  }catch(err){results.push({i:'intelligent-life-awakening',error:String(err.message)})}finally{SC_EDITOR_PREFS.values=savedEarly;debugSession={state:null};debugBuilding=false;running=false;job=null}
 
  const savedEarlyWeights={...SC_LOCAL_PROB_VALUES};
@@ -914,15 +912,27 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   const body=s.stars[0],planet=s.planets[0],prefix='culture'+cultureType(body);
   beginIntelligenceDevelopment(planet);debugClearQueues();s.constellationBirthChecked=true;
   SC_EDITOR_PREFS.values[prefix+'UnconsciousMin']=100;SC_EDITOR_PREFS.values[prefix+'WorshipMin']=200;
-  if(cultureAwakeningChance(100)!==.5||cultureAwakeningChance(550)!==.75||cultureAwakeningChance(1000)!==1||cultureAwakeningChance(5000)!==1)throw Error('probability curve');
-  const target=cultureAwakeningTarget(body);if(target<100||target>1000||target!==cultureAwakeningTarget(body))throw Error('stable percentile');
-  const v=s.cultureAccumulation[body.id]={unconscious:1000,symbolism:0,worshipProgress:199,at:s.age};
-  if(cultureNaturalReady(body))throw Error('symbolism gate bypassed');
-  v.worshipProgress=200;
+  const v=s.cultureAccumulation[body.id]={unconscious:999,symbolism:0,worshipProgress:0,at:s.age};
+  if(cultureNaturalReady(body)||seedMaturity(body)!==99.9||!culturalScoreMarkup(body).includes('seed-maturity-track'))throw Error('maturity gauge before awakening');
+  v.unconscious=1000;
   if(!cultureNaturalReady(body)||!Number.isFinite(nextNaturalCultureReviewAge()))throw Error('guaranteed review missing');
-  if(!cultureNaturalAttempt(body,new Set())||!s.warriors.some(w=>w.bodyId===body.id))throw Error('guaranteed birth blocked');
-  results.push({i:'culture-cumulative-awakening',title:'집단무의식 100점 50%, 550점 75%, 1000점 확정·상징성 조건·문명 이전 탄생',ok:true})
+  if(symbolBirthPromotion(1000,0)!==1||symbolBirthPromotion(1000,.05)!==2||symbolBirthPromotion(1000,.99)!==5||symbolBirthPromotion(0,.99)!==0||symbolBirthGrade(7,1000,.99)!==8)throw Error('birth grade probability or cap');
+  if(!cultureNaturalAttempt(body,new Set()))throw Error('guaranteed awakening blocked');
+  const w=s.warriors.find(w=>w.bodyId===body.id);if(!w||awakeningPending(w)||culturalScoreMarkup(body).includes('seed-maturity-track')||!culturalScoreMarkup(body).includes('상징도'))throw Error('gauge not hidden after awakening');
+  w.alive=false;w.diedAt=s.age;w.naturalRebirthAt=s.age+100;w.rebirthTimingVersion=2;s.age+=50;
+  if(celestialMaturity(body)!==50||!culturalScoreMarkup(body).includes('seed-maturity-track'))throw Error('death gauge');
+  const g=w.birthGrade;w.g=Math.min(17,g+3);w.faith={score:1000};inheritRebirthMemory(w);if(w.g!==g||w.birthGrade!==g)throw Error('rebirth grade rerolled');
+  results.push({i:'culture-cumulative-awakening',title:'숙성도 100% 확정 각성·한 줄 표시·사망 후 게이지·등급 고정',ok:true})
  }catch(err){results.push({i:'culture-cumulative-awakening',error:String(err.message)})}finally{SC_EDITOR_PREFS.values=savedNaturalCurve;debugSession={state:null};debugBuilding=false;running=false;job=null}
+ try{
+  debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();s.solarEasterEgg=false;
+  const expected=[1,1,1,.4,.2,.1,.06,.04];
+  for(let i=4;i<=11;i++)if(symbolismCivilizationFactor(i)!==expected[i-4])throw Error('secularization stage '+i);
+  const body=s.stars[0];s.stage=6;const rate={unconscious:10,worshipBase:1};const before=cultureWorshipRate(body,rate);s.stage=7;
+  if(Math.abs(cultureWorshipRate(body,rate)-before*.4)>1e-10)throw Error('natural symbolism slowdown');
+  s.solarEasterEgg=true;if(symbolismCivilizationFactor(11)!==1)throw Error('solar exception');
+  results.push({i:'symbolism-secularization',title:'근대 이후 상징도 축적 감소 및 태양계 예외',ok:true})
+ }catch(err){results.push({i:'symbolism-secularization',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
