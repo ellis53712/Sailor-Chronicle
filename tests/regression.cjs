@@ -586,6 +586,27 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   if(p.name.includes('산호')||!s.bodyNameOrigins[p.name]?.motifRoot)throw Error('legacy translated name not corrected '+p.name);
   results.push({i:'color-root-pronunciation',title:'색상표 독음·AI 산호 번역 차단·기존 미각성 천체명 보정',ok:true})
  }catch(err){results.push({i:'color-root-pronunciation',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
+ try{
+  debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();s.solarEasterEgg=false;
+  const [a,b]=s.planets,[wa,wb]=s.warriors;
+  a.name=b.name;wa.body=wb.body=b.name;a.kind=b.kind='생명 후보';a.lifeOutcome=b.lifeOutcome='civilization';
+  const bodies=[a,b],nations=bodies.map(body=>({id:body.id,body}));
+  if(royalDomain(wb,bodies)!==b||localWarriorHome(wb,nations)?.body!==b)throw Error('same-name wrong royal or local domain');
+  if(royalDomain({...wb,bodyId:'missing'},bodies)!==null||localWarriorHome({...wb,bodyId:'missing'},nations)!==null)throw Error('missing ID fell back to name');
+  const star=s.stars[0];star.name=b.name;
+  if(crystalGuardianPriority(wb)!==2)throw Error('planet guardian got star priority');
+  if(crystalGuardianPriority({...wb,bodyId:star.id})!==3)throw Error('star guardian priority lost');
+  star.name='고유 항성';const legacy={...wb,bodyId:undefined,body:star.name};
+  if(crystalGuardianPriority(legacy)!==3)throw Error('legacy name-only lookup failed');
+  const status=w=>JSON.stringify([w.alive,w.seedIntact,w.seedStolenBy,w.supplyLost,w.detached,w.exiled,w.guardianBodyDestroyed,w.bodyId,w.hp]);
+  const before=status(wb);affectGuardians(a,'eject');
+  if(!wa.detached||!wa.exiled||status(wb)!==before)throw Error('ejection touched different guardian '+JSON.stringify({wa:wa.detached,before,after:status(wb)}));
+  delete wa.detached;delete wa.exiled;
+  affectGuardians(a,'impact');
+  if(wa.alive||!wa.guardianBodyDestroyed||!wb.alive||wb.guardianBodyDestroyed||wb.seedIntact===false)throw Error('destruction touched different guardian');
+  if(sharedSeedBody(wb)!==b)throw Error('surviving guardian lost identity');
+  results.push({i:'guardian-identity-contract',title:'동명이천체·왕국·지역 소속·크리스탈 우선순위·이탈과 파괴 분리',ok:true})
+ }catch(err){results.push({i:'guardian-identity-contract',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
