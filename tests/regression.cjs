@@ -789,14 +789,16 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
 
  try{
   debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();s.solarEasterEgg=false;
-  const b=royalCivilizationBodies()[0],w=s.warriors[0];
-  if(!b||!w)throw Error('missing fixture');
-  s.royalDomains=s.royalDomains||{};s.royalDomains[b.id]={prosperity:90,rulerId:w.id,rank:'퀸'};
-  const d=royalDomainParts(b);if(!d||!d.prosperity.includes('90/100')||!d.governance.length)throw Error('domain fixture');
-  const markup=planetCultureMarkup(b)+royalDomainMarkup(b);if(markup.includes('문명 번영도')||!markup.includes('퀸'))throw Error('prosperity display or governance');
+  const b=royalCivilizationBodies()[0],w=s.warriors[0];if(!b||!w)throw Error('missing fixture');
+  const b2={...b,id:'test-second-civilization',name:'제2 문명',lifeOutcome:'civilization'};s.planets.push(b2);
+  s.royalDomains=s.royalDomains||{};s.royalDomains[b.id]={prosperity:90,rulerId:w.id,rank:'퀸'};s.royalDomains[b2.id]={prosperity:42};
+  const first=planetCultureMarkup(b),second=planetCultureMarkup(b2);
+  if(!first.includes('집단무의식')||!first.includes('symbolism-light')||!first.includes('문명 번영도 90/100')||!first.includes('퀸')||first.indexOf('문명 번영도')<first.indexOf('symbolism-light')||!first.includes('</small><div class="muted royal-domain">'))throw Error('first civilization layout');
+  if(!second.includes('문명 번영도 42/100')||second.includes('90/100')||!second.includes('</small><div class="muted royal-domain">'))throw Error('second civilization layout');
+  if(royalDomainMarkup(s.stars[0]))throw Error('prosperity on non-civilized body');
   const high=civilizationProsperityMultiplier();s.royalDomains[b.id].prosperity=0;if(!(civilizationProsperityMultiplier()<high))throw Error('prosperity effect lost');
-  results.push({i:'prosperity-display-hidden',title:'천체 목록 번영도 숨김 및 통치·에너지 효과 유지',ok:true})
- }catch(err){results.push({i:'prosperity-display-hidden',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
+  results.push({i:'prosperity-display-below-culture',title:'복수 문명의 개별 번영도 및 문화 지표 아래 표시',ok:true})
+ }catch(err){results.push({i:'prosperity-display-below-culture',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
