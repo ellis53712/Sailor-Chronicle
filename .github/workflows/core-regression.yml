@@ -4,12 +4,18 @@ on:
     paths:
       - 'index.html'
       - 'probability-editor.html'
+      - 'public-settings.json'
+      - 'public-game-settings.js'
+      - 'public-editor-settings.js'
       - 'tests/**'
       - '.github/workflows/core-regression.yml'
   pull_request:
     paths:
       - 'index.html'
       - 'probability-editor.html'
+      - 'public-settings.json'
+      - 'public-game-settings.js'
+      - 'public-editor-settings.js'
       - 'tests/**'
       - '.github/workflows/core-regression.yml'
   workflow_dispatch:

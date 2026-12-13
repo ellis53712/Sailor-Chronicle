@@ -75,7 +75,30 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),
   assert.equal(requested,1,'duplicate AI requests');
   console.log('Real browser: AI cancellation preserves existing saves and restores controls');
  }finally{releaseAI()}
-
+ // Reload both modes from real storage; the non-active slot must not be rewritten.
+ const savedBeforeReload=await slots();
+ await page.reload();await page.waitForFunction(()=>typeof document.getElementById('sandboxNew')?.onclick==='function'&&!document.querySelector('main').inert&&document.getElementById('sandboxModeLabel').textContent==='일반 모드');
+ await click('pause');
+ const normalReloaded=await slots();assert.equal(JSON.parse(normalReloaded[0]).seed,JSON.parse(savedBeforeReload[0]).seed);assert.equal(normalReloaded[1],savedBeforeReload[1]);
+ await click('sandboxLoad');assert.equal(await page.locator('#sandboxModeLabel').innerText(),'샌드박스 모드');
+ const sandboxBeforeReload=await slots();
+ await page.reload();await page.waitForFunction(()=>typeof document.getElementById('sandboxNew')?.onclick==='function'&&!document.querySelector('main').inert&&document.getElementById('sandboxModeLabel').textContent==='샌드박스 모드');
+ const sandboxReloaded=await slots();assert.equal(JSON.parse(sandboxReloaded[1]).seed,JSON.parse(sandboxBeforeReload[1]).seed);assert.equal(sandboxReloaded[0],sandboxBeforeReload[0]);
+ console.log('Real browser: both save slots reload independently');
+ // A fresh isolated editor context cannot publish real settings. Verify the previous release draft migrates.
+ const editorPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ try{
+  await editorPage.route('https://**/*',route=>route.abort());
+  await editorPage.addInitScript(({sha,id})=>{localStorage.setItem('sc-probability-editor:'+sha,JSON.stringify({[id]:8}))},{sha:'fd69b478cd0e91d15c3ff3267ff019acf69b8ab6',id:'L338C257'});
+  await editorPage.goto('http://127.0.0.1:'+server.address().port+'/probability-editor.html');
+  await editorPage.waitForFunction(()=>document.getElementById('syncStatus')?.textContent.includes('게임과 편집기 동기화 확인 완료'));
+  await editorPage.evaluate(()=>{const input=document.getElementById('search');input.value='전투 타입 출현 가중치';input.dispatchEvent(new Event('input',{bubbles:true}))});
+  const draft=editorPage.locator('#items input[aria-label="전투 타입 출현 가중치 · TYPE-F"]');assert.equal(await draft.inputValue(),'8');
+  await editorPage.evaluate(()=>document.getElementById('applyGame').click());
+  await editorPage.waitForFunction(()=>JSON.parse(localStorage.getItem('sc-probability-runtime-v1')||'{}').values?.L281C51===8);
+  assert.match(await editorPage.locator('#scPublishStatus').innerText(),/기기에만 적용됨/);
+  console.log('Real browser: editor source check, previous draft and local override verified');
+ }finally{await editorPage.close()}
 
  }finally{if(browser)await browser.close();await new Promise(r=>server.close(r))}
 })().catch(e=>{console.error(e);process.exitCode=1});
