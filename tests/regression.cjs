@@ -778,6 +778,14 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   s.age+=1000;s.civ=0;p.lifeOutcome='extinct';delete p.intelligenceDevelopment;const prior=v.unconscious;accumulateCulture(s.age+1000);if(v.unconscious!==prior)throw Error('no living intelligent observer');
   results.push({i:'early-culture-and-celestial-symbolism',title:'문명 이전 10% 축적·천체 표시등·출생 시 상징성 이전·중복 방지',ok:true})
  }catch(err){results.push({i:'early-culture-and-celestial-symbolism',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
+
+ try{
+  for(let n=0;n<=10;n++){
+   const html=symbolismLightsMarkup(n),visible=html.replace(/<[^>]*>/g,'');
+   if(visible!=='상징성'||!html.includes('aria-label="상징성 '+n+'/10"')||(html.match(/class="symbolism-light(?: lit)?"/g)||[]).length!==10||(html.match(/class="symbolism-light lit"/g)||[]).length!==n)throw Error('symbolism display '+n)
+  }
+  results.push({i:'symbolism-lights-only',title:'상징성 0~10 표시등만 표시 및 접근성 유지',ok:true})
+ }catch(err){results.push({i:'symbolism-lights-only',error:String(err.message)})}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
