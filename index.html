@@ -241,6 +241,12 @@ function scPopupMakeTemplate(text,names=[]){
  }
  return {text:out,values}
 }
+function scPopupDisplayTemplate(original,value,sample){
+ if(original===value)return sample.text;
+ const entries=Object.entries(sample.values),used=new Set();let out='',pos=0;
+ while(pos<value.length){const found=entries.filter(([token,v])=>!used.has(token)&&value.startsWith(v,pos)).sort((a,b)=>b[1].length-a[1].length)[0];if(found){used.add(found[0]);out+=found[0];pos+=found[1].length}else out+=value[pos++]}
+ return out
+}
 function scPopupTemplateValid(from,to){
  if(typeof from!=='string'||typeof to!=='string'||!from.trim()||from.length>1000||to.length>1000)return false;
  const tokens=[...from.matchAll(scPopupTokenRegex())].map(m=>m[0]),used=[...to.matchAll(scPopupTokenRegex())].map(m=>m[0]);

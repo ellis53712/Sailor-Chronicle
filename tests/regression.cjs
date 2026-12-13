@@ -961,6 +961,11 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
  if(scPopupTemplates([{target:'body',from:'{이름1} 사망',to:'{수치9}'}]).length)throw Error('unknown placeholder accepted');
  results.push({i:'popup-semantic-template',title:'팝업 사건 식별 및 실제 이름·수치 치환',ok:true})
  }catch(err){results.push({i:'popup-semantic-template',error:String(err.message)})}
+ try{
+ const sample=scPopupMakeTemplate('세일러 엘리스 1세',['세일러 엘리스']);
+ if(scPopupDisplayTemplate('세일러 엘리스 1세','세일러 엘리스 1세',sample)!=='{이름1} {수치2}세'||scPopupDisplayTemplate('세일러 엘리스 1세','세일러 엘리스 1세입니다',sample)!=='{이름1} {수치2}세입니다')throw Error('display placeholder collision');
+ results.push({i:'popup-template-display',title:'숫자와 이름 변수 중복 치환 방지',ok:true})
+ }catch(err){results.push({i:'popup-template-display',error:String(err.message)})}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
