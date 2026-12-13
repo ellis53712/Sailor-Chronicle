@@ -743,6 +743,18 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   if(culturalGuardianBonuses(w).combat!==0||culturalGuardianBonuses(w).resonance!==0)throw Error('double culture bonus');
   results.push({i:'symbolism-stack-contract',title:'집단무의식 단독 각성·상징성 10스택·신앙 통합·점등 및 효율',ok:true})
  }catch(err){results.push({i:'symbolism-stack-contract',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
+
+ try{
+  debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();s.solarEasterEgg=false;
+  const w=s.warriors[0],p=s.planets[0],a=s.stars[0];w.faith={score:50};s.stage=3;s.civ=0;delete s.intelligentLifeAppeared;
+  for(const b of s.planets){b.lifeOutcome='life';delete b.intelligenceDevelopment;delete b.civilizationFoundedAt}
+  if(intelligentCultureVisible()||culturalScoreText(a)||culturalScoreText(p)||guardianFaithMarkup(w)||culturalGuardianBonusMarkup(w))throw Error('premature culture display');
+  if(!beginIntelligenceDevelopment(p)||s.civ||!intelligentCultureVisible()||!culturalScoreText(a).includes('집단무의식')||!guardianFaithMarkup(w).includes('상징성 5/10'))throw Error('display did not unlock at intelligent life birth');
+  const before=JSON.stringify(s.cultureAccumulation);culturalScoreText(a);guardianFaithMarkup(w);if(before!==JSON.stringify(s.cultureAccumulation))throw Error('display changed accumulated values');
+  delete p.intelligenceDevelopment;p.lifeOutcome='extinct';if(!intelligentCultureVisible())throw Error('historical unlock lost');
+  delete s.intelligentLifeAppeared;s.stage=4;s.civ=1;if(!intelligentCultureVisible())throw Error('legacy civilization hidden');
+  results.push({i:'intelligent-culture-display',title:'지적 생명체 탄생 전 문화 지표 숨김 및 탄생 직후 표시',ok:true})
+ }catch(err){results.push({i:'intelligent-culture-display',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
