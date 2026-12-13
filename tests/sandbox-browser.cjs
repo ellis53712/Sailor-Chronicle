@@ -49,11 +49,32 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),
   await page.evaluate(q=>{const select=document.getElementById('graphicsQuality');select.value=q;select.dispatchEvent(new Event('change',{bubbles:true}))},quality);
   await page.locator('#sky').scrollIntoViewIfNeeded();
   const moved=page.evaluate(()=>new Promise(resolve=>{
-   const sky=document.getElementById('sky'),timer=setTimeout(()=>{observer.disconnect();resolve(false)},4500);
-   const observer=new MutationObserver(records=>{if(records.some(r=>r.type==='attributes'&&r.attributeName==='transform'&&r.target.hasAttribute('data-sky-motion')&&sky.contains(r.target))){clearTimeout(timer);observer.disconnect();resolve(true)}});
+   const sky=document.getElementById('sky');let frames=0,checked=0;
+   const finish=result=>{clearTimeout(timer);observer.disconnect();resolve(result)};
+   const timer=setTimeout(()=>finish({ok:false,error:'animation timeout',frames,checked}),4500);
+   const point=(node,x,y)=>new DOMPoint(x,y).matrixTransform(sky.getScreenCTM().inverse().multiply(node.getScreenCTM()));
+   const observer=new MutationObserver(records=>{
+    if(!records.some(r=>r.type==='attributes'&&r.attributeName==='transform'&&r.target.hasAttribute('data-sky-motion')&&sky.contains(r.target)))return;
+    try{
+     const labels=[...sky.querySelectorAll('[data-sky-label]')],bodies=[...sky.querySelectorAll('[data-sky-motion]:not([data-sky-label])')];
+     if(labels.length<2)return;
+     for(const label of labels){
+      const id=label.getAttribute('data-sky-body'),body=bodies.find(n=>n.getAttribute('data-sky-body')===id),text=label.querySelector('text'),shape=body?.firstElementChild;
+      if(!shape||!text)throw Error('missing body or name '+id);
+      const center=point(shape,Number(shape.getAttribute('cx')||0),Number(shape.getAttribute('cy')||0));
+      const name=point(text,Number(text.getAttribute('x')),Number(text.getAttribute('y')));
+      const half=Math.min(270,Math.max(14,[...text.textContent].reduce((n,ch)=>n+(/[\u0000-\u007f]/.test(ch)?2.8:4.8),0)+3));
+      const radius=shape.tagName.toLowerCase()==='circle'?Number(shape.getAttribute('r')):Math.hypot(shape.transform.baseVal.consolidate().matrix.a,shape.transform.baseVal.consolidate().matrix.b);
+      const x=Math.max(half,Math.min(560-half,center.x)),y=Math.max(10,Math.min(305,center.y+radius+10));
+      if(Math.abs(name.x-x)>.05||Math.abs(name.y-y)>.05)throw Error('label detached '+id+' '+JSON.stringify({center,name,x,y}));
+      checked++
+     }
+     if(++frames>=3)finish({ok:true,frames,checked})
+    }catch(e){finish({ok:false,error:String(e),frames,checked})}
+   });
    observer.observe(sky,{attributes:true,subtree:true,attributeFilter:['transform']});document.getElementById('play').click()
   }));
-  assert.equal(await moved,true,'retained animation missing: '+quality);
+  const result=await moved;assert.equal(result.ok,true,quality+' '+JSON.stringify(result));
   await click('pause')
  }
  console.log('Real browser: high/simple sky animation updates existing SVG nodes');
