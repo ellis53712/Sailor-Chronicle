@@ -827,6 +827,27 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   s.civ=0;updateRoyalCivilizations();if(s.royalDomains[p.id]?.kingdom?.status!=='멸망')throw Error('no civilization kingdom');
   results.push({i:'symbolism-1000-early-kingdom',title:'상징성 100점 단위·200점 각성·구세이브 환산·원시 문명 건국',ok:true})
  }catch(err){results.push({i:'symbolism-1000-early-kingdom',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
+
+ const savedWorship={...SC_EDITOR_PREFS.values};
+ try{
+  debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();s.solarEasterEgg=false;s.warriors=[];
+  const body=s.stars.find(b=>b.formed&&!b.lost&&bodyObserved(b)),prefix='culture'+cultureType(body);
+  delete SC_EDITOR_PREFS.values[prefix+'WorshipMin'];delete SC_EDITOR_PREFS.values[prefix+'WorshipBaseRate'];
+  SC_EDITOR_PREFS.values[prefix+'SymbolismMin']=999;SC_EDITOR_PREFS.values[prefix+'SymbolismBaseRate']=999;
+  if(cultureMinimum(body)[1]!==200)throw Error('legacy minimum leaked');
+  const rate=cultureRates(body);if(Math.abs(cultureWorshipRate(body,rate)-rate.unconscious*.2)>1e-12)throw Error('default worship rate');
+  SC_EDITOR_PREFS.values[prefix+'WorshipMin']=350;
+  if(cultureMinimum(body)[1]!==350)throw Error('custom worship threshold');
+  s.cultureAccumulation[body.id]={unconscious:cultureMinimum(body)[0],symbolism:0,worshipProgress:349,at:s.age};
+  if(majorCultureEligible(body))throw Error('below custom threshold');
+  s.cultureAccumulation[body.id].worshipProgress=350;
+  if(!majorCultureEligible(body))throw Error('custom threshold not applied');
+  SC_EDITOR_PREFS.values[prefix+'WorshipBaseRate']=40;SC_EDITOR_PREFS.values[prefix+'WorshipBaseYears']=100;
+  const direct=cultureRates(body);if(Math.abs(cultureWorshipRate(body,direct)-direct.worshipBase*.4)>1e-12)throw Error('custom worship speed');
+  SC_EDITOR_PREFS.values[prefix+'UnconsciousBaseRate']=900;
+  if(Math.abs(cultureWorshipRate(body,cultureRates(body))-cultureWorshipRate(body,direct))>1e-12)throw Error('custom worship speed not independent');
+  results.push({i:'editor-worship-sync',title:'상징성 편집기 기준·속도·이전 값 호환',ok:true})
+ }catch(err){results.push({i:'editor-worship-sync',error:String(err.message)})}finally{SC_EDITOR_PREFS.values=savedWorship;debugSession={state:null};debugBuilding=false;running=false;job=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
