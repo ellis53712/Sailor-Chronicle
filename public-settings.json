@@ -1,7 +1,7 @@
 {
   "format": "sc-public-settings-v1",
-  "revision": 6,
-  "updatedAt": "2026-12-11T14:17:15.948Z",
+  "revision": 7,
+  "updatedAt": "2026-12-13T21:36:39Z",
   "data": {
     "sc-probability-runtime-v1": {
       "format": "sc-runtime-v1",
@@ -358,7 +358,7 @@
         "base:[\"정신 에너지\",\"Spiritual Energy\"]",
         "base:[\"성계 에너지\",\"Stellar System Energy\"]",
         "base:[\"크리스탈 에너지\",\"Crystal Energy\"]",
-        "base:[\"상징성\",\"Symbolic Significance\"]",
+        "base:[\"상징도\",\"Symbolic Significance\"]",
         "base:[\"공명\",\"Resonance\"]",
         "base:[\"매트릭스 컬처\",\"Matrix Culture\"]",
         "base:[\"주 성계\",\"Main Stellar System\"]",
