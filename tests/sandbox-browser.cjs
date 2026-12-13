@@ -19,6 +19,7 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),
  const click=id=>page.evaluate(id=>document.getElementById(id).click(),id);
  const state=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('stellar-chronicles-v01-sandbox')||'null'));
  const select=async(id,value)=>{const actual=await page.selectOption('#'+id,value);assert.deepEqual(actual,[value],id+' rejected '+value)};
+ assert.equal(await page.evaluate(()=>{const msg=document.getElementById('message'),setup=document.getElementById('setup');return msg.previousElementSibling===setup&&msg.closest('section').getAttribute('aria-labelledby')==='normalSetupTitle'&&document.querySelectorAll('#message').length===1}),true,'generation message must be directly under the normal setup buttons');
  const sandboxSettings=page.locator('#sandboxSettings');
  assert.equal(await sandboxSettings.evaluate(d=>d.open),false,'sandbox setup must start closed');
  assert.equal(await page.locator('#sandboxNew').isVisible(),false);
