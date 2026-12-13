@@ -508,6 +508,26 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   const metadata={world,controller:controller()};activeMetadataRequest=metadata;cancelMetadataRequest();if(!metadata.controller.signal.aborted)throw Error('metadata cancel failed');activeMetadataRequest=null;
   results.push({i:'ai-request-lifecycle',title:'AI 요청 취소·중복 완료 방지·응답 검증·재시도 간격',ok:true})
  }catch(err){results.push({i:'ai-request-lifecycle',error:String(err.message)})}finally{activeAIGeneration=null;activeMetadataRequest=null;debugSession={state:null};debugBuilding=false;running=false;job=null}
+ try{
+  debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();
+  const world=clone(s);world.pending=null;
+  if(!valid(world))throw Error('valid baseline rejected');
+  for(const field of ['planets','warriors','allies','history']){const bad=clone(world);bad[field].push(null);if(valid(bad))throw Error('null record accepted '+field)}
+  const notice={type:'planetEvent',title:'검사',text:'본문',options:[['ok','확인']]};
+  const good=clone(world);good.pending=notice;if(!valid(good))throw Error('valid pending rejected');
+  for(const options of [[],[null],[['ok']],[['ok','확인'],['ok','다시']]]){const bad=clone(good);bad.pending.options=options;if(valid(bad))throw Error('malformed options accepted')}
+  const nested=clone(good);nested.pending.extra={nextPending:{...notice,options:[]}};if(valid(nested))throw Error('invalid nested pending accepted');
+  const old={type:'battleResult',title:'기존 전투 결과',text:'원래 전투 기록',options:[['ok','확인']]},war={faction:'회귀 세력',outcome:'승리'};
+  migrateLegacyBattleResult(old,war);const once=JSON.stringify(old);for(let i=0;i<5;i++)migrateLegacyBattleResult(old,war);if(JSON.stringify(old)!==once)throw Error('battle result migration not idempotent');
+  const header='전투 상대: '+war.faction+'\\n전투 결과: '+localBattleOutcomeLabel(war.outcome)+'\\n\\n';old.text=header+old.text;migrateLegacyBattleResult(old,war);if(JSON.stringify(old)!==once)throw Error('duplicated legacy heading not repaired');
+  const prev=localStorage.getItem(KEY),prevSandbox=localStorage.getItem(SANDBOX_KEY);
+  try{
+   const mismatched={...world,sandbox:true};localStorage.setItem(KEY,JSON.stringify(mismatched));localStorage.setItem(SANDBOX_KEY,JSON.stringify(world));
+   for(const key of [KEY,SANDBOX_KEY]){const raw=localStorage.getItem(key);let rejected=false;try{readStoredWorld(key)}catch{rejected=true}if(!rejected||localStorage.getItem(key)!==raw)throw Error('wrong slot accepted or modified')}
+   localStorage.setItem(KEY,JSON.stringify(world));if(!readStoredWorld(KEY)||readStoredWorld(KEY).seed!==world.seed)throw Error('normal slot read failed');
+  }finally{for(const [key,raw] of [[KEY,prev],[SANDBOX_KEY,prevSandbox]]){if(raw===null)localStorage.removeItem(key);else localStorage.setItem(key,raw)}}
+  results.push({i:'save-load-compatibility',title:'구버전 전투 문구 중복 복구·손상 레코드·중첩 선택지·저장 슬롯 검증',ok:true})
+ }catch(err){results.push({i:'save-load-compatibility',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
