@@ -183,7 +183,7 @@ if(STRESS_CONFIG){
  try{
   for(const id of [20,21,22,23,208,209]){
    debugStartEvent(DEBUG_EVENTS[id]);const w=s.warriors.find(v=>v.id===s.pending.extra?.warriorId);if(!w)throw Error('missing awakening warrior');
-   const expected=['수호성','전투 타입','전사 유형','전사 등급','키워드','수호 상징','전사 속성','공격 속성'];const itemRows=birthItems(w).length?['아이템']:[];w.attackElement='光';
+   const expected=['수호성','전투 타입','전사 유형','전사 등급','키워드','수호 상징',...(personalityEligible(w)?['성격']:[]),'전사 속성','공격 속성'];const itemRows=birthItems(w).length?['아이템']:[];w.attackElement='光';
    const check=(text,want)=>{const keys=text.split('\\n').slice(1).filter(line=>line.includes(': ')).map(line=>line.split(': ')[0]);if(JSON.stringify(keys)!==JSON.stringify(want)||/성계 연령:|동력원:|동력 상태:|탄생 경로:|유지비:|핵심 키워드:/.test(text))throw Error('awakening rows: '+keys.join(','))};
    w.rare='없음';check(birthNoticeText(w,true),[...expected,...itemRows,'테마 컬러']);
    w.rare='창생';w.attribute='빛';check(birthNoticeText(w,true),[...expected,'특공 대상','희귀 권능',...itemRows,'테마 컬러']);if(!birthNoticeText(w,true).includes('특공 대상: 카오스')||birthNoticeText(w,true).includes('×2.5'))throw Error('special target label');
@@ -1142,6 +1142,24 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
  s.solarEasterEgg=true;const saved=f.score;guardianDefenseResponse([w],false,'패배');guardianDefenseResponse([w],false,'패배');w.reincarnations=3;if(guardianReturnResponse(w)||f.score!==saved)throw Error('solar exception');
  results.push({i:'guardian-civilization-response',title:'연속 방어 패배·환생 귀환·중복 방지·상징도 경계·등급 보존',ok:true});
  }catch(err){results.push({i:'guardian-civilization-response',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
+ try{
+ debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();
+ const rng=s.rng,w=s.warriors[0],before=[w.g,w.power,w.role,w.attack],id=ensurePersonality(w);
+ if(!personalityValid(id)||ensurePersonality(w)!==id||s.rng!==rng)throw Error('assignment');
+ if(PERSONALITY_TRAITS.length!==16||new Set(PERSONALITY_TRAITS.map(r=>r[0])).size!==16)throw Error('roster');
+ for(const a of PERSONALITY_TRAITS)for(const b of PERSONALITY_TRAITS)if(personalityAffinity(a[0],b[0])!==personalityAffinity(b[0],a[0]))throw Error('symmetry');
+ for(const [v,theme,id] of [['카나메 마도카','마마마','mercy'],['Madoka Kaname','마마마','mercy'],['슈퍼맨','DC','justice'],['Clark Kent','DC','justice'],['사랑','감정','mercy'],['지혜','개념','intellect']])if(personalityMotif(v,theme)!==id)throw Error('motif '+v);
+ const a={...w,id:'personality-a',personality:'mercy',alive:true},b={...w,id:'personality-b',personality:'devotion',alive:true};
+ for(const x of [a,b]){delete x.awakenAt;delete x.saturnInfant;delete x.missionReturnAt;delete x.seedStolenBy;x.foreign=false;x.artificial=false;x.nonSailor=false;x.exiled=false;x.detached=false;x.supplyLost=false;x.seedIntact=true}
+ s.warriors.push(a,b);s.guardianBonds={};bondGrow([a,b],4);if(bondValue(a,b)!==25)throw Error('friendly '+bondValue(a,b));
+ b.personality='resolve';bondGrow([a,b],4);if(bondValue(a,b)!==28)throw Error('strained');
+ b.personality='freedom';bondGrow([a,b],4);if(bondValue(a,b)!==32)throw Error('neutral');
+ bondGrow([a,b],1000);if(bondValue(a,b)!==100)throw Error('cap');
+ if(JSON.stringify(before)!==JSON.stringify([w.g,w.power,w.role,w.attack]))throw Error('unrelated profile altered');
+ s.solarEasterEgg=true;for(const row of SOLAR_GUARDIANS){const x={name:row[0],body:row[1],id:row[0]};if(ensurePersonality(x)!==SOLAR_PERSONALITIES[row[0]])throw Error('solar '+row[0])}
+ if(personalityBondRate(a,b)!==1)throw Error('solar rule');
+ results.push({i:'guardian-personality',title:'성격 16종·상성 256조합·원전·유대력·등급 보존',ok:true});
+ }catch(err){results.push({i:'guardian-personality',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
