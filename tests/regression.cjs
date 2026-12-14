@@ -1090,6 +1090,14 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   const expected=[1.1,1.5,1.2,1,.5,.3,.2,.1,.05];
   for(let i=3;i<=11;i++){s.civ=i===3?0:1;s.stage=i;if(Math.abs(cultureWorshipRate(body,high)-high.worshipAutoBase*.1*celestialSymbolProfile(body)*expected[i-3])>1e-12)throw Error('symbolism stage '+i)}
   results.push({i:'symbolism-independent-technology',title:'숙성도 관측 기술 유지·상징도 자동 및 직접 축적 분리',ok:true})
+  const older={id:'P-old',formedAt:100},later={id:'P-later',formedAt:10000100};
+  s.stars=[{id:'S-001',type:'G',formed:true,formedAt:100}];
+  if(maturityFormationFactor(older)!==1||Math.abs(maturityFormationFactor(later)-.75)>1e-12)throw Error('formation priority');
+  if(maturitySymbolFactor(.3)!==1||Math.abs(maturitySymbolFactor(1.1)-1.8)>1e-12)throw Error('symbol potential acceleration');
+  const st=s.stars[0], expectedStar=.5*maturitySymbolFactor(celestialSymbolProfile(st));
+  if(Math.abs(maturityRateFactor(st)-expectedStar)>1e-12)throw Error('stellar maturity damping');
+  s.solarEasterEgg=true;if(maturityRateFactor(st)!==1)throw Error('solar history changed');s.solarEasterEgg=false;
+  results.push({i:'formation-maturity-priority',title:'형성 순서·항성 감속·고유 상징성 가속·태양계 제외',ok:true});
  }finally{SC_EDITOR_PREFS.values=saved;debugSession={state:null};debugBuilding=false;running=false;job=null}
  }catch(err){results.push({i:'symbolism-independent-technology',error:String(err.message)})}
  try{
