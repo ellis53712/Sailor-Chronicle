@@ -773,7 +773,7 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   const v=s.cultureAccumulation[a.id],rate=cultureRates(a).unconscious;
   if(cultureAccumulationFactor()!==.1||!Number.isFinite(rate)||rate<=0)throw Error('early rate unavailable');
   accumulateCulture(s.age+1000);s.age+=1000;
-  if(Math.abs(v.unconscious-rate*100)>1e-7||Math.abs(v.worshipProgress-rate*20)>1e-7||v.symbolism!==123)throw Error('slow accumulation or legacy value');
+  if(Math.abs(v.unconscious-rate*100)>1e-7||Math.abs(v.worshipProgress-rate*100*celestialSymbolProfile(a)*symbolismCivilizationFactor())>1e-7||v.symbolism!==123)throw Error('slow accumulation or legacy value');
   if(!culturalScoreMarkup(a).includes('상징도 0/10')||!planetCultureMarkup(p).includes('symbolism-light'))throw Error('celestial indicators absent');
   const before=v.unconscious,previous=v.worshipProgress;accumulateCulture(s.age);if(v.unconscious!==before||v.worshipProgress!==previous)throw Error('double accumulation');
   s.civ=1;s.stage=4;p.lifeOutcome='civilization';
@@ -840,7 +840,7 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   delete SC_EDITOR_PREFS.values[prefix+'WorshipMin'];delete SC_EDITOR_PREFS.values[prefix+'WorshipBaseRate'];
   SC_EDITOR_PREFS.values[prefix+'SymbolismMin']=999;SC_EDITOR_PREFS.values[prefix+'SymbolismBaseRate']=999;
   if(cultureMinimum(body)[1]!==200)throw Error('legacy minimum leaked');
-  const rate=cultureRates(body);if(Math.abs(cultureWorshipRate(body,rate)-rate.unconscious*.2*symbolismCivilizationFactor())>1e-12)throw Error('default worship rate');
+  const rate=cultureRates(body);if(Math.abs(cultureWorshipRate(body,rate)-rate.unconscious*celestialSymbolProfile(body)*symbolismCivilizationFactor())>1e-12)throw Error('default worship rate');
   SC_EDITOR_PREFS.values[prefix+'WorshipMin']=350;
   if(cultureMinimum(body)[1]!==350)throw Error('custom worship threshold');
   s.cultureAccumulation[body.id]={unconscious:999,symbolism:0,worshipProgress:349,at:s.age};
@@ -966,6 +966,24 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
  if(scPopupDisplayTemplate('세일러 엘리스 1세','세일러 엘리스 1세',sample)!=='{이름1} {수치2}세'||scPopupDisplayTemplate('세일러 엘리스 1세','세일러 엘리스 1세입니다',sample)!=='{이름1} {수치2}세입니다')throw Error('display placeholder collision');
  results.push({i:'popup-template-display',title:'숫자와 이름 변수 중복 치환 방지',ok:true})
  }catch(err){results.push({i:'popup-template-display',error:String(err.message)})}
+ try{
+  const saved=SC_EDITOR_PREFS.values;
+  try{
+   debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();s.solarEasterEgg=false;s.stage=6;SC_EDITOR_PREFS.values={};
+   const counts=[0,0,0,0,0],N=10000;
+   for(let i=0;i<N;i++){const rate=symbolProfileRate((i+.5)/N,.5),st=Math.min(10,Math.floor(rate*10)),group=st<=2?0:st<=4?1:st<=6?2:st<=8?3:4;counts[group]++}
+   if(counts.join(',')!=='5900,2500,1000,500,100')throw Error('profile probabilities '+counts);
+   const body=s.stars[0],rate=celestialSymbolProfile(body);
+   if(rate!==celestialSymbolProfile(body)||rate<.03||rate>=1.1)throw Error('stable profile');
+   const actual=[0,0,0,0,0];for(let i=0;i<N;i++){const bb={id:'profile-test-'+i},x=celestialSymbolProfile(bb),st=Math.min(10,Math.floor(x*10)),g=st<=2?0:st<=4?1:st<=6?2:st<=8?3:4;actual[g]++}
+   if(actual.some((x,i)=>Math.abs(x/N*100-SYMBOL_PROFILE_WEIGHTS[i])>2))throw Error('hash profile distribution '+actual);
+   const custom=scValidateEditorPrefs({format:'sc-editor-preferences-v1',values:{cultureProfile0:0,cultureProfile1:0,cultureProfile2:0,cultureProfile3:0,cultureProfile4:100}});
+   SC_EDITOR_PREFS.values=custom.values;if(celestialSymbolProfile(body)<.9)throw Error('profile preference ignored');
+   const bad=scValidateEditorPrefs({format:'sc-editor-preferences-v1',values:{cultureProfile0:58,cultureSecularStage7:25}});
+   if(Object.hasOwn(bad.values,'cultureProfile0')||bad.values.cultureSecularStage7!==25)throw Error('invalid profile settings not isolated');
+   results.push({i:'symbolism-profile-distribution',title:'자동 축적 유형 59:25:10:5:1 및 유효성 검증',ok:true,counts:actual})
+  }finally{SC_EDITOR_PREFS.values=saved;debugSession={state:null};debugBuilding=false;running=false;job=null}
+ }catch(err){results.push({i:'symbolism-profile-distribution',error:String(err.message)})}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
