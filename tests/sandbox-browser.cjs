@@ -64,20 +64,16 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),
    const observer=new MutationObserver(records=>{
     if(!records.some(r=>r.type==='attributes'&&r.attributeName==='transform'&&r.target.hasAttribute('data-sky-motion')&&sky.contains(r.target)))return;
     try{
-     const labels=[...sky.querySelectorAll('[data-sky-label]')],bodies=[...sky.querySelectorAll('[data-sky-motion]:not([data-sky-label])')];
-     if(labels.length<2)return;
-     for(const label of labels){
-      const id=label.getAttribute('data-sky-body'),body=bodies.find(n=>n.getAttribute('data-sky-body')===id),text=label.querySelector('text'),shape=body?.firstElementChild;
-      if(!shape||!text)throw Error('missing body or name '+id);
-      const center=point(shape,Number(shape.getAttribute('cx')||0),Number(shape.getAttribute('cy')||0));
-      const name=point(text,Number(text.getAttribute('x')),Number(text.getAttribute('y')));
-      const half=Math.min(270,Math.max(14,[...text.textContent].reduce((n,ch)=>n+(/[\u0000-\u007f]/.test(ch)?2.8:4.8),0)+3));
-      const radius=shape.tagName.toLowerCase()==='circle'?Number(shape.getAttribute('r')):Math.hypot(shape.transform.baseVal.consolidate().matrix.a,shape.transform.baseVal.consolidate().matrix.b);
-      const x=Math.max(half,Math.min(560-half,center.x)),y=Math.max(10,Math.min(305,center.y+radius+10));
-      if(Math.abs(name.x-x)>.05||Math.abs(name.y-y)>.05)throw Error('label detached '+id+' '+JSON.stringify({center,name,x,y}));
-      checked++
-     }
-     if(++frames>=3)finish({ok:true,frames,checked})
+     if(sky.querySelector('[data-sky-label],.sky-name-text'))throw Error('persistent celestial name');
+      const body=[...sky.querySelectorAll('[data-sky-motion]')].find(n=>n.getAttribute('data-sky-body')?.startsWith('P-')&&n.firstElementChild?.tagName.toLowerCase()!=='ellipse');
+      if(!body)return;
+      const shape=body.firstElementChild,center=point(shape,Number(shape.getAttribute('cx')||0),Number(shape.getAttribute('cy')||0)),screen=center.matrixTransform(sky.getScreenCTM()),tip=document.getElementById('skyTooltip');
+      sky.dispatchEvent(new PointerEvent('pointermove',{pointerType:'mouse',clientX:screen.x,clientY:screen.y}));
+      if(tip.hidden||!tip.textContent.trim())throw Error('planet hover name missing');
+      sky.dispatchEvent(new PointerEvent('pointerleave',{pointerType:'mouse'}));
+      if(!tip.hidden)throw Error('hover name remained after leave');
+      checked++;
+      if(++frames>=3)finish({ok:true,frames,checked})
     }catch(e){finish({ok:false,error:String(e),frames,checked})}
    });
    observer.observe(sky,{attributes:true,subtree:true,attributeFilter:['transform']});document.getElementById('play').click()
