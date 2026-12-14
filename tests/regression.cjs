@@ -1018,6 +1018,15 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
  if(!DEBUG_EVENTS.some(e=>e.fx==='life-debug-coldron-success'&&e.title.includes('콜드론')))throw Error('extinguished seed regeneration label');
  results.push({i:'maturity-gauge-and-guardian-return',title:'숙성도 숫자 숨김·일반 사망 수호성 귀환·소멸 콜드론 재생 구분',ok:true})
  }catch(err){results.push({i:'maturity-gauge-and-guardian-return',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
+ try{
+  // Quantized display clocks must not halve a 30 fps animation due to minor jitter.
+  const sample=(hz,delay)=>{let deadline=delay,frames=0;for(let i=1;i<=hz*10;i++){const now=i*1000/hz+Math.sin(i*1.7)*.8;if(skyFrameDue(now,deadline)){frames++;deadline=nextSkyFrameDeadline(now,deadline,delay)}}return frames};
+  for(const hz of [30,60,90,120]){const count=sample(hz,33);if(count<290||count>305)throw Error('frame cadence '+hz+'Hz '+count)}
+  for(const hz of [30,60,120]){const count=sample(hz,66);if(count<145||count>154)throw Error('adaptive cadence '+hz+'Hz '+count)}
+  if(nextSkyFrameDeadline(500,100,33)!==533||nextSkyFrameDeadline(500,500,66,33)!==566)throw Error('late frame or delay change recovery');
+  if(!skyFrameDue(31.9,33)||skyFrameDue(30,33))throw Error('frame tolerance');
+  results.push({i:'sky-frame-pacing',title:'행성계 프레임 간격 안정화 및 지연 복구',ok:true})
+ }catch(err){results.push({i:'sky-frame-pacing',error:String(err.message)})}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
