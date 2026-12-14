@@ -183,7 +183,7 @@ if(STRESS_CONFIG){
  try{
   for(const id of [20,21,22,23,208,209]){
    debugStartEvent(DEBUG_EVENTS[id]);const w=s.warriors.find(v=>v.id===s.pending.extra?.warriorId);if(!w)throw Error('missing awakening warrior');
-   const expected=['수호성','전투 타입','전사 유형','전사 등급','키워드','수호 상징',...(personalityEligible(w)?['주성격','보조 성격']:[]),'전사 속성','공격 속성'];const itemRows=birthItems(w).length?['아이템']:[];w.attackElement='光';
+   const expected=['수호성','전투 타입','전사 유형','전사 등급','키워드','수호 상징',...(personalityEligible(w)?['주요 성격','보조 성격']:[]),'전사 속성','공격 속성'];const itemRows=birthItems(w).length?['아이템']:[];w.attackElement='光';
    const check=(text,want)=>{const keys=text.split('\\n').slice(1).filter(line=>line.includes(': ')).map(line=>line.split(': ')[0]);if(JSON.stringify(keys)!==JSON.stringify(want)||/성계 연령:|동력원:|동력 상태:|탄생 경로:|유지비:|핵심 키워드:/.test(text))throw Error('awakening rows: '+keys.join(','))};
    w.rare='없음';check(birthNoticeText(w,true),[...expected,...itemRows,'테마 컬러']);
    w.rare='창생';w.attribute='빛';check(birthNoticeText(w,true),[...expected,'특공 대상','희귀 권능',...itemRows,'테마 컬러']);if(!birthNoticeText(w,true).includes('특공 대상: 카오스')||birthNoticeText(w,true).includes('×2.5'))throw Error('special target label');
@@ -1185,10 +1185,19 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
  let changed=0;for(let n=0;n<100;n++){const x={...w,id:'memory-'+n,personalityMemory:null};inheritRebirthPersonality(x,'forgotten',2,100);if(x.personality!=='mercy')changed++;if(x.personality===x.personalitySub)throw Error('random duplicate')}if(!changed)throw Error('motif overrides forgotten');
  const old={...w,personality:'resolve',personalitySub:'resolve'};ensurePersonality(old);if(old.personality!=='resolve'||old.personality===old.personalitySub)throw Error('legacy pair');
  if(w.g!==beforeGrade||w.power!==beforePower||s.rng!==rng)throw Error('unrelated state');
- if(!birthNoticeMarkup(w).includes('주성격')||!birthNoticeMarkup(w).includes('보조 성격')||!warriorTraitsMarkup(w).includes(PERSONALITY_HELP.devotion))throw Error('dual tooltip');
+ if(!birthNoticeMarkup(w).includes('주요 성격')||!birthNoticeMarkup(w).includes('보조 성격')||!warriorTraitsMarkup(w).includes(PERSONALITY_HELP.devotion))throw Error('dual tooltip');
  for(const kind of ['full','partial','forgotten']){const x={...w,id:'memory-hook-'+kind,reincarnations:0,rebirthMemory:null,personalityMemory:null,personality:'mercy',personalitySub:'devotion'};let age=100;while(rebirthMemoryChoice(smallHash(x.id+'|1|'+age,'rebirth-memory-v1')).id!==kind&&age<100000)age++;if(age===100000)throw Error('memory fixture');s.age=age;inheritRebirthMemory(x);if(x.personalityMemory?.kind!==kind||x.personality===x.personalitySub)throw Error('actual memory hook '+kind);const saved=JSON.stringify(x);inheritRebirthMemory(x);if(JSON.stringify(x)!==saved)throw Error('duplicate memory hook')}
  results.push({i:'dual-personality-memory',title:'주·보조 성격·환생 기억 3분기·원전·중복 방지·툴팁',ok:true});
  }catch(err){results.push({i:'dual-personality-memory',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
+ try{
+ debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();const w=s.warriors[0];ensurePersonality(w);
+ const profile=birthNoticeMarkup(w),tags=warriorTraitsMarkup(w);
+ if(!profile.includes('주요 성격')||!profile.includes('보조 성격')||!tags.includes('주요 성격')||!tags.includes('보조 성격'))throw Error('new label');
+ const oldText='수호 전사\\n수호성: 달\\n주성격: 자애\\n보조 성격: 헌신';
+ const replay=historyBirthMarkup(oldText),inline=gradeNoticeLineMarkup('전사 · 주성격: 자애 · 보조 성격: 헌신');
+ if(!replay.includes('주요 성격')||!replay.includes(PERSONALITY_HELP.mercy)||!inline.includes('주요 성격')||!inline.includes(PERSONALITY_HELP.mercy))throw Error('legacy replay label or tooltip');
+ results.push({i:'personality-label-compatibility',title:'주요 성격 표시·기존 연대기 호환·툴팁',ok:true});
+ }catch(err){results.push({i:'personality-label-compatibility',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
