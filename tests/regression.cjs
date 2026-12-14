@@ -770,10 +770,10 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   s.cultureAccumulation[a.id]={unconscious:0,symbolism:123,at:s.age};
   accumulateCulture(s.age+100);if(s.cultureAccumulation[a.id].unconscious||!celestialSymbolismMarkup(a).includes('상징도 0/10'))throw Error('pre-intelligence culture');
   s.age+=100;beginIntelligenceDevelopment(p);
-  const v=s.cultureAccumulation[a.id],rate=cultureRates(a).unconscious;
+  const v=s.cultureAccumulation[a.id],rates=cultureRates(a),rate=rates.unconscious;
   if(cultureAccumulationFactor()!==.1||!Number.isFinite(rate)||rate<=0)throw Error('early rate unavailable');
   accumulateCulture(s.age+1000);s.age+=1000;
-  if(Math.abs(v.unconscious-rate*100)>1e-7||Math.abs(v.worshipProgress-rate*100*celestialSymbolProfile(a)*symbolismCivilizationFactor())>1e-7||v.symbolism!==123)throw Error('slow accumulation or legacy value');
+  if(Math.abs(v.unconscious-rate*100)>1e-7||Math.abs(v.worshipProgress-rates.worshipAutoBase*10*celestialSymbolProfile(a)*symbolismCivilizationFactor())>1e-7||v.symbolism!==123)throw Error('slow accumulation or legacy value');
   if(!culturalScoreMarkup(a).includes('상징도 0/10')||!planetCultureMarkup(p).includes('symbolism-light'))throw Error('celestial indicators absent');
   const before=v.unconscious,previous=v.worshipProgress;accumulateCulture(s.age);if(v.unconscious!==before||v.worshipProgress!==previous)throw Error('double accumulation');
   s.civ=1;s.stage=4;p.lifeOutcome='civilization';
@@ -840,7 +840,7 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   delete SC_EDITOR_PREFS.values[prefix+'WorshipMin'];delete SC_EDITOR_PREFS.values[prefix+'WorshipBaseRate'];
   SC_EDITOR_PREFS.values[prefix+'SymbolismMin']=999;SC_EDITOR_PREFS.values[prefix+'SymbolismBaseRate']=999;
   if(cultureMinimum(body)[1]!==200)throw Error('legacy minimum leaked');
-  const rate=cultureRates(body);if(Math.abs(cultureWorshipRate(body,rate)-rate.unconscious*celestialSymbolProfile(body)*symbolismCivilizationFactor())>1e-12)throw Error('default worship rate');
+  const rate=cultureRates(body);if(Math.abs(cultureWorshipRate(body,rate)-rate.worshipAutoBase*.1*celestialSymbolProfile(body)*symbolismCivilizationFactor())>1e-12)throw Error('default worship rate');
   SC_EDITOR_PREFS.values[prefix+'WorshipMin']=350;
   if(cultureMinimum(body)[1]!==350)throw Error('custom worship threshold');
   s.cultureAccumulation[body.id]={unconscious:999,symbolism:0,worshipProgress:349,at:s.age};
@@ -928,7 +928,7 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();s.solarEasterEgg=false;
   const expected=[1.1,1.5,1.2,1,.5,.3,.2,.1,.05];
   for(let i=3;i<=11;i++)if(symbolismCivilizationFactor(i)!==expected[i-3])throw Error('secularization stage '+i);
-  const body=s.stars[0];s.stage=6;const rate={unconscious:10,worshipBase:1};const before=cultureWorshipRate(body,rate);s.stage=7;
+  const body=s.stars[0];s.stage=6;const rate={unconscious:10,worshipAutoBase:10,worshipBase:1};const before=cultureWorshipRate(body,rate);s.stage=7;
   if(Math.abs(cultureWorshipRate(body,rate)-before*.5)>1e-10)throw Error('natural symbolism slowdown');
   const saved=SC_EDITOR_PREFS.values,oldCiv=s.civ,oldStage=s.stage;try{const custom=scValidateEditorPrefs({format:'sc-editor-preferences-v1',values:{cultureSecularStage3:130,cultureSecularStage5:150,cultureSecularStage4:201}});if(custom.values.cultureSecularStage3!==130||custom.values.cultureSecularStage5!==150||Object.hasOwn(custom.values,'cultureSecularStage4'))throw Error('secular rate editor range');SC_EDITOR_PREFS.values=custom.values;if(symbolismCivilizationFactor(5)!==1.5)throw Error('above 100% rate ignored');s.civ=0;s.stage=4;if(symbolismCivilizationFactor()!==1.3)throw Error('pre-civilization independent rate');s.civ=1;if(symbolismCivilizationFactor()!==1.5)throw Error('primitive independent rate')}finally{SC_EDITOR_PREFS.values=saved;s.civ=oldCiv;s.stage=oldStage}
   s.solarEasterEgg=true;if(symbolismCivilizationFactor(11)!==1)throw Error('solar exception');
@@ -985,6 +985,29 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
    results.push({i:'symbolism-profile-distribution',title:'자동 축적 유형 59:25:10:5:1 및 유효성 검증',ok:true,counts:actual})
   }finally{SC_EDITOR_PREFS.values=saved;debugSession={state:null};debugBuilding=false;running=false;job=null}
  }catch(err){results.push({i:'symbolism-profile-distribution',error:String(err.message)})}
+ try{
+ const saved=SC_EDITOR_PREFS.values;
+ try{
+  debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();s.solarEasterEgg=false;s.civ=1;s.stage=4;
+  const body=s.stars[0],prefix='culture'+cultureType(body);
+  SC_EDITOR_PREFS.values={cultureTechnologyMode:1};for(let i=4;i<=11;i++)SC_EDITOR_PREFS.values['cultureGlobalTechnologyStage'+i]=.1;
+  const low=cultureRates(body),auto=cultureWorshipRate(body,low);
+  if(!(auto>0)||Math.abs(auto-low.worshipAutoBase*.1*celestialSymbolProfile(body)*1.5)>1e-12)throw Error('auto base or primitive factor');
+  SC_EDITOR_PREFS.values[prefix+'WorshipBaseRate']=40;SC_EDITOR_PREFS.values[prefix+'WorshipBaseYears']=100;
+  const manual=cultureWorshipRate(body,low);
+  if(Math.abs(manual-low.worshipBase*.4*1.5)>1e-12)throw Error('manual base incorrectly reduced');
+  for(let i=4;i<=11;i++)SC_EDITOR_PREFS.values['cultureGlobalTechnologyStage'+i]=3;
+  const high=cultureRates(body);
+  if(Math.abs(high.unconscious/low.unconscious-30)>1e-9)throw Error('maturity lost technology');
+  if(Math.abs(cultureWorshipRate(body,high)-manual)>1e-12)throw Error('manual symbolism still technology-dependent');
+  delete SC_EDITOR_PREFS.values[prefix+'WorshipBaseRate'];
+  if(Math.abs(cultureWorshipRate(body,high)-auto)>1e-12)throw Error('automatic symbolism still technology-dependent');
+  if(Math.abs(high.worshipAutoBase-low.worshipAutoBase)>1e-12||Math.abs(high.worshipBase-low.worshipBase)>1e-12)throw Error('base not independent');
+  const expected=[1.1,1.5,1.2,1,.5,.3,.2,.1,.05];
+  for(let i=3;i<=11;i++){s.civ=i===3?0:1;s.stage=i;if(Math.abs(cultureWorshipRate(body,high)-high.worshipAutoBase*.1*celestialSymbolProfile(body)*expected[i-3])>1e-12)throw Error('symbolism stage '+i)}
+  results.push({i:'symbolism-independent-technology',title:'숙성도 관측 기술 유지·상징도 자동 및 직접 축적 분리',ok:true})
+ }finally{SC_EDITOR_PREFS.values=saved;debugSession={state:null};debugBuilding=false;running=false;job=null}
+ }catch(err){results.push({i:'symbolism-independent-technology',error:String(err.message)})}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
