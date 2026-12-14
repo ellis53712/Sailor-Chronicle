@@ -20,8 +20,6 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),
  const state=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('stellar-chronicles-v01-sandbox')||'null'));
  const select=async(id,value)=>{const actual=await page.selectOption('#'+id,value);assert.deepEqual(actual,[value],id+' rejected '+value)};
  assert.equal(await page.evaluate(()=>{const msg=document.getElementById('message'),setup=document.getElementById('setup');return msg.previousElementSibling===setup&&msg.closest('section').getAttribute('aria-labelledby')==='normalSetupTitle'&&document.querySelectorAll('#message').length===1}),true,'generation message must be directly under the normal setup buttons');
- const symbolismStyle=await page.evaluate(()=>{const entry=document.createElement('div');entry.className='entry';entry.innerHTML='<small class="celestial-culture"><span class="seed-maturity">숙성도 32%</span> · <span class="symbolism-stat" aria-label="상징도 10/10"><span>상징도</span><span class="symbolism-lights"><i class="symbolism-light lit"></i><i class="symbolism-light lit"></i><i class="symbolism-light"></i></span></span></small>';document.getElementById('stars').append(entry);try{const base=getComputedStyle(entry.firstElementChild),label=getComputedStyle(entry.querySelector('.symbolism-stat span')),light=getComputedStyle(entry.querySelector('.symbolism-light'));return {same:['fontFamily','fontSize','fontWeight','letterSpacing','color'].every(k=>base[k]===label[k]),width:light.width,height:light.height,overlap:light.marginLeft,litAbove:Number(light.zIndex)>Number(getComputedStyle(entry.querySelector('.symbolism-light:not(.lit)')).zIndex),step:entry.querySelectorAll('.symbolism-light')[1].getBoundingClientRect().left-entry.querySelector('.symbolism-light').getBoundingClientRect().left}}finally{entry.remove()}});
- assert.deepEqual(symbolismStyle,{same:true,width:'12px',height:'12px',overlap:'-5px',litAbove:true,step:7});
  const sandboxSettings=page.locator('#sandboxSettings');
  assert.equal(await sandboxSettings.evaluate(d=>d.open),false,'sandbox setup must start closed');
  assert.equal(await page.locator('#sandboxNew').isVisible(),false);
@@ -33,6 +31,11 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),
  assert.equal(await page.locator('#sandboxNew').isVisible(),false);
  await sandboxSettings.locator('summary').click();
  await click('sandboxNew');await page.waitForFunction(()=>!document.getElementById('sandboxPanel').hidden);
+ // Measure actual layout only after the previously hidden game panel becomes visible.
+ assert.equal(await page.locator('#game').isVisible(),true,'game panel must be visible for layout measurements');
+ const symbolismStyle=await page.evaluate(()=>{const entry=document.createElement('div');entry.className='entry';entry.innerHTML='<small class="celestial-culture"><span class="seed-maturity">숙성도 32%</span> · <span class="symbolism-stat" aria-label="상징도 10/10"><span>상징도</span><span class="symbolism-lights"><i class="symbolism-light lit"></i><i class="symbolism-light lit"></i><i class="symbolism-light"></i></span></span></small>';document.getElementById('stars').append(entry);try{const base=getComputedStyle(entry.firstElementChild),label=getComputedStyle(entry.querySelector('.symbolism-stat span')),light=getComputedStyle(entry.querySelector('.symbolism-light'));return {same:['fontFamily','fontSize','fontWeight','letterSpacing','color'].every(k=>base[k]===label[k]),width:light.width,height:light.height,overlap:light.marginLeft,litAbove:Number(light.zIndex)>Number(getComputedStyle(entry.querySelector('.symbolism-light:not(.lit)')).zIndex),step:entry.querySelectorAll('.symbolism-light')[1].getBoundingClientRect().left-entry.querySelector('.symbolism-light').getBoundingClientRect().left}}finally{entry.remove()}});
+ assert.deepEqual(symbolismStyle,{same:true,width:'12px',height:'12px',overlap:'-5px',litAbove:true,step:7});
+ console.log('Real browser: symbolism icon geometry verified',JSON.stringify(symbolismStyle));
  const roles=await page.locator('#sbRole option').evaluateAll(a=>a.map(o=>[o.value,o.textContent]));assert.equal(roles.length,10);
  for(const [id,label] of roles)assert.equal(label,'TYPE-'+id[0]);
  await select('sbKind','star');await select('sbStarType','G');await click('sbCreateBody');
@@ -42,8 +45,8 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),
   const s=await state();const body=idx===0?s.stars[0]:s.planets.at(-1);assert.ok(body);
   await select('sbGuardianBody',body.id);await select('sbGrade','7');await select('sbRole',role);await select('sbRare','없음');await select('sbAttribute','코스모스');await select('sbAttack','火');await select('sbAwake','yes');await select('sbCrystal','no');
   await click('sbCreateWarrior');
-  const saved=await state();const warrior=saved.warriors.find(w=>w.bodyId===body.id);assert.ok(warrior,role+' '+await page.locator('#sbStatus').innerText()+' '+alerts.join(' | '));assert.equal(warrior.role,role);
-  for(let n=0;n<20;n++){if(!(await state()).pending)break;const open=await page.locator('#planetDialog').evaluate(d=>d.open);if(!open)break;await click('planetConfirm')}
+  const saved=await state();assert.notEqual(saved.pending?.type,'training','retired automatic training direction');const warrior=saved.warriors.find(w=>w.bodyId===body.id);assert.ok(warrior,role+' '+await page.locator('#sbStatus').innerText()+' '+alerts.join(' | '));assert.equal(warrior.role,role);
+  for(let n=0;n<20;n++){const pending=(await state()).pending;if(!pending)break;assert.notEqual(pending.type,'training','retired automatic training direction');const open=await page.locator('#planetDialog').evaluate(d=>d.open);if(!open)break;await click('planetConfirm')}
   assert.equal((await state()).pending,null,'unresolved notice');
  }
  assert.equal(alerts.length,0,alerts.join(' | '));console.log('Real browser: all ten combat types created and saved');

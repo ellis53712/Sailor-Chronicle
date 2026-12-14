@@ -1127,6 +1127,21 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   if(!DEBUG_EVENTS[78].disabled||!trainingUnlocked())throw Error('debug tombstone or manual training');
   results.push({i:'retired-training-direction',title:'자동 육성 방향 폐지·기존 선택 이관·개별 훈련 유지',ok:true});
  }catch(err){results.push({i:'retired-training-direction',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
+ try{
+ debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();
+ const w=s.warriors[0],f=guardianFaithRecord(w,royalCivilizationBodies());if(!f)throw Error('domain missing');f.score=500;f.highest=45;
+ const power=w.power,gradeBefore=w.g,energy=s.energy,stability=s.stability;
+ guardianDefenseResponse([w],false,'패배');if(f.score!==500||f.defenseLossStreak!==1)throw Error('first defeat');
+ guardianDefenseResponse([w],false,'교착');if(f.defenseLossStreak!==1)throw Error('draw');
+ guardianDefenseResponse([w,w],false,'대패');if(f.score!==470||f.defenseLossStreak!==0||s.evolutionNotices.length!==1)throw Error('second defeat');
+ guardianDefenseResponse([w],false,'패배');guardianDefenseResponse([w],true,'승리');if(f.defenseLossStreak!==0)throw Error('win reset');
+ w.reincarnations=1;const before=f.score;if(!guardianReturnResponse(w)||f.score!==before+20||guardianReturnResponse(w))throw Error('return once');
+ f.score=995;w.reincarnations=2;if(!guardianReturnResponse(w)||f.score!==1000)throw Error('return cap');
+ f.score=5;guardianDefenseResponse([w],false,'패배');guardianDefenseResponse([w],false,'패배');if(f.score!==0)throw Error('defeat floor');
+ if(w.power!==power||w.g!==gradeBefore||s.energy!==energy||s.stability!==stability)throw Error('unrelated state changed');
+ s.solarEasterEgg=true;const saved=f.score;guardianDefenseResponse([w],false,'패배');guardianDefenseResponse([w],false,'패배');w.reincarnations=3;if(guardianReturnResponse(w)||f.score!==saved)throw Error('solar exception');
+ results.push({i:'guardian-civilization-response',title:'연속 방어 패배·환생 귀환·중복 방지·상징도 경계·등급 보존',ok:true});
+ }catch(err){results.push({i:'guardian-civilization-response',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
