@@ -1111,6 +1111,22 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   if(!skyFrameDue(31.9,33)||skyFrameDue(30,33))throw Error('frame tolerance');
   results.push({i:'sky-frame-pacing',title:'행성계 프레임 간격 안정화 및 지연 복구',ok:true})
  }catch(err){results.push({i:'sky-frame-pacing',error:String(err.message)})}
+ try{
+  debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();
+  const w=s.warriors[0];const energy=s.energy,power=w.power,stability=s.stability;
+  const retired={type:'training',title:'old',text:'old',options:[['combat','old']]};
+  if(discardTrainingDirection(retired)!==null)throw Error('old direction remains');
+  const birth={type:'warriorBirth',title:'birth',text:'birth',options:[['ok','ok']],extra:{training:true,warriorId:w.id}};
+  const wrapper={type:'eventResourceNotice',extra:{nextPending:retired}};
+  if(discardTrainingDirection(wrapper)!==wrapper||wrapper.extra.nextPending!==null)throw Error('nested direction remains');
+  if(discardTrainingDirection(birth)!==birth||Object.hasOwn(birth.extra,'training'))throw Error('birth migration failed');
+  s.pending=null;s.birthQueue=[w.id];if(!showNextBirth()||s.pending.type!=='warriorBirth')throw Error('birth notice missing');
+  if(Object.hasOwn(s.pending.extra,'training'))throw Error('birth retains direction flag');
+  s.birthQueue=[];resolve('ok');
+  if(s.pending?.type==='training'||w.power!==power||s.energy!==energy||s.stability!==stability)throw Error('old reward or direction remains');
+  if(!DEBUG_EVENTS[78].disabled||!trainingUnlocked())throw Error('debug tombstone or manual training');
+  results.push({i:'retired-training-direction',title:'자동 육성 방향 폐지·기존 선택 이관·개별 훈련 유지',ok:true});
+ }catch(err){results.push({i:'retired-training-direction',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
