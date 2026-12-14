@@ -926,10 +926,11 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
  }catch(err){results.push({i:'culture-cumulative-awakening',error:String(err.message)})}finally{SC_EDITOR_PREFS.values=savedNaturalCurve;debugSession={state:null};debugBuilding=false;running=false;job=null}
  try{
   debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();s.solarEasterEgg=false;
-  const expected=[1,1,1,.4,.2,.1,.06,.04];
-  for(let i=4;i<=11;i++)if(symbolismCivilizationFactor(i)!==expected[i-4])throw Error('secularization stage '+i);
+  const expected=[1.1,1.5,1.2,1,.5,.3,.2,.1,.05];
+  for(let i=3;i<=11;i++)if(symbolismCivilizationFactor(i)!==expected[i-3])throw Error('secularization stage '+i);
   const body=s.stars[0];s.stage=6;const rate={unconscious:10,worshipBase:1};const before=cultureWorshipRate(body,rate);s.stage=7;
-  if(Math.abs(cultureWorshipRate(body,rate)-before*.4)>1e-10)throw Error('natural symbolism slowdown');
+  if(Math.abs(cultureWorshipRate(body,rate)-before*.5)>1e-10)throw Error('natural symbolism slowdown');
+  const saved=SC_EDITOR_PREFS.values,oldCiv=s.civ,oldStage=s.stage;try{const custom=scValidateEditorPrefs({format:'sc-editor-preferences-v1',values:{cultureSecularStage3:130,cultureSecularStage5:150,cultureSecularStage4:201}});if(custom.values.cultureSecularStage3!==130||custom.values.cultureSecularStage5!==150||Object.hasOwn(custom.values,'cultureSecularStage4'))throw Error('secular rate editor range');SC_EDITOR_PREFS.values=custom.values;if(symbolismCivilizationFactor(5)!==1.5)throw Error('above 100% rate ignored');s.civ=0;s.stage=4;if(symbolismCivilizationFactor()!==1.3)throw Error('pre-civilization independent rate');s.civ=1;if(symbolismCivilizationFactor()!==1.5)throw Error('primitive independent rate')}finally{SC_EDITOR_PREFS.values=saved;s.civ=oldCiv;s.stage=oldStage}
   s.solarEasterEgg=true;if(symbolismCivilizationFactor(11)!==1)throw Error('solar exception');
   results.push({i:'symbolism-secularization',title:'근대 이후 상징도 축적 감소 및 태양계 예외',ok:true})
  }catch(err){results.push({i:'symbolism-secularization',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
