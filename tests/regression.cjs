@@ -876,6 +876,11 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
    if(visible!=='상징도'||!html.includes('aria-label="상징도 '+n+'/10"')||(html.match(/class="symbolism-light(?: lit)?"/g)||[]).length!==10||(html.match(/class="symbolism-light lit"/g)||[]).length!==n)throw Error('symbolism display '+n)
   }
   results.push({i:'symbolism-lights-only',title:'상징도 0~10 표시등만 표시 및 접근성 유지',ok:true})
+  const oldScroll=visualScrollUntil;try{visualScrollUntil=250;if(!progressRenderShouldDefer({pending:null,dead:false},100)||progressRenderShouldDefer({pending:null,dead:false},250)||progressRenderShouldDefer({pending:{},dead:false},100)||progressRenderShouldDefer({dead:true},100)||progressRenderShouldDefer({},100,true))throw Error('scroll render priority')}finally{visualScrollUntil=oldScroll}
+  let writes=0;const fake={set innerHTML(x){writes++}};
+  const tooltipA='<button aria-describedby="memory-help-5">긍지</button><span id="memory-help-5">설명</span>',tooltipB=tooltipA.replaceAll('memory-help-5','memory-help-6');
+  if(!updateSectionMarkup(fake,tooltipA)||updateSectionMarkup(fake,tooltipB)||!updateSectionMarkup(fake,tooltipB.replace('설명','변경'))||writes!==2)throw Error('tooltip DOM retention');
+  results.push({i:'scroll-render-priority',title:'스크롤 중 일반 렌더 지연·중요 알림 즉시·툴팁 ID만 바뀐 DOM 유지',ok:true})
  }catch(err){results.push({i:'symbolism-lights-only',error:String(err.message)})}
 
  try{
