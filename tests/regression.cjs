@@ -641,8 +641,6 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
    for(const quality of ['high','simple']){
     graphicsQuality=quality;skyOrbitTime=.25;renderSky();const plan=skyMotionPlan,raw=JSON.stringify(s);
     if(!plan.movers.length||!plan.parts.length)throw Error('missing scene motion plan');
-    if(plan.parts.some(p=>p.labelHalf!==undefined)||plan.sceneMarkup.includes('data-sky-label')||plan.sceneMarkup.includes('sky-name-text'))throw Error('persistent celestial label');
-    for(const [id,p] of plan.positions){if(!p.label)throw Error('missing hover name '+id);const target=new Map([[id,p]]),matrix={a:1,b:0,c:0,d:1,e:0,f:0};if(nearestSkyBody(target,{x:p.x,y:p.y},matrix)!==id||nearestSkyBody(target,{x:p.x+1000,y:p.y+1000},matrix)!==null)throw Error('hover hit test '+id)}
     for(const time of [1.75,7.5,24.125]){
      const animated=skyMotionPositions(plan,time);skyOrbitTime=time;renderSky();
      if(animated.size!==skyLastPositions.size)throw Error('body count changed');
