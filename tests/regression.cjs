@@ -1160,6 +1160,20 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
  if(personalityBondRate(a,b)!==1)throw Error('solar rule');
  results.push({i:'guardian-personality',title:'성격 16종·상성 256조합·원전·유대력·등급 보존',ok:true});
  }catch(err){results.push({i:'guardian-personality',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
+ try{
+ debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();
+ for(const [id,label] of PERSONALITY_TRAITS){
+  const html=personalityHelpMarkup(id),text=personalityHelpText(label);
+  if(!text.includes('호환:')||!text.includes('갈등:')||!html.includes('memory-help-trigger')||!html.includes('role="tooltip"')||!html.includes(label)||!html.includes(PERSONALITY_HELP[id]))throw Error('tooltip '+id);
+  if(!personalityHelpMarkup(label).includes(PERSONALITY_HELP[id]))throw Error('label lookup '+label)
+ }
+ const w=s.warriors[0];w.personality='mercy';
+ if(!birthNoticeMarkup(w).includes(PERSONALITY_HELP.mercy)||!warriorTraitsMarkup(w).includes(PERSONALITY_HELP.mercy))throw Error('warrior profile tooltip');
+ if(!historyBirthMarkup(birthNoticeText(w,true)).includes(PERSONALITY_HELP.mercy))throw Error('history tooltip');
+ if(!gradeNoticeLineMarkup('• 전사 · 성격: 자애 · 공격 속성: 光').includes(PERSONALITY_HELP.mercy))throw Error('external tooltip');
+ if(personalityHelpMarkup('<script>')!=='&lt;script&gt;')throw Error('escape');
+ results.push({i:'personality-help',title:'성격 16종 툴팁 및 각성·전사·외부·연대기 표시',ok:true})
+ }catch(err){results.push({i:'personality-help',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
