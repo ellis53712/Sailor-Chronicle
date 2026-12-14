@@ -1008,6 +1008,16 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   results.push({i:'symbolism-independent-technology',title:'숙성도 관측 기술 유지·상징도 자동 및 직접 축적 분리',ok:true})
  }finally{SC_EDITOR_PREFS.values=saved;debugSession={state:null};debugBuilding=false;running=false;job=null}
  }catch(err){results.push({i:'symbolism-independent-technology',error:String(err.message)})}
+ try{
+ debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();s.solarEasterEgg=false;
+ const body=s.stars[0];s.warriors=[];s.cultureAccumulation[body.id]={unconscious:0,worshipProgress:0,at:s.age};
+ const empty=culturalScoreMarkup(body);if(!empty.includes('seed-maturity-track')||empty.includes('seed-maturity-value')||!empty.includes('aria-valuenow="0.00"'))throw Error('empty gauge or numeric label');
+ s.cultureAccumulation[body.id].unconscious=375;const progress=culturalScoreMarkup(body);if(!progress.includes('width:37.5%')||progress.includes('seed-maturity-value')||!progress.includes('title="숙성도 37.5%"'))throw Error('gauge progress or tooltip');
+ for(const natural of [true,false]){const msg=returnedSeedNarrative('세일러 루나',natural);if(!msg.includes('수호성으로 돌아갔습니다')||msg.includes('콜드론'))throw Error('ordinary death narrative')}
+ const events=DEBUG_EVENTS.filter(e=>['return','life-debug-battle-return','life-debug-crystal-battle-return','life-debug-accident','life-debug-illness','life-debug-child'].includes(e.fx));if(events.length!==6||events.some(e=>/콜드론/.test(e.title+' '+e.body)))throw Error('ordinary death debug titles');
+ if(!DEBUG_EVENTS.some(e=>e.fx==='life-debug-coldron-success'&&e.title.includes('콜드론')))throw Error('extinguished seed regeneration label');
+ results.push({i:'maturity-gauge-and-guardian-return',title:'숙성도 숫자 숨김·일반 사망 수호성 귀환·소멸 콜드론 재생 구분',ok:true})
+ }catch(err){results.push({i:'maturity-gauge-and-guardian-return',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
