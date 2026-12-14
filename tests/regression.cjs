@@ -1104,6 +1104,18 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   const start=s.age;accumulateCulture(start+1000);s.age+=1000;
   const sv=s.cultureAccumulation[star.id],pv=s.cultureAccumulation[planet.id];
   if(Math.abs(sv.unconscious-1000*maturityRate(0))>1e-9||Math.abs(sv.unconscious-pv.unconscious)>1e-9||sv.worshipProgress||pv.worshipProgress)throw Error('unobserved equal rates');
+  const savedYears=SC_EDITOR_PREFS.values.cultureMaturityBaseYears;
+  delete SC_EDITOR_PREFS.values.cultureMaturityBaseYears;
+  try{
+   sv.unconscious=0;pv.unconscious=0;sv.at=pv.at=s.age;planet.formed=false;planet.seedIntact=false;
+   accumulateCulture(s.age+1e7);s.age+=1e7;
+   if(Math.abs(sv.unconscious-10)>1e-8||pv.unconscious!==0)throw Error('stellar head start at ten million years');
+   planet.formed=true;planet.seedIntact=true;
+   accumulateCulture(s.age+1e7);s.age+=1e7;
+   if(Math.abs(sv.unconscious-20)>1e-8||Math.abs(pv.unconscious-10)>1e-8)throw Error('equal post-formation slopes');
+   if(Math.abs(maturityAdvance(0,1000,0,1e7,1000).progress-60)>1e-8)throw Error('maximum stack acceleration');
+  }finally{if(savedYears!==undefined)SC_EDITOR_PREFS.values.cultureMaturityBaseYears=savedYears}
+  results.push({i:'maturity-early-formation-balance',title:'항성 선행 1천만 년 1%·행성 형성 이후 동일 기울기·10스택 6배',ok:true});
   planet.seedIntact=false;const old=pv.unconscious;accumulateCulture(s.age+1000);s.age+=1000;if(pv.unconscious!==old)throw Error('unpreserved seed accumulation');
     results.push({i:'formation-maturity-priority',title:'공통 숙성 속도·스택별 가속·경계 적분·환생 배율',ok:true});
  }finally{SC_EDITOR_PREFS.values=saved;debugSession={state:null};debugBuilding=false;running=false;job=null}
