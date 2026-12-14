@@ -16,6 +16,7 @@ function runCore(html,editor,stress=null){
  const scopes=['speedEra','speedGuardian','cultureSpeed','cultureDistance','cultureTech','culturePromotion','cultureSecular','powerBase','powerDamage','powerScore'];if(scopes.some(id=>!editor.includes('data-pref-save="'+id+'"'))||editor.indexOf('id="applyAllEditor"')>editor.indexOf('id="preferences"'))throw Error('Apply controls missing');
  const nodes=new Map(),store=new Map();function node(){let attrs={},n={style:{setProperty(){},removeProperty(){}},dataset:{},classList:{add(){},remove(){},toggle(){},contains(){return false}},value:"",checked:false,open:false,children:[],childNodes:[],addEventListener(){},removeEventListener(){},setAttribute(k,v){attrs[k]=v},getAttribute(k){return attrs[k]??(k==="viewBox"?"0 0 800 600":null)},removeAttribute(k){delete attrs[k]},append(){},appendChild(x){return x},replaceChildren(){},hasChildNodes(){return false},querySelector(){return node()},querySelectorAll(){return []},getBoundingClientRect(){return {width:800,height:600,left:0,top:0}},close(){this.open=false},showModal(){this.open=true},scrollIntoView(){},matches(){return false},remove(){}};return n}
  const doc={createTreeWalker(){return {nextNode(){return null}}},getElementById(id){if(!nodes.has(id))nodes.set(id,node());return nodes.get(id)},createElement:node,createElementNS:node,querySelectorAll(){return []},querySelector(){return node()},addEventListener(){},documentElement:node(),body:node(),head:node()},win={addEventListener(){},matchMedia(){return {matches:true,addEventListener(){}}},innerHeight:800},storage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};
+ if(stress?.settings)win.scPublicSettingsRead=k=>stress.settings[k]??null;
  const out=new Function("document","window","localStorage","requestAnimationFrame","cancelAnimationFrame","setTimeout","clearTimeout","setInterval","clearInterval","performance","getComputedStyle","crypto",'const NodeFilter={SHOW_TEXT:4};'+core+`\n
  let results=[];const STRESS_CONFIG=${JSON.stringify(stress)};
  function runLongScenario(diff,limit,late=false){
@@ -56,6 +57,89 @@ function runCore(html,editor,stress=null){
  }
  return {diff,late,startAge,age:s.age,steps,eventCount,choiceCount,maxStationary,maxSaveChars:maxBytes,reached,ending:s.dead?'world-ended':s.age>=targets.at(-1)?'target-reached':'step-budget',types,digest:JSON.stringify({age:s.age,rng:s.rng,stage:s.stage,history:s.history,warriors:s.warriors,pending:s.pending})}
 }
+function analyzeWorlds(config){
+ const {worlds,diff,limit,horizon,seedPrefix}=config;
+ const tally=(obj,key)=>{obj[key]=(obj[key]||0)+1};
+ const stats=()=>({count:0,sum:0,min:null,max:null});
+ const add=(o,v)=>{if(!Number.isFinite(v))return;o.count++;o.sum+=v;o.min=o.min===null?v:Math.min(o.min,v);o.max=o.max===null?v:Math.max(o.max,v)};
+ const summary=o=>({count:o.count,mean:o.count?o.sum/o.count:null,min:o.min,max:o.max});
+ const results={worlds,completed:0,failed:0,outcomes:{},endings:{},births:0,firstAwakenings:0,birthGrades:{},birthSymbolismStacks:{},ordinaryBirthSymbolismStacks:{},birthsByType:{},awakeningByType:{},worldsWithBirth:0,worldsWithAwakening:0,worldsWithCrystal:0,worldsWithKingdom:0,worldsWithKingdomLoss:0,kingdomsFounded:0,kingdomsLost:0,firstWorldBirth:stats(),firstWorldAwakening:stats(),firstCrystal:stats(),firstKingdom:stats(),steps:stats(),finalAge:stats(),errors:[],examples:[]};
+ const sentinel='analysis-save-sentinel';localStorage.setItem(KEY,sentinel);
+ const bucket=(w,b)=>w.constellation?'성좌':b?cultureType(b):'기타';
+ for(let n=0;n<worlds;n++){
+  const seed=seedPrefix+'-'+diff+'-'+n;let steps=0,stationary=0,reason='step-budget',births=new Map(),awake=new Map(),founded=new Map(),lost=new Set(),crystalAt=null,failed=null;
+  function inspect(){
+   for(const w of s.warriors||[]){
+    if(w.artificial||w.foreign||w.nonSailor)continue;
+    if(!births.has(w.id)){
+     const b=sharedSeedBody(w),points=symbolismPoints(w.faith?.score);
+     births.set(w.id,{type:bucket(w,b),age:Number.isFinite(w.born)?w.born:s.age,grade:grade(Number.isInteger(w.birthGrade)?w.birthGrade:w.g),stack:symbolismStack(points),ordinary:!w.constellation&&!w.exceptionalBirthAge&&!w.inheritedSymbolBirth});
+    }
+    if(!awake.has(w.id)&&!awakeningPending(w)&&(w.awakenedOnce||w.alive&&!w.awakeningVersion)){
+     awake.set(w.id,{type:births.get(w.id).type,age:Number.isFinite(w.awakenedAt)?w.awakenedAt:s.age});
+    }
+   }
+   if(crystalAt===null&&s.crystals>0)crystalAt=s.age;
+   for(const [id,d] of Object.entries(s.royalDomains||{})){const k=d?.kingdom;if(!k)continue;if(!founded.has(id))founded.set(id,Number.isFinite(k.foundedAt)?k.foundedAt:s.age);if(k.status==='멸망')lost.add(id)}
+  }
+  function settle(){
+   // Mirror the state-changing preamble of the actual render, without drawing the UI or invoking network metadata.
+   if(s.dead)return;
+   enforceLocalRareCombatRoles();removeCivilizationlessInvasion();refreshPendingRevoltResponse();syncGlyphs();chooseRep();showQueuedNotice();
+  }
+  try{
+   debugSession={state:null};debugBuilding=true;debugOutcome=null;running=false;job=null;
+   generate('색상',diff,seed,true);settle();inspect();
+   while(steps<limit){
+    if(s.dead){reason='world-ended';break}
+    if(s.age>=horizon){reason='horizon';break}
+    const before=s.age;
+    if(s.pending){
+     const opts=s.pending.options||[],choice=opts.find(o=>o[0]==='ok')||opts.find(o=>o[0]==='balanced')||opts[0];
+     if(!choice)throw Error('missing choice: '+s.pending.type);
+     resolve(choice[0]);
+    }else{
+     const next=nextProgressAge();
+     if(!Number.isFinite(next))throw Error('no scheduled progress');
+     if(next>horizon){reason='horizon';break}
+     nextEvent();
+    }
+    steps++;settle();inspect();
+    if(s.age<before){reason='time-reversal';break}
+    stationary=s.age===before?stationary+1:0;
+    if(stationary>120)throw Error('no age progress for 121 steps: '+(s.pending?.type||'none'));
+    if(!Number.isFinite(s.age)||!Number.isFinite(s.energy)||!Number.isFinite(s.stability)||new Set(s.warriors.map(w=>w.id)).size!==s.warriors.length)throw Error('invalid world state');
+   }
+   if(s.dead)reason='world-ended';
+   if(!valid(s))throw Error('invalid final save');
+   persist();if(localStorage.getItem(KEY)!==sentinel)throw Error('analysis altered save');
+  }catch(err){failed=String(err.message);reason='error'}
+  finally{debugBuilding=false;running=false;job=null}
+  tally(results.outcomes,reason);
+  if(failed){results.failed++;if(results.errors.length<30)results.errors.push({seed,age:s?.age,steps,error:failed});continue}
+  results.completed++;add(results.steps,steps);add(results.finalAge,s.age);
+  if(reason==='world-ended')tally(results.endings,s.ending?.type||'unspecified');
+  if(births.size){results.worldsWithBirth++;add(results.firstWorldBirth,Math.min(...Array.from(births.values(),r=>r.age)))}
+  if(awake.size){results.worldsWithAwakening++;add(results.firstWorldAwakening,Math.min(...Array.from(awake.values(),r=>r.age)))}
+  if(crystalAt!==null){results.worldsWithCrystal++;add(results.firstCrystal,crystalAt)}
+  if(founded.size){results.worldsWithKingdom++;add(results.firstKingdom,Math.min(...founded.values()))}
+  if(lost.size)results.worldsWithKingdomLoss++;
+  results.kingdomsFounded+=founded.size;results.kingdomsLost+=lost.size;
+  for(const r of births.values()){
+   results.births++;tally(results.birthGrades,r.grade);tally(results.birthSymbolismStacks,String(r.stack));if(r.ordinary)tally(results.ordinaryBirthSymbolismStacks,String(r.stack));tally(results.birthsByType,r.type);
+  }
+  for(const r of awake.values()){
+   results.firstAwakenings++;const row=results.awakeningByType[r.type]||(results.awakeningByType[r.type]={count:0,firstAge:stats()});row.count++;add(row.firstAge,r.age);
+  }
+  if(results.examples.length<5)results.examples.push({seed,reason,age:s.age,steps,births:births.size,awakenings:awake.size,crystalAt,kingdoms:founded.size,lost:lost.size});
+ }
+ for(const k of ['firstWorldBirth','firstWorldAwakening','firstCrystal','firstKingdom','steps','finalAge'])results[k]=summary(results[k]);
+ for(const r of Object.values(results.awakeningByType))r.firstAge=summary(r.firstAge);
+ const horizonObserved=results.outcomes.horizon||0,ended=results.outcomes['world-ended']||0;
+ results.survival={atHorizon:horizonObserved,endedBeforeHorizon:ended,censored:worlds-horizonObserved-ended,observedRate:horizonObserved+ended?horizonObserved/(horizonObserved+ended):null};
+ return results;
+}
+if(STRESS_CONFIG?.analysis){return [{i:'population-analysis',ok:true,analysis:analyzeWorlds(STRESS_CONFIG.analysis)}]}
 if(STRESS_CONFIG){
  const diff=STRESS_CONFIG.diff,limit=STRESS_CONFIG.limit;
  try{
@@ -1030,8 +1114,11 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
+module.exports={runCore};
+if(require.main===module){
 const root=path.resolve(__dirname,'..'),html=fs.readFileSync(path.join(root,'index.html'),'utf8'),editor=fs.readFileSync(path.join(root,'probability-editor.html'),'utf8');
 const cat=JSON.parse(editor.match(/<script id="catalog" type="application\/json">([\s\S]*?)<\/script>/)[1]);
 const bytes=Buffer.from(html,'utf8'),sha=crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');if(cat.sourceSha!==sha)throw Error('Editor source SHA differs');
 const stress=process.argv[2]==='--stress'?{diff:Number(process.argv[3]||0),limit:Number(process.argv[4]||160)}:null;if(stress&&(!Number.isInteger(stress.diff)||stress.diff<0||stress.diff>3||!Number.isInteger(stress.limit)||stress.limit<1||stress.limit>2000))throw Error('Invalid stress arguments');
 const report=runCore(html,editor,stress);console.log(JSON.stringify(report,null,2));if(report.fail.length)process.exitCode=1;
+}

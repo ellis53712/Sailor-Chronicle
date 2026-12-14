@@ -1,0 +1,54 @@
+name: Population simulation analysis
+on:
+  workflow_dispatch:
+    inputs:
+      worlds_per_difficulty:
+        description: "Worlds per difficulty (250 = 1000 total, 2500 = 10000 total)"
+        default: "250"
+        required: true
+        type: string
+      steps:
+        description: "Maximum event/choice steps per world"
+        default: "2000"
+        required: true
+        type: string
+      horizon:
+        description: "Target system age in years"
+        default: "10000000000"
+        required: true
+        type: string
+      settings:
+        description: "Settings profile"
+        default: public
+        type: choice
+        options: [public, defaults]
+permissions:
+  contents: read
+jobs:
+  simulate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        difficulty: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Analyze actual game engine
+        env:
+          WORLDS: ${{ inputs.worlds_per_difficulty }}
+          STEPS: ${{ inputs.steps }}
+          HORIZON: ${{ inputs.horizon }}
+          SETTINGS: ${{ inputs.settings }}
+          DIFFICULTY: ${{ matrix.difficulty }}
+        run: |
+          mkdir -p analysis-output
+          node tests/simulation-analysis.cjs --worlds="$WORLDS" --difficulty="$DIFFICULTY" --steps="$STEPS" --horizon="$HORIZON" --settings="$SETTINGS" > "analysis-output/difficulty-$DIFFICULTY.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: population-difficulty-${{ matrix.difficulty }}
+          path: analysis-output/
