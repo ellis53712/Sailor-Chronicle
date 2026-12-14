@@ -852,21 +852,21 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   const a=s.stars[0],p=s.planets[0];s.warriors=[];s.stage=3;s.civ=0;delete s.intelligentLifeAppeared;
   for(const b of s.planets){b.lifeOutcome='life';delete b.intelligenceDevelopment;delete b.civilizationFoundedAt}
   s.cultureAccumulation[a.id]={unconscious:0,symbolism:123,at:s.age};
-  accumulateCulture(s.age+100);if(s.cultureAccumulation[a.id].unconscious||!celestialSymbolismMarkup(a).includes('상징도 0/10'))throw Error('pre-intelligence culture');
+  accumulateCulture(s.age+100);if(Math.abs(s.cultureAccumulation[a.id].unconscious-100*maturityRate(0))>1e-8||!celestialSymbolismMarkup(a).includes('상징도 0/10'))throw Error('pre-intelligence culture');
   s.age+=100;beginIntelligenceDevelopment(p);
   const v=s.cultureAccumulation[a.id],rates=cultureRates(a),rate=rates.unconscious;
   if(cultureAccumulationFactor()!==.1||!Number.isFinite(rate)||rate<=0)throw Error('early rate unavailable');
   accumulateCulture(s.age+1000);s.age+=1000;
-  if(Math.abs(v.unconscious-rate*100)>1e-7||Math.abs(v.worshipProgress-rates.worshipAutoBase*10*celestialSymbolProfile(a)*symbolismCivilizationFactor())>1e-7||v.symbolism!==123)throw Error('slow accumulation or legacy value');
+  if(Math.abs(v.unconscious-rate*1100)>1e-7||Math.abs(v.worshipProgress-rates.worshipAutoBase*10*celestialSymbolProfile(a)*symbolismCivilizationFactor())>1e-7||v.symbolism!==123)throw Error('slow accumulation or legacy value');
   if(!culturalScoreMarkup(a).includes('상징도 0/10')||!planetCultureMarkup(p).includes('symbolism-light'))throw Error('celestial indicators absent');
   const before=v.unconscious,previous=v.worshipProgress;accumulateCulture(s.age);if(v.unconscious!==before||v.worshipProgress!==previous)throw Error('double accumulation');
   s.civ=1;s.stage=4;p.lifeOutcome='civilization';
-  const fullRate=cultureRates(a).unconscious;accumulateCulture(s.age+1000);s.age+=1000;
-  if(Math.abs(v.unconscious-before-fullRate*1000)>1e-7)throw Error('civilization rate');
+  const expectedProgress=maturityAdvance(before,v.worshipProgress,cultureWorshipRate(a,cultureRates(a)),1000,1000).progress;accumulateCulture(s.age+1000);s.age+=1000;
+  if(Math.abs(v.unconscious-expectedProgress)>1e-7)throw Error('civilization rate');
   s.stage=5;s.civ=2;v.worshipProgress=350;const w=makeWarrior(a);
   if(!w||guardianSymbolismStacks(w)!==3||!culturalScoreMarkup(a).includes('상징도 3/10'))throw Error('birth transfer or shared display');
   const old=v.worshipProgress;accumulateCulture(s.age+1000);if(v.worshipProgress!==old)throw Error('duplicate celestial worship after birth');
-  s.age+=1000;s.civ=0;p.lifeOutcome='extinct';delete p.intelligenceDevelopment;const prior=v.unconscious;accumulateCulture(s.age+1000);if(v.unconscious!==prior)throw Error('no living intelligent observer');
+  s.age+=1000;s.civ=0;p.lifeOutcome='extinct';delete p.intelligenceDevelopment;const prior=v.unconscious;accumulateCulture(s.age+1000);if(v.unconscious!==prior)throw Error('guarded seed maturity continued');
   results.push({i:'early-culture-and-celestial-symbolism',title:'문명 이전 10% 축적·천체 표시등·출생 시 상징도 이전·중복 방지',ok:true})
  }catch(err){results.push({i:'early-culture-and-celestial-symbolism',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
 
@@ -955,7 +955,7 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   SC_EDITOR_PREFS.values[prefix+'WorshipBaseRate']=100;SC_EDITOR_PREFS.values[prefix+'WorshipBaseYears']=100;
   SC_EDITOR_PREFS.values[prefix+'WorshipMin']=200;
   const rate=cultureRates(body),v=s.cultureAccumulation[body.id]={unconscious:950,symbolism:0,worshipProgress:150,at:s.age};
-  const years=50/(rate.unconscious*.1);
+  const years=maturityYearsRemaining(body,v);
   if(!Number.isFinite(nextEarlyCultureReviewAge()))throw Error('custom rate schedule');
   if(majorCultureEligible(body))throw Error('before threshold');
   accumulateCulture(s.age+Math.ceil(years));s.age+=Math.ceil(years);
@@ -1087,7 +1087,7 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   if(Math.abs(manual-low.worshipBase*.4*1.5)>1e-12)throw Error('manual base incorrectly reduced');
   for(let i=4;i<=11;i++)SC_EDITOR_PREFS.values['cultureGlobalTechnologyStage'+i]=3;
   const high=cultureRates(body);
-  if(Math.abs(high.unconscious/low.unconscious-30)>1e-9)throw Error('maturity lost technology');
+  if(Math.abs(high.unconscious/low.unconscious-1)>1e-9)throw Error('maturity depends on technology');
   if(Math.abs(cultureWorshipRate(body,high)-manual)>1e-12)throw Error('manual symbolism still technology-dependent');
   delete SC_EDITOR_PREFS.values[prefix+'WorshipBaseRate'];
   if(Math.abs(cultureWorshipRate(body,high)-auto)>1e-12)throw Error('automatic symbolism still technology-dependent');
@@ -1095,14 +1095,17 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   const expected=[1.1,1.5,1.2,1,.5,.3,.2,.1,.05];
   for(let i=3;i<=11;i++){s.civ=i===3?0:1;s.stage=i;if(Math.abs(cultureWorshipRate(body,high)-high.worshipAutoBase*.1*celestialSymbolProfile(body)*expected[i-3])>1e-12)throw Error('symbolism stage '+i)}
   results.push({i:'symbolism-independent-technology',title:'숙성도 관측 기술 유지·상징도 자동 및 직접 축적 분리',ok:true})
-  const older={id:'P-old',formedAt:100},later={id:'P-later',formedAt:10000100};
-  s.stars=[{id:'S-001',type:'G',formed:true,formedAt:100}];
-  if(maturityFormationFactor(older)!==1||Math.abs(maturityFormationFactor(later)-.75)>1e-12)throw Error('formation priority');
-  if(maturitySymbolFactor(.3)!==1||Math.abs(maturitySymbolFactor(1.1)-1.8)>1e-12)throw Error('symbol potential acceleration');
-  const st=s.stars[0], expectedStar=.5*maturitySymbolFactor(celestialSymbolProfile(st));
-  if(Math.abs(maturityRateFactor(st)-expectedStar)>1e-12)throw Error('stellar maturity damping');
-  s.solarEasterEgg=true;if(maturityRateFactor(st)!==1)throw Error('solar history changed');s.solarEasterEgg=false;
-  results.push({i:'formation-maturity-priority',title:'형성 순서·항성 감속·고유 상징성 가속·태양계 제외',ok:true});
+  for(let n=0;n<=10;n++){if(maturityStackMultiplier(n*100)!==1+n*.5||Math.abs(maturityStackMultiplier(n*100,true)-(1+n*.1))>1e-10)throw Error('stack bonus '+n)}
+  const cross=maturityAdvance(0,99,1,2);if(Math.abs(cross.progress-maturityRate(0)*2.5)>1e-12)throw Error('stack crossing');
+  const remaining=maturityAdvance(990,99,1,Infinity,1000);if(remaining.progress!==1000||!(remaining.years>0))throw Error('maturity estimate');
+  s.warriors=[];s.civ=0;s.stage=1;s.celestialDiscoveries={};
+  const star=s.stars[0],planet=s.planets[0];
+  for(const b of [star,planet]){b.formed=true;b.lost=false;b.seedIntact=true;delete b.namedAt;delete b.seedStolenBy;s.cultureAccumulation[b.id]={unconscious:0,namingProgress:0,worshipProgress:0,at:s.age}}
+  const start=s.age;accumulateCulture(start+1000);s.age+=1000;
+  const sv=s.cultureAccumulation[star.id],pv=s.cultureAccumulation[planet.id];
+  if(Math.abs(sv.unconscious-1000*maturityRate(0))>1e-9||Math.abs(sv.unconscious-pv.unconscious)>1e-9||sv.worshipProgress||pv.worshipProgress)throw Error('unobserved equal rates');
+  planet.seedIntact=false;const old=pv.unconscious;accumulateCulture(s.age+1000);s.age+=1000;if(pv.unconscious!==old)throw Error('unpreserved seed accumulation');
+    results.push({i:'formation-maturity-priority',title:'공통 숙성 속도·스택별 가속·경계 적분·환생 배율',ok:true});
  }finally{SC_EDITOR_PREFS.values=saved;debugSession={state:null};debugBuilding=false;running=false;job=null}
  }catch(err){results.push({i:'symbolism-independent-technology',error:String(err.message)})}
  try{
