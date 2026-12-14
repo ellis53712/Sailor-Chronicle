@@ -183,7 +183,7 @@ if(STRESS_CONFIG){
  try{
   for(const id of [20,21,22,23,208,209]){
    debugStartEvent(DEBUG_EVENTS[id]);const w=s.warriors.find(v=>v.id===s.pending.extra?.warriorId);if(!w)throw Error('missing awakening warrior');
-   const expected=['수호성','전투 타입','전사 유형','전사 등급','키워드','수호 상징',...(personalityEligible(w)?['성격']:[]),'전사 속성','공격 속성'];const itemRows=birthItems(w).length?['아이템']:[];w.attackElement='光';
+   const expected=['수호성','전투 타입','전사 유형','전사 등급','키워드','수호 상징',...(personalityEligible(w)?['주성격','보조 성격']:[]),'전사 속성','공격 속성'];const itemRows=birthItems(w).length?['아이템']:[];w.attackElement='光';
    const check=(text,want)=>{const keys=text.split('\\n').slice(1).filter(line=>line.includes(': ')).map(line=>line.split(': ')[0]);if(JSON.stringify(keys)!==JSON.stringify(want)||/성계 연령:|동력원:|동력 상태:|탄생 경로:|유지비:|핵심 키워드:/.test(text))throw Error('awakening rows: '+keys.join(','))};
    w.rare='없음';check(birthNoticeText(w,true),[...expected,...itemRows,'테마 컬러']);
    w.rare='창생';w.attribute='빛';check(birthNoticeText(w,true),[...expected,'특공 대상','희귀 권능',...itemRows,'테마 컬러']);if(!birthNoticeText(w,true).includes('특공 대상: 카오스')||birthNoticeText(w,true).includes('×2.5'))throw Error('special target label');
@@ -1151,9 +1151,12 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
  for(const [v,theme,id] of [['카나메 마도카','마마마','mercy'],['Madoka Kaname','마마마','mercy'],['슈퍼맨','DC','justice'],['Clark Kent','DC','justice'],['사랑','감정','mercy'],['지혜','개념','intellect']])if(personalityMotif(v,theme)!==id)throw Error('motif '+v);
  const a={...w,id:'personality-a',personality:'mercy',alive:true},b={...w,id:'personality-b',personality:'devotion',alive:true};
  for(const x of [a,b]){delete x.awakenAt;delete x.saturnInfant;delete x.missionReturnAt;delete x.seedStolenBy;x.foreign=false;x.artificial=false;x.nonSailor=false;x.exiled=false;x.detached=false;x.supplyLost=false;x.seedIntact=true}
- s.warriors.push(a,b);s.guardianBonds={};bondGrow([a,b],4);if(bondValue(a,b)!==25)throw Error('friendly '+bondValue(a,b));
- b.personality='resolve';bondGrow([a,b],4);if(bondValue(a,b)!==28)throw Error('strained');
- b.personality='freedom';bondGrow([a,b],4);if(bondValue(a,b)!==32)throw Error('neutral');
+ a.personalitySub='gentle';b.personalitySub='duty';s.warriors.push(a,b);s.guardianBonds={};
+ const close=(x,y)=>Math.abs(x-y)<1e-8;
+ bondGrow([a,b],4);if(!close(bondValue(a,b),24.91))throw Error('friendly weighted '+bondValue(a,b));
+ b.personality='resolve';s.guardianBonds={};bondGrow([a,b],4);if(!close(bondValue(a,b),23.72))throw Error('mixed weighted '+bondValue(a,b));
+ b.personality='freedom';s.guardianBonds={};bondGrow([a,b],4);if(!close(bondValue(a,b),24.21))throw Error('neutral weighted '+bondValue(a,b));
+ if(!close(personalityBondRate(a,b),personalityBondRate(b,a)))throw Error('weighted symmetry');
  bondGrow([a,b],1000);if(bondValue(a,b)!==100)throw Error('cap');
  if(JSON.stringify(before)!==JSON.stringify([w.g,w.power,w.role,w.attack]))throw Error('unrelated profile altered');
  s.solarEasterEgg=true;for(const row of SOLAR_GUARDIANS){const x={name:row[0],body:row[1],id:row[0]};if(ensurePersonality(x)!==SOLAR_PERSONALITIES[row[0]])throw Error('solar '+row[0])}
@@ -1174,6 +1177,18 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
  if(personalityHelpMarkup('<script>')!=='&lt;script&gt;')throw Error('escape');
  results.push({i:'personality-help',title:'성격 16종 툴팁 및 각성·전사·외부·연대기 표시',ok:true})
  }catch(err){results.push({i:'personality-help',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
+ try{
+ debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();const w=s.warriors[0],beforeGrade=w.g,beforePower=w.power;
+ w.concept='카나메 마도카';delete w.personality;delete w.personalitySub;ensurePersonality(w);if(w.personality!=='mercy'||w.personalitySub!=='devotion')throw Error('motif pair');
+ const rng=s.rng;
+ for(const kind of ['full','partial','forgotten']){const x={...w,personality:'mercy',personalitySub:'devotion',personalityMemory:null};inheritRebirthPersonality(x,kind,2,100);const snapshot=JSON.stringify(x);if(!personalityValid(x.personality)||!personalityValid(x.personalitySub)||x.personality===x.personalitySub)throw Error('duplicate '+kind);if(kind!=='forgotten'&&x.personality!=='mercy'||kind==='full'&&x.personalitySub!=='devotion')throw Error('retention '+kind);inheritRebirthPersonality(x,kind,2,100);if(JSON.stringify(x)!==snapshot)throw Error('reroll '+kind);ensurePersonality(x);if(JSON.stringify(x)!==snapshot)throw Error('migration reroll')}
+ let changed=0;for(let n=0;n<100;n++){const x={...w,id:'memory-'+n,personalityMemory:null};inheritRebirthPersonality(x,'forgotten',2,100);if(x.personality!=='mercy')changed++;if(x.personality===x.personalitySub)throw Error('random duplicate')}if(!changed)throw Error('motif overrides forgotten');
+ const old={...w,personality:'resolve',personalitySub:'resolve'};ensurePersonality(old);if(old.personality!=='resolve'||old.personality===old.personalitySub)throw Error('legacy pair');
+ if(w.g!==beforeGrade||w.power!==beforePower||s.rng!==rng)throw Error('unrelated state');
+ if(!birthNoticeMarkup(w).includes('주성격')||!birthNoticeMarkup(w).includes('보조 성격')||!warriorTraitsMarkup(w).includes(PERSONALITY_HELP.devotion))throw Error('dual tooltip');
+ for(const kind of ['full','partial','forgotten']){const x={...w,id:'memory-hook-'+kind,reincarnations:0,rebirthMemory:null,personalityMemory:null,personality:'mercy',personalitySub:'devotion'};let age=100;while(rebirthMemoryChoice(smallHash(x.id+'|1|'+age,'rebirth-memory-v1')).id!==kind&&age<100000)age++;if(age===100000)throw Error('memory fixture');s.age=age;inheritRebirthMemory(x);if(x.personalityMemory?.kind!==kind||x.personality===x.personalitySub)throw Error('actual memory hook '+kind);const saved=JSON.stringify(x);inheritRebirthMemory(x);if(JSON.stringify(x)!==saved)throw Error('duplicate memory hook')}
+ results.push({i:'dual-personality-memory',title:'주·보조 성격·환생 기억 3분기·원전·중복 방지·툴팁',ok:true});
+ }catch(err){results.push({i:'dual-personality-memory',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
