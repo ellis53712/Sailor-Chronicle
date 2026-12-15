@@ -168,6 +168,16 @@ if(STRESS_CONFIG){
   for(const [concept,attack,element] of [['불','화염','火'],['얼음','얼음','水'],['번개','번개','木'],['바람','바람','天'],['바다','물','海'],['시간','이공간','冥'],['금속','금속','光'],['정신','정신','冥']]){
    const w={attribute:'코스모스',concept,attack};if(attackElementFor(w,undefined,.99)!==element)throw Error('classification '+concept)
   }
+  {const previousSolar=s.solarEasterEgg;s.solarEasterEgg=false;try{
+   for(const [concept,theme,favored] of [['해바라기','꽃','火'],['빨강','색깔','火'],['수국','꽃',null],['화강암','암석',null],['사자','동물',null],['연필','문구',null],['미등록 개념','임의 테마',null]]){
+    const counts={};for(let i=0;i<700;i++){const p=diverseMotifCombat(concept,theme,'case-'+i);if(!p||!ATTACK_ELEMENT_MAP[p.element]||!ATTACK_ATTRIBUTES.has(p.attack))throw Error('motif assignment '+concept);counts[p.element]=(counts[p.element]||0)+1;const w={concept,attribute:'코스모스',attack:p.attack,motifPrimaryElement:p.element};if(warriorAttackLabel(w)!==p.attack||attackElementFor(w,theme,.99)!==p.element)throw Error('motif persistence '+concept)}
+    if(Object.keys(counts).length<5||favored&&Object.entries(counts).some(([k,v])=>k!==favored&&v>counts[favored]))throw Error('motif variety '+concept+' '+JSON.stringify(counts))
+   }
+   for(const concept of ['불','얼음','금속','번개'])if(diverseMotifCombat(concept,'자연','fixed'))throw Error('fixed element changed');
+   if(characterCombatProfile('제갈량','삼국지').role!=='S-Type'||characterCombatProfile('슈퍼맨','DC').role!=='N-Type')throw Error('known character role');
+   const roles=new Set();for(let i=0;i<700;i++)roles.add(newBirthCombatRole('N-Type','없음',keywordCombatProfile('사랑','감정'),'role-'+i,[],{diverse:true,attribute:'코스모스',roster:[]}));
+   if(roles.size<7||roles.has('F-Type')||roles.has('C-Type'))throw Error('generic role variety');
+  }finally{s.solarEasterEgg=previousSolar}}
   const c={attribute:'카오스',concept:'불',attack:'어둠·화염'},w={attribute:'코스모스',concept:'불',attack:'화염',rare:'없음'};
   if(attackElementFor(c,undefined,0)!=='闇'||attackElementFor(c,undefined,1)!=='火'||attackElementFor(w,undefined,0)!=='聖'||attackElementFor(w,undefined,1)!=='火'||attackElementFor({attribute:'인공',concept:'불',attack:'화염'},undefined,0)!=='火')throw Error('rare element restrictions');
   if(attackElementFor({...w,attackElement:'闇'},undefined,1)==='闇'||attackElementFor({...c,attackElement:'聖'},undefined,1)==='聖')throw Error('invalid stored element');
@@ -971,7 +981,7 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   delete SC_EDITOR_PREFS.values[prefix+'WorshipMin'];delete SC_EDITOR_PREFS.values[prefix+'WorshipBaseRate'];
   SC_EDITOR_PREFS.values[prefix+'SymbolismMin']=999;SC_EDITOR_PREFS.values[prefix+'SymbolismBaseRate']=999;
   if(cultureMinimum(body)[1]!==200)throw Error('legacy minimum leaked');
-  const rate=cultureRates(body);if(Math.abs(cultureWorshipRate(body,rate)-rate.worshipAutoBase*.5*celestialSymbolProfile(body)*symbolismCivilizationFactor())>1e-12)throw Error('default worship rate');
+  const rate=cultureRates(body);if(Math.abs(cultureWorshipRate(body,rate)-rate.worshipAutoBase*.3*celestialSymbolProfile(body)*symbolismCivilizationFactor())>1e-12)throw Error('default worship rate');
   SC_EDITOR_PREFS.values[prefix+'WorshipMin']=350;
   if(cultureMinimum(body)[1]!==350)throw Error('custom worship threshold');
   s.cultureAccumulation[body.id]={unconscious:999,symbolism:0,worshipProgress:349,at:s.age};
@@ -1123,10 +1133,10 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   const body=s.stars[0],prefix='culture'+cultureType(body);
   SC_EDITOR_PREFS.values={cultureTechnologyMode:1};for(let i=4;i<=11;i++)SC_EDITOR_PREFS.values['cultureGlobalTechnologyStage'+i]=.1;
   const low=cultureRates(body),auto=cultureWorshipRate(body,low);
-  if(!(auto>0)||Math.abs(auto-low.worshipAutoBase*.5*celestialSymbolProfile(body)*.75)>1e-12)throw Error('auto base or primitive factor');
+  if(!(auto>0)||Math.abs(auto-low.worshipAutoBase*.3*celestialSymbolProfile(body)*.75)>1e-12)throw Error('auto base or primitive factor');
   SC_EDITOR_PREFS.values[prefix+'WorshipBaseRate']=40;SC_EDITOR_PREFS.values[prefix+'WorshipBaseYears']=100;
   const manual=cultureWorshipRate(body,low);
-  SC_EDITOR_PREFS.values.cultureWorshipAutoRate=10;if(Math.abs(cultureWorshipRate(body,low)-manual)>1e-12)throw Error('manual rate affected by auto multiplier');delete SC_EDITOR_PREFS.values[prefix+'WorshipBaseRate'];if(Math.abs(cultureWorshipRate(body,low)-auto/5)>1e-12)throw Error('legacy auto rate override');delete SC_EDITOR_PREFS.values.cultureWorshipAutoRate;SC_EDITOR_PREFS.values[prefix+'WorshipBaseRate']=40;
+  SC_EDITOR_PREFS.values.cultureWorshipAutoRate=10;if(Math.abs(cultureWorshipRate(body,low)-manual)>1e-12)throw Error('manual rate affected by auto multiplier');delete SC_EDITOR_PREFS.values[prefix+'WorshipBaseRate'];if(Math.abs(cultureWorshipRate(body,low)-auto/3)>1e-12)throw Error('legacy auto rate override');delete SC_EDITOR_PREFS.values.cultureWorshipAutoRate;SC_EDITOR_PREFS.values[prefix+'WorshipBaseRate']=40;
   if(Math.abs(manual-low.worshipBase*.4*.75)>1e-12)throw Error('manual base incorrectly reduced');
   for(let i=4;i<=11;i++)SC_EDITOR_PREFS.values['cultureGlobalTechnologyStage'+i]=3;
   const high=cultureRates(body);
@@ -1136,7 +1146,7 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   if(Math.abs(cultureWorshipRate(body,high)-auto)>1e-12)throw Error('automatic symbolism still technology-dependent');
   if(Math.abs(high.worshipAutoBase-low.worshipAutoBase)>1e-12||Math.abs(high.worshipBase-low.worshipBase)>1e-12)throw Error('base not independent');
   const expected=[.55,.75,.6,.5,.25,.15,.1,.05,.025];
-  for(let i=3;i<=11;i++){s.civ=i===3?0:1;s.stage=i;if(Math.abs(cultureWorshipRate(body,high)-high.worshipAutoBase*.5*celestialSymbolProfile(body)*expected[i-3])>1e-12)throw Error('symbolism stage '+i)}
+  for(let i=3;i<=11;i++){s.civ=i===3?0:1;s.stage=i;if(Math.abs(cultureWorshipRate(body,high)-high.worshipAutoBase*.3*celestialSymbolProfile(body)*expected[i-3])>1e-12)throw Error('symbolism stage '+i)}
   results.push({i:'symbolism-independent-technology',title:'숙성도 관측 기술 유지·상징도 자동 및 직접 축적 분리',ok:true})
   for(let n=0;n<=10;n++){if(maturityStackMultiplier(n*100)!==1+n*.5||Math.abs(maturityStackMultiplier(n*100,true)-(1+n*.1))>1e-10)throw Error('stack bonus '+n)}
   {const originalPlanets=s.planets,originalStage=s.stage,originalSolar=s.solarEasterEgg,originalValues=SC_EDITOR_PREFS.values;try{
