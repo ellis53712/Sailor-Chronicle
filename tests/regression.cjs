@@ -922,7 +922,7 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   const v=s.cultureAccumulation[a.id],rates=cultureRates(a),rate=rates.unconscious;
   if(cultureAccumulationFactor()!==.1||!Number.isFinite(rate)||rate<=0)throw Error('early rate unavailable');
   accumulateCulture(s.age+1000);s.age+=1000;
-  if(Math.abs(v.unconscious-rate*1100)>1e-7||Math.abs(v.worshipProgress-rates.worshipAutoBase*10*celestialSymbolProfile(a)*symbolismCivilizationFactor())>1e-7||v.symbolism!==123)throw Error('slow accumulation or legacy value');
+  if(Math.abs(v.unconscious-rate*1100)>1e-7||Math.abs(v.worshipProgress-rates.worshipAutoBase*30*celestialSymbolProfile(a)*symbolismCivilizationFactor())>1e-7||v.symbolism!==123)throw Error('slow accumulation or legacy value');
   if(!culturalScoreMarkup(a).includes('상징도 0/10')||!planetCultureMarkup(p).includes('symbolism-light'))throw Error('celestial indicators absent');
   const before=v.unconscious,previous=v.worshipProgress;accumulateCulture(s.age);if(v.unconscious!==before||v.worshipProgress!==previous)throw Error('double accumulation');
   s.civ=1;s.stage=4;p.lifeOutcome='civilization';
@@ -1159,7 +1159,7 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
  try{
  const p=scValidateEditorPrefs({format:'sc-editor-preferences-v1',values:{culturePromotion10Grade1:0,culturePromotion10Grade2:0,culturePromotion10Grade3:0,culturePromotion10Grade4:0,culturePromotion10Grade5:100,cultureSecularStage7:25,cultureStarUnconsciousBaseRate:25,cultureStarWorshipMin:333}});
  SC_EDITOR_PREFS.values=p.values;if(symbolBirthPromotion(1000,0)!==5||symbolBirthPromotion(1000,.999)!==5||p.values.cultureStarWorshipMin!==333||p.values.cultureStarUnconsciousBaseRate!==25)throw Error('custom promotion or legacy preservation');
- const bad=scValidateEditorPrefs({format:'sc-editor-preferences-v1',values:{culturePromotion10Grade5:99,cultureSecularStage7:25}});if(Object.hasOwn(bad.values,'culturePromotion10Grade5')||bad.values.cultureSecularStage7!==25)throw Error('invalid row not isolated');
+ const bad=scValidateEditorPrefs({format:'sc-editor-preferences-v1',values:{culturePromotion10Grade5:99,cultureSecularStage7:24}});if(Object.hasOwn(bad.values,'culturePromotion10Grade5')||bad.values.cultureSecularStage7!==24)throw Error('invalid row not isolated');
  debugSession={state:null};debugBuilding=true;debugFixture(false);s.solarEasterEgg=false;SC_EDITOR_PREFS.values=p.values;if(symbolismCivilizationFactor(7)!==.25||symbolismCivilizationFactor(6)!==.5)throw Error('custom secular rate ignored');s.solarEasterEgg=true;if(symbolismCivilizationFactor(7)!==1)throw Error('solar override');
  }finally{SC_EDITOR_PREFS.values=saved}
  results.push({i:'culture-editor-custom',title:'스택별 확률·문명별 상징도 설정 및 기존 값 보존',ok:true})
@@ -1200,8 +1200,8 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
    if(actual.some((x,i)=>Math.abs(x/N*100-SYMBOL_PROFILE_WEIGHTS[i])>2))throw Error('hash profile distribution '+actual);
    const custom=scValidateEditorPrefs({format:'sc-editor-preferences-v1',values:{cultureProfile0:0,cultureProfile1:0,cultureProfile2:0,cultureProfile3:0,cultureProfile4:100}});
    SC_EDITOR_PREFS.values=custom.values;if(celestialSymbolProfile(body)<.9)throw Error('profile preference ignored');
-   const bad=scValidateEditorPrefs({format:'sc-editor-preferences-v1',values:{cultureProfile0:58,cultureSecularStage7:25}});
-   if(Object.hasOwn(bad.values,'cultureProfile0')||bad.values.cultureSecularStage7!==25)throw Error('invalid profile settings not isolated');
+   const bad=scValidateEditorPrefs({format:'sc-editor-preferences-v1',values:{cultureProfile0:58,cultureSecularStage7:24}});
+   if(Object.hasOwn(bad.values,'cultureProfile0')||bad.values.cultureSecularStage7!==24)throw Error('invalid profile settings not isolated');
    results.push({i:'symbolism-profile-distribution',title:'자동 축적 유형 59:25:10:5:1 및 유효성 검증',ok:true,counts:actual})
   }finally{SC_EDITOR_PREFS.values=saved;debugSession={state:null};debugBuilding=false;running=false;job=null}
  }catch(err){results.push({i:'symbolism-profile-distribution',error:String(err.message)})}
@@ -1497,10 +1497,10 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
    SC_EDITOR_PREFS.values.academyMoonChance=65;SC_EDITOR_PREFS.values.academyMotherBonus=20;SC_EDITOR_PREFS.values.academyDwarfChance=10;SC_EDITOR_PREFS.values.academyAsteroidChance=5;
    if(academyChance(moon)!==.85||academyChance(dwarf)!==.1||academyChance(asteroid)!==.05)throw Error('success defaults');guardian.alive=false;if(academyChance(moon)!==.65)throw Error('mother bonus');guardian.alive=true;
    SC_EDITOR_PREFS.values.academyCandidateChance=100;SC_EDITOR_PREFS.values.academyCost=1000;SC_EDITOR_PREFS.values.academyMoonChance=100;SC_EDITOR_PREFS.values.academyDwarfChance=0;
-   const energy=s.energy;requestAcademy();if(s.pending?.type!=='academyRecruit')throw Error('recruit menu');resolve('recruit');if(s.pending?.type!=='academyAssign'||s.pending.extra.count!==2||s.energy!==energy-1000)throw Error('recruit count or cost');
+   const energy=s.energy;requestAcademy();if(s.pending?.type!=='academyRecruit'||!s.pending.text.includes(String.fromCharCode(10))||s.pending.text.includes(String.fromCharCode(92)+'n'))throw Error('recruit menu and line breaks');resolve('recruit');if(s.pending?.type!=='academyAssign'||s.pending.extra.count!==2||s.energy!==energy-1000)throw Error('recruit count or cost');
    resolve('body:'+moon.id);if(s.pending?.type!=='academyAssign'||s.pending.options.some(o=>o[0]==='body:'+moon.id))throw Error('duplicate guardian target');const w=celestialGuardians(moon)[0];if(!w||!w.academyTrained||w.artificial||awakeningPending(w)||warriorAttackLabel(w)!==warriorAttackLabel(guardian)||guardianSymbolName(w)!==guardianSymbolName(guardian)||w.attackElement!==attackElementFor(guardian))throw Error('moon inheritance or awakening');
    resolve('body:'+dwarf.id);if(s.pending?.type!=='academyResult'||!s.pending.text.includes('각성 성공: 1명')||!s.pending.text.includes('각성 실패: 1명')||celestialGuardians(dwarf).length)throw Error('result count');
-   resolve('ok');if(s.pending?.type!=='warriorBirth')throw Error('awakening notice');
+   resolve('ok');if(s.pending?.type!=='warriorBirth')throw Error('awakening notice');debugClearQueues();SC_EDITOR_PREFS.values.academyCandidateChance=0;requestAcademy();resolve('recruit');if(s.pending?.type!=='academyResult'||!s.pending.text.includes('발탁 후보생: 0명')||!s.pending.text.includes('각성 성공: 0명'))throw Error('zero candidates result');
   }finally{SC_EDITOR_PREFS.values=saved}
   results.push({i:'academy-guardian-recruitment',title:'학원 모집·정원·수호성 지정·잠금·위성 상속·성공 실패 결과',ok:true})
  }catch(err){results.push({i:'academy-guardian-recruitment',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
