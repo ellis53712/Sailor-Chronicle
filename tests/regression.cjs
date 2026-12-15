@@ -1577,7 +1577,7 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   b.name=old;if(w){w.body=old;w.name='세일러 '+old}
   migrateNumberedCelestialNames();if(numberedProperName(b.name)||b.id!==id||s.rng!==rng||w&&(w.body!==b.name||w.name!=='세일러 '+b.name))throw Error('numbered celestial migration');
   const reserved=new Set(['아벨리아']);for(let n=0;n<150;n++){const name=independentGuardianBodyName({id:'numeric-test-'+n},reserved,'별');if(numberedProperName(name)||numberedProperName(s.bodyNameOrigins[name].en))throw Error('numeric fallback');}
-  if(numberedProperName(uniqueWordName('테스트',new Set(['테스트']),bodyNameKey,'test')))throw Error('numeric collision fallback');
+  if(numberedProperName(uniqueWordName('테스트 2 이름',new Set(['테스트 이름']),bodyNameKey,'test')))throw Error('numeric collision fallback');
   results.push({i:'no-numbered-proper-names',title:'숫자 고유명 금지 및 기존 천체명 교정',ok:true})
  }catch(err){results.push({i:'no-numbered-proper-names',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
