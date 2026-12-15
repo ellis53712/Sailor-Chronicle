@@ -227,6 +227,19 @@ if(STRESS_CONFIG){
 
  debugSession={state:null};debugBuilding=true;running=false;job=null;
  try{
+  debugFixture(false);s.history=[];s.lifeNotices=[];s.namingNotices=[];delete s.firstNaturalDeathNoticeSeen;const [w,v]=s.warriors;const death=(x,age=s.age)=>({kind:'return',title:'세일러 전사 자연사',text:x.name+'의 스타 시드가 수호성으로 돌아갔습니다.',warriorId:x.id,age,key:x.id+'|natural|'+age});
+  s.lifeNotices=[death(w),death(v)];if(!showNextLifeNotice()||s.pending?.type!=='warriorLife'||!s.firstNaturalDeathNoticeSeen||s.lifeNotices.length!==1)throw Error('first natural death must block');
+  s.pending=null;planetResume=null;running=true;const savedJob={type:'test'};job=savedJob;if(showNextLifeNotice()||s.pending||!running||job!==savedJob||s.namingNotices.length!==1||s.namingNotices[0].eventType!=='warriorLife'||!s.namingNotices[0].auto||s.namingNotices[0].minorToggle!==false)throw Error('repeat natural death interrupted play');
+  if(toastEventEyebrow(s.namingNotices[0])!=='전사 생애 · WARRIOR LIFE')throw Error('wrong toast category');
+  s.lifeNotices=[{...death(w),kind:'lost',title:'스타 시드의 상실'}];if(!showNextLifeNotice()||s.pending?.type!=='warriorLife')throw Error('seed loss must block');
+  s.pending=null;planetResume=null;delete s.firstNaturalDeathNoticeSeen;s.history=[{age:s.age-1,text:'세일러 과거 자연사 — 500세'}];s.lifeNotices=[death(w)];if(showNextLifeNotice()||s.pending||!s.firstNaturalDeathNoticeSeen)throw Error('legacy death history ignored');
+  s.solarEasterEgg=true;s.lifeNotices=[death(w)];if(!showNextLifeNotice()||s.pending?.type!=='warriorLife')throw Error('solar history must block');
+  results.push({i:'repeat-natural-death',title:'성계 최초 자연사 확인·이후 자동 알림·기존 기록 및 상실 예외',ok:true});
+ }catch(err){results.push({i:'repeat-natural-death',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null;debugSession={state:null}}
+
+
+ debugSession={state:null};debugBuilding=true;running=false;job=null;
+ try{
   debugFixture(false);s.stage=9;s.civ=6;s.theme='회귀검사용 미등록 테마';s.aiConcepts=[];s.nextSurveyAge=s.age+1000;s.nextMinorDiscoveryAge=s.age+1000;
   for(const p of s.planets){p.moon=false;p.extraMoons=[]}
   const home=s.planets[0],other=s.planets.at(-1);home.lifeOutcome='civilization';other.lifeOutcome='noLife';other.kind='사막';
