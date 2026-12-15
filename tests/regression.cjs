@@ -1468,6 +1468,18 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   try{SC_EDITOR_PREFS.popupRules=[rule];scApplyPopup('modal',titleNode,bodyNode,true,{name:'세일러 라벤더리스'},'warriorBirth');if(titleNode.textContent!==title||introNode.textContent!==expected)throw Error('popup rendering');}finally{SC_EDITOR_PREFS.popupRules=prev}
   results.push({i:'birth-popup-saved-wording',title:'저장된 이전 탄생 문구 교정 및 제목 보존',ok:true})
  }catch(err){results.push({i:'birth-popup-saved-wording',error:String(err.message)})}
+
+ try{
+  const cases=[['마늘','Garlic','마늘은 Allium sativum 의 한국명'],['라벤더','Lavender','라벤더의 색상명'],['스피어민트','Spearmint','스피어민트의 영어 명칭'],['아욱','Malva','아욱의 학명 Malva verticillata']];
+  for(const [concept,word,basis] of cases){
+   const root={stem:word,word,basis,language:word==='Malva'?'Latin':'English'},origin=groundedNameOrigin(concept,root),row={concept,en:word+'ia',origin,motifRoot:root},expected=concept+'에서 유래',original=JSON.stringify(row);
+   if(!origin.includes(basis)||nameOriginSentence([origin],row)!==expected||nameOriginSentence([origin])!==expected)throw Error('origin display '+concept);
+   const lore='창작 표기: '+row.en+'\\n작명 유래: '+origin+'\\n문화적 해석: 상징';
+   if(conciseNameLore(lore,row)!=='창작 표기: '+row.en+'\\n작명 유래: '+expected+'\\n문화적 해석: 상징'||JSON.stringify(row)!==original)throw Error('lore or evidence changed '+concept);
+   if(!nameOriginSentence([origin],{...row,en:'Other'}).includes('미확정'))throw Error('unverified root displayed as verified');
+  }
+  results.push({i:'concise-motif-origin',title:'작명 유래 간결화 및 기존 어원 데이터 보존',ok:true})
+ }catch(err){results.push({i:'concise-motif-origin',error:String(err.message)})}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
