@@ -720,6 +720,19 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   s.bodyNameOrigins[p.name]={concept:p.concept,en:'Coralria',motifRoot:{language:'English',word:'Coral Pink',stem:'Coral',reading:'산호',basis:'산호 핑크의 색상명'}};
   s.sandbox=false;s.debugEllisFixture=false;s.solarEasterEgg=false;migrateGroundedBodyNames();
   if(p.name.includes('산호')||!s.bodyNameOrigins[p.name]?.motifRoot)throw Error('legacy translated name not corrected '+p.name);
+  for(const [concept,stem,reading] of [['쑥','Mugwort','머그워트'],['아욱','Malva','말바'],['우엉','Arctium','아르크티움'],['석류','Pomegranate','포머그래닛'],['대나무','Bamboo','뱀부']]){
+   const root=groundedNamingRoots(concept,'허브').find(x=>x.stem===stem);
+   if(!root||root.reading!==reading)throw Error('foreign reading '+concept);
+  }
+  for(const [ko,en] of colorKeywordRows())for(const root of groundedNamingRoots(ko,'색상'))if(root.basis.endsWith('의 색상명')&&root.reading!==foreignPaletteReading(root.stem))throw Error('native color reading '+ko);
+  const badHerb={name:'아욱',language:'Latin',word:'Arctium',stem:'Arctium',reading:'아크티움',basis:'아욱의 학명'};
+  if(normalizeNamingRoots([badHerb],['아욱']).length)throw Error('incorrect herb genus accepted');
+  s.theme='허브';s.aiNamingRoots=[badHerb];p.concept='쑥';p.name='쑥아르';p.color='#85c445';s.bodyNameOrigins[p.name]={concept:'쑥',en:'Mugwortar',motifRoot:{language:'English',word:'Mugwort',stem:'Mugwort',reading:'쑥',basis:'쑥의 색상명'}};
+  migrateGroundedBodyNames();
+  if(p.name.includes('쑥')||!['Mugwort','Artemisia'].includes(s.bodyNameOrigins[p.name]?.motifRoot?.stem))throw Error('legacy mugwort name not corrected '+p.name);
+  p.concept='아욱';p.name='아크우스';s.bodyNameOrigins[p.name]={concept:'아욱',en:'Arcus',motifRoot:{language:'Latin',word:'Arctium',stem:'Arc',reading:'아크',basis:'아욱의 학명 Arctium lappa'}};
+  migrateGroundedBodyNames();
+  if(p.name==='아크우스'||!['Mallow','Malva'].includes(s.bodyNameOrigins[p.name]?.motifRoot?.stem))throw Error('legacy mallow etymology not corrected');
   results.push({i:'color-root-pronunciation',title:'색상표 독음·AI 산호 번역 차단·기존 미각성 천체명 보정',ok:true})
  }catch(err){results.push({i:'color-root-pronunciation',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
  try{
