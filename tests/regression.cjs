@@ -1252,7 +1252,7 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   const savedYears=SC_EDITOR_PREFS.values.cultureMaturityPrehistoryYears;
   delete SC_EDITOR_PREFS.values.cultureMaturityPrehistoryYears;
   try{
-   sv.unconscious=0;pv.unconscious=0;delete sv.firstMaturityFloor;delete pv.firstMaturityFloor;sv.at=pv.at=s.age;planet.formed=false;planet.seedIntact=false;
+   sv.unconscious=0;pv.unconscious=0;delete sv.firstMaturityFloor;delete pv.firstMaturityFloor;delete s.firstMaturityArchive?.[star.id];delete s.firstMaturityArchive?.[planet.id];sv.at=pv.at=s.age;planet.formed=false;planet.seedIntact=false;
    s.planets=[planet];s.lostBodies=[];delete s.firstPlanetMaturityAt;
    if(maturityYearsRemaining(star,sv)!==Infinity)throw Error('stellar maturity scheduled before planet');
    accumulateCulture(s.age+1e7);s.age+=1e7;
@@ -1554,6 +1554,16 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   debugFixture(false);debugClearQueues();s.warriors=[];s.checkpoints=[];const b=s.stars[0];b.guarded=false;b.formed=true;b.lost=false;b.seedIntact=true;delete b.seedStolenBy;s.cultureAccumulation={};const v=s.cultureAccumulation[b.id]={unconscious:640,at:s.age};preserveFirstMaturity(b,v);v.unconscious=0;if(seedMaturity(b)!==64)throw Error('stored maturity floor');preserveFirstMaturity(b,v);if(v.unconscious!==640)throw Error('repair floor');checkpoint();s.age+=1;delete s.cultureAccumulation[b.id];if(repairFirstMaturityProgress()!==1||seedMaturity(b)!==64)throw Error('recover checkpoint');delete s.cultureAccumulation[b.id];b.rebuiltAt=s.age;if(repairFirstMaturityProgress()!==0||seedMaturity(b)!==0)throw Error('do not inherit former seed');
   results.push({i:'first-maturity-loss-protection',title:'미탄생 숙성도 감소 방지·체크포인트 복구·재건 시 새 시드 분리',ok:true})
  }catch(err){results.push({i:'first-maturity-loss-protection',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
+ debugSession={state:null};debugBuilding=true;
+ try{
+  debugFixture(false);debugClearQueues();s.solarEasterEgg=false;s.warriors=[];s.everWarrior=false;s.checkpoints=[];s.cultureAccumulation={};s.firstMaturityArchive={};s.birthQueue=[];
+  const bodies=[s.stars[0],...s.planets.slice(0,2)],first=bodies[0];for(const [i,b] of bodies.entries()){b.formed=true;b.lost=false;b.seedIntact=true;b.guarded=false;delete b.seedStolenBy;const v=s.cultureAccumulation[b.id]={unconscious:[1000,640,370][i],namingProgress:0,worshipProgress:300,at:s.age};preserveFirstMaturity(b,v)}
+  const w=makeWarrior(first);if(!w||!awakeningPending(w)||seedMaturity(first)!==0||s.firstMaturityArchive[first.id]||seedMaturity(bodies[1])!==64||seedMaturity(bodies[2])!==37)throw Error('first birth changed unrelated seed');
+  checkpoint();s.age=w.awakenAt;delete s.cultureAccumulation[bodies[1].id];delete s.cultureAccumulation[bodies[2].id];if(!completeAdolescentAwakening(w)||seedMaturity(bodies[1])!==64||seedMaturity(bodies[2])!==37||s.cultureAccumulation[bodies[1].id].unconscious!==640||s.cultureAccumulation[bodies[2].id].unconscious!==370)throw Error('first awakening changed unrelated seed');
+  if(celestialMaturity(first)!==null||!culturalScoreMarkup(bodies[1]).includes('aria-valuenow="64.00"')||!culturalScoreMarkup(bodies[2]).includes('aria-valuenow="37.00"'))throw Error('first awakening display');
+  const other=bodies[1];resetGuardianMaturity(w,other);if(seedMaturity(other)!==64)throw Error('mismatched guardian reset');delete s.cultureAccumulation[other.id];s.checkpoints=[];if(repairFirstMaturityProgress()!==1||seedMaturity(other)!==64)throw Error('independent maturity archive repair');
+  results.push({i:'first-awakening-unrelated-maturity',title:'최초 전사 탄생·각성 시 다른 천체 숙성값 및 화면 표시 유지',ok:true})
+ }catch(err){results.push({i:'first-awakening-unrelated-maturity',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
