@@ -387,6 +387,16 @@ if(STRESS_CONFIG){
   if(formCulturalConcept(b,new Set(['건메탈']),true)!==null)throw Error('exhausted color pool selected mismatch');
   if(conciseNameLore('창작 표기: Test\\n색상 불일치: 건메탈 · 기존 이름 유지\\n문화적 해석: 상징').includes('불일치'))throw Error('legacy mismatch text remained');
   results.push({i:'strict-color-naming',title:'색상 불일치 후보·어근 차단 및 레거시 문구 제거',ok:true});
+  for(const theme of ['감정','정서','인간의 감정','감정의 종류','emotions','감정 테마']){
+   s.theme=theme;s.aiConcepts=['사랑','파동','금속','별','푸른 행성의 상징','분노'];
+   const fixed=strictThemePool(theme),valid=cleanAIConcepts(s.aiConcepts,theme);
+   if(!fixed||fixed.length<50||valid.join(',')!=='사랑,분노'||themedConceptPool().some(k=>!fixed.includes(k)))throw Error('emotion strict pool '+theme);
+   const body={id:'P-EMOTION',name:'P-EMOTION',formed:true,seedIntact:true,kind:'암석',color:'#d4b0e9'};
+   const used=new Set(fixed);if(immediateNamingConcept(body,used)!==null)throw Error('emotion fallback leaked '+theme);
+   const choice=immediateNamingConcept(body,new Set());if(!choice||!fixed.includes(choice))throw Error('emotion candidate '+theme+' '+choice);
+  }
+  s.theme='감정 + 원소';if(!themeKeywordAllowed('산소',s.theme)||!themeKeywordAllowed('슬픔',s.theme)||themeKeywordAllowed('파동',s.theme))throw Error('mixed emotion theme');
+  results.push({i:'strict-emotion-naming',title:'감정 테마·복합 테마 검증 및 소진 시 무관 키워드 차단',ok:true});
  }catch(err){results.push({i:'strict-color-naming',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null;debugSession={state:null}}
 
  debugSession={state:null};debugBuilding=true;running=false;job=null;
