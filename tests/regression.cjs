@@ -1060,13 +1060,17 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   if(nextNaturalCultureReviewAge()!==s.age||!cultureNaturalReady(star))throw Error('unobserved maturity scheduling');
   if(!cultureNaturalAttempt(star,new Set()))throw Error('unobserved awakening failed');
   const w=s.warriors.find(w=>w.bodyId===star.id);
-  if(!w||awakeningPending(w)||w.birthOrigin!=='preObservation'||!star.concept||star.name===star.id||s.celestialDiscoveries[star.id]||s.awakeningRevelations[star.id]!==s.age||cultureNaturalAttempt(star,new Set()))throw Error('revelation identity or duplicate');
+  if(!w||!awakeningPending(w)||w.awakenAt<w.born+14||w.awakenAt>w.born+18||w.birthOrigin!=='preObservation'||!star.concept||star.name===star.id||s.celestialDiscoveries[star.id]||s.awakeningRevelations[star.id]!==s.age||cultureNaturalAttempt(star,new Set()))throw Error('revelation identity or duplicate');
   const queued=(s.birthQueue||[]).slice();if(queued.filter(id=>id===w.id).length!==1)throw Error('first birth notice not queued exactly once');
   const blocking={type:'planetEvent',title:'기존 알림',text:'',options:[['ok','확인']]};s.pending=blocking;
   if(showNextBirth()||showQueuedNotice()||s.pending!==blocking||!s.birthQueue.includes(w.id))throw Error('birth notice overwrote pending event');
   s.pending=null;
-  if(!showQueuedNotice()||s.pending?.type!=='warriorBirth'||s.pending.extra?.warriorId!==w.id||s.pending.title!=='세일러 전사 탄생 및 최초 각성'||guardianEventKind(s.pending,w)!=='awakening'||!s.pending.text.includes('탄생과 동시에 각성했습니다.')||s.birthQueue.includes(w.id))throw Error('combined first birth notification missing');
+  if(!showQueuedNotice()||s.pending?.type!=='warriorBirth'||s.pending.extra?.warriorId!==w.id||s.pending.title!=='축하합니다! 세일러 전사 탄생'||guardianEventKind(s.pending,w)!=='birth'||!s.pending.text.includes('상태: 미각성')||s.birthQueue.includes(w.id))throw Error('first birth notification missing');
   s.pending=null;if(showNextBirth())throw Error('duplicate birth notice');
+  const awakeningAt=w.awakenAt;s.age=awakeningAt-1;
+  if(completeAdolescentAwakening(w)||active().includes(w)||showNextBirth())throw Error('premature awakening');
+  s.age=awakeningAt;if(!completeAdolescentAwakening(w)||awakeningPending(w)||!showNextBirth()||s.pending.title!=='세일러 전사 최초 각성'||guardianEventKind(s.pending,w)!=='awakening'||w.awakenedAt-w.born<14||w.awakenedAt-w.born>18)throw Error('separate awakening notice missing');
+  s.pending=null;if(showNextBirth())throw Error('duplicate awakening notice');
   s.solarEasterEgg=true;if(preObservationAwakeningEligible(planet))throw Error('solar exception');
   results.push({i:'pre-observation-natural-awakening',title:'미관측 항성·행성·생명권 위성 자연 각성·테마 명명·중복 및 제외 검증',ok:true});
  }catch(err){results.push({i:'pre-observation-natural-awakening',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
@@ -1117,7 +1121,7 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   if(!cultureNaturalReady(body)||!Number.isFinite(nextNaturalCultureReviewAge()))throw Error('guaranteed review missing');
   if(symbolBirthPromotion(1000,0)!==1||symbolBirthPromotion(1000,.05)!==2||symbolBirthPromotion(1000,.99)!==5||symbolBirthPromotion(0,.99)!==0||symbolBirthGrade(7,1000,.99)!==8)throw Error('birth grade probability or cap');
   if(!cultureNaturalAttempt(body,new Set()))throw Error('guaranteed awakening blocked');
-  const w=s.warriors.find(w=>w.bodyId===body.id);if(!w||awakeningPending(w)||culturalScoreMarkup(body).includes('seed-maturity-track')||!culturalScoreMarkup(body).includes('상징도'))throw Error('gauge not hidden after awakening');
+  const w=s.warriors.find(w=>w.bodyId===body.id);if(!w||!awakeningPending(w)||celestialMaturity(body)!==0)throw Error('childhood maturity gauge');s.birthQueue=[];s.age=w.awakenAt;if(!completeAdolescentAwakening(w)||awakeningPending(w)||culturalScoreMarkup(body).includes('seed-maturity-track')||!culturalScoreMarkup(body).includes('상징도'))throw Error('gauge not hidden after awakening');
   w.alive=false;w.diedAt=s.age;w.naturalRebirthAt=s.age+100;w.rebirthTimingVersion=2;s.age+=50;
   if(celestialMaturity(body)!==50||!culturalScoreMarkup(body).includes('seed-maturity-track'))throw Error('death gauge');
   const reservedStart=w.diedAt;delete w.naturalRebirthAt;delete w.rebirthTimingVersion;w.faith={score:0};if(!planSailorRebirth(w,reservedStart))throw Error('rebirth schedule failed');const independentEnd=w.naturalRebirthAt,independentAge=warriorAwakeningAge(w);for(const score of [200,1000]){w.faith.score=score;delete w.naturalRebirthAt;delete w.rebirthTimingVersion;if(!planSailorRebirth(w,reservedStart)||w.naturalRebirthAt!==independentEnd||warriorAwakeningAge(w)!==independentAge)throw Error('symbolism affected rebirth or awakening')}w.rebirthTimingVersion=2;w.naturalRebirthAt=reservedStart+100;w.rebirthMaturityStart=reservedStart;if(!planSailorRebirth(w)||w.naturalRebirthAt!==independentEnd||w.rebirthTimingVersion!==3)throw Error('old rebirth timing migration');const g=w.birthGrade;w.g=Math.min(17,g+3);w.faith={score:1000};inheritRebirthMemory(w);if(w.g!==g||w.birthGrade!==g)throw Error('rebirth grade rerolled');
