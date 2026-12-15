@@ -1068,6 +1068,10 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();
   s.solarEasterEgg=false;s.sandbox=false;
   if(WARRIOR_COLORS.length!==1000||new Set(WARRIOR_COLORS.map(r=>r[2])).size!==1000||new Set(WARRIOR_COLORS.map(r=>r[0])).size!==1000||new Set(WARRIOR_COLORS.map(r=>r[1].toLowerCase())).size!==1000)throw Error('palette count or duplicates');
+  if(LEGACY_COLOR_NAMES.length!==834||new Set(WARRIOR_COLORS.map(r=>minorConceptKey(r[0]))).size!==1000||new Set(WARRIOR_COLORS.map(r=>minorConceptKey(r[1]))).size!==1000)throw Error('distinct color naming');
+  for(const [ko,en,hex] of LEGACY_COLOR_NAMES){if(paletteColorRow(ko)?.[2]!==hex||paletteColorRow(en)?.[2]!==hex||colorConceptRow(ko)?.[2]!==hex||colorConceptRow(en)?.[2]!==hex)throw Error('legacy color alias '+ko)}
+  for(const [ko,en,hex] of WARRIOR_COLORS){if(colorInfo(hex).ko!==ko||paletteColorRow(ko)?.[2]!==hex||paletteColorRow(en)?.[2]!==hex)throw Error('new palette color '+ko)}
+  if(WARRIOR_COLORS.slice(166).some(r=>/^(소프트|새틴|브릴리언트|미스트|리치|비비드|더스티|페일|딥) /.test(r[0])))throw Error('repetitive shade prefixes');
   const oldSeed=s.seed,oldRng=s.rng,colors=new Set();
   for(let i=0;i<2000;i++){s.seed='stellar-color-test-'+i;const c=chooseStellarThemeColor('S-001',new Set());colors.add(c);if(c!==chooseStellarThemeColor('S-001',new Set()))throw Error('non-deterministic color')}
   if(colors.size<800||s.rng!==oldRng)throw Error('color concentration or RNG consumption');
