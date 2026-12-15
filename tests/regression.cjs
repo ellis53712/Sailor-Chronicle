@@ -1519,13 +1519,14 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
    s.stars=[star];const base=maturityRate(0,planet),stellar=maturityRate(0,star),comet=maturityRate(0,body);
    for(let n=1;n<=4;n++){
     s.stars=Array.from({length:n},(_,i)=>({...star,id:'S-MULTI-'+i}));
-    if(Math.abs(maturityStarCountFactor()-1/n)>1e-12||Math.abs(maturityRate(0,planet)-base/n)>1e-12||Math.abs(maturityRate(0,star)-stellar/n)>1e-12||Math.abs(maturityRate(0,body)-comet/n)>1e-12)throw Error('star count rate '+n);
-    if(Math.abs(maturityAdvance(400,0,0,Infinity,1000,planet).years-48000*n)>1e-6)throw Error('star count ETA '+n);
-    if(Math.abs(maturityAdvance(400,0,0,1000,1000,planet).progress-(400+1000*base/n))>1e-8)throw Error('preserve maturity '+n)
+    const divisor=1+(n-1)*.25;
+    if(Math.abs(maturityStarCountFactor()-1/divisor)>1e-12||Math.abs(maturityRate(0,planet)-base/divisor)>1e-12||Math.abs(maturityRate(0,star)-stellar/divisor)>1e-12||Math.abs(maturityRate(0,body)-comet/divisor)>1e-12)throw Error('star count rate '+n);
+    if(Math.abs(maturityAdvance(400,0,0,Infinity,1000,planet).years-48000*divisor)>1e-6)throw Error('star count ETA '+n);
+    if(Math.abs(maturityAdvance(400,0,0,1000,1000,planet).progress-(400+1000*base/divisor))>1e-8)throw Error('preserve maturity '+n)
    }
    s.stars=[star,{...star,id:'S-LOST',lost:true},{...star,id:'S-UNFORMED',formed:false}];if(maturityStarCountFactor()!==1)throw Error('exclude absent stars');
    s.stars=[star,{...star,id:'S-SECOND'}];SC_EDITOR_PREFS.values.cultureFirstBirthExtraStarPenalty=50;if(Math.abs(maturityStarCountFactor()-2/3)>1e-12)throw Error('custom penalty');SC_EDITOR_PREFS.values.cultureFirstBirthExtraStarPenalty=0;if(maturityStarCountFactor()!==1)throw Error('disabled penalty');
-   SC_EDITOR_PREFS.values.cultureFirstBirthExtraStarPenalty=100;s.stage=3;if(Math.abs(maturityRate(0,planet)-1000/1e10/2)>1e-15)throw Error('prehistory multi');s.solarEasterEgg=true;if(maturityStarCountFactor()!==1)throw Error('solar exception');
+   SC_EDITOR_PREFS.values.cultureFirstBirthExtraStarPenalty=25;s.stage=3;if(Math.abs(maturityRate(0,planet)-1000/1e10/1.25)>1e-15)throw Error('prehistory multi');s.solarEasterEgg=true;if(maturityStarCountFactor()!==1)throw Error('solar exception');
   }finally{SC_EDITOR_PREFS.values=oldValues;s.stars=oldStars;s.solarEasterEgg=oldSolar;s.stage=oldStage}
   results.push({i:'multi-star-maturity-rate',title:'다중성계 최초 숙성 배율·예상 기간·기존 누적값 보존',ok:true})
  }catch(err){results.push({i:'multi-star-maturity-rate',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
