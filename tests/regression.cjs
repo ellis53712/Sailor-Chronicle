@@ -1061,6 +1061,12 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   if(!cultureNaturalAttempt(star,new Set()))throw Error('unobserved awakening failed');
   const w=s.warriors.find(w=>w.bodyId===star.id);
   if(!w||awakeningPending(w)||w.birthOrigin!=='preObservation'||!star.concept||star.name===star.id||s.celestialDiscoveries[star.id]||s.awakeningRevelations[star.id]!==s.age||cultureNaturalAttempt(star,new Set()))throw Error('revelation identity or duplicate');
+  const queued=(s.birthQueue||[]).slice();if(queued.filter(id=>id===w.id).length!==1)throw Error('first birth notice not queued exactly once');
+  const blocking={type:'planetEvent',title:'기존 알림',text:'',options:[['ok','확인']]};s.pending=blocking;
+  if(showNextBirth()||showQueuedNotice()||s.pending!==blocking||!s.birthQueue.includes(w.id))throw Error('birth notice overwrote pending event');
+  s.pending=null;
+  if(!showQueuedNotice()||s.pending?.type!=='warriorBirth'||s.pending.extra?.warriorId!==w.id||s.pending.title!=='세일러 전사 탄생 및 최초 각성'||guardianEventKind(s.pending,w)!=='awakening'||!s.pending.text.includes('탄생과 동시에 각성했습니다.')||s.birthQueue.includes(w.id))throw Error('combined first birth notification missing');
+  s.pending=null;if(showNextBirth())throw Error('duplicate birth notice');
   s.solarEasterEgg=true;if(preObservationAwakeningEligible(planet))throw Error('solar exception');
   results.push({i:'pre-observation-natural-awakening',title:'미관측 항성·행성·생명권 위성 자연 각성·테마 명명·중복 및 제외 검증',ok:true});
  }catch(err){results.push({i:'pre-observation-natural-awakening',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
