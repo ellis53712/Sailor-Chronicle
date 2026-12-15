@@ -864,6 +864,13 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   f.score=500;if(guardianSymbolismStacks(w)!==5||guardianFaithCombatMultiplier(w)!==1||guardianFaithMarkup(w).split('symbolism-light lit').length!==6)throw Error('five lights or power');
   f.score=1000;if(guardianSymbolismStacks(w)!==10||guardianFaithCombatMultiplier(w)!==1||guardianFaithMarkup(w).split('symbolism-light lit').length!==11)throw Error('max or legacy compatibility');
   f.score=90;guardianFaithVictory([w]);if(guardianSymbolismStacks(w)!==1)throw Error('victory worship stack');
+  {const home=sharedSeedBody(w);if(!home)throw Error('missing guardian seed body');
+   const stage=f.civStage??s.stage,expected=cultureWorshipRate(home,cultureRates(home),stage);
+   if(Math.abs(guardianNaturalWorshipRate(w,f,1,1)-expected)>1e-12)throw Error('awakening worship discontinuity');
+   if(Math.abs(guardianNaturalWorshipRate(w,f,.5,.1)-expected*.05)>1e-12)throw Error('quality or factor lost');
+   f.score=0;f.lastAt=s.age;s.age+=10;guardianFaithTick();
+   if(Math.abs(f.score-Math.min(1000,expected*10))>1e-7)throw Error('guardian worship tick rate');
+  }
   const score=f.score;w.alive=false;s.age+=100;guardianFaithTick();if(f.score!==score||guardianFaithCombatMultiplier(w)!==1)throw Error('historical score or inactive power');
   w.alive=true;w.seedStolenBy='test';guardianFaithVictory([w]);if(f.score!==score||guardianFaithCombatMultiplier(w)!==1)throw Error('stolen seed worship');
   if(culturalGuardianBonuses(w).combat!==0||culturalGuardianBonuses(w).resonance!==0)throw Error('double culture bonus');
