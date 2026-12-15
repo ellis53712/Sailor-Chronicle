@@ -1138,7 +1138,7 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   if(!cultureNaturalReady(body)||!Number.isFinite(nextNaturalCultureReviewAge()))throw Error('guaranteed review missing');
   if(symbolBirthPromotion(1000,0)!==1||symbolBirthPromotion(1000,.05)!==2||symbolBirthPromotion(1000,.99)!==5||symbolBirthPromotion(0,.99)!==0||symbolBirthGrade(7,1000,.99)!==8)throw Error('birth grade probability or cap');
   if(!cultureNaturalAttempt(body,new Set()))throw Error('guaranteed awakening blocked');
-  const w=s.warriors.find(w=>w.bodyId===body.id);if(!w||!awakeningPending(w)||celestialMaturity(body)!==0)throw Error('childhood maturity gauge');s.birthQueue=[];s.age=w.awakenAt;if(!completeAdolescentAwakening(w)||awakeningPending(w)||culturalScoreMarkup(body).includes('seed-maturity-track')||!culturalScoreMarkup(body).includes('상징도'))throw Error('gauge not hidden after awakening');
+  const w=s.warriors.find(w=>w.bodyId===body.id);if(!w||!awakeningPending(w)||celestialMaturity(body)!==null||seedMaturity(body)!==0||culturalScoreMarkup(body).includes('seed-maturity-track')||!culturalScoreMarkup(body).includes('상징도'))throw Error('birth maturity reset or visibility');s.birthQueue=[];s.age=w.awakenAt;if(!completeAdolescentAwakening(w)||awakeningPending(w)||culturalScoreMarkup(body).includes('seed-maturity-track')||!culturalScoreMarkup(body).includes('상징도'))throw Error('gauge not hidden after awakening');
   w.alive=false;w.diedAt=s.age;w.naturalRebirthAt=s.age+100;w.rebirthTimingVersion=2;s.age+=50;
   if(celestialMaturity(body)!==50||!culturalScoreMarkup(body).includes('seed-maturity-track'))throw Error('death gauge');
   const reservedStart=w.diedAt;delete w.naturalRebirthAt;delete w.rebirthTimingVersion;w.faith={score:0};if(!planSailorRebirth(w,reservedStart))throw Error('rebirth schedule failed');const independentEnd=w.naturalRebirthAt,independentAge=warriorAwakeningAge(w);for(const score of [200,1000]){w.faith.score=score;delete w.naturalRebirthAt;delete w.rebirthTimingVersion;if(!planSailorRebirth(w,reservedStart)||w.naturalRebirthAt!==independentEnd||warriorAwakeningAge(w)!==independentAge)throw Error('symbolism affected rebirth or awakening')}w.rebirthTimingVersion=2;w.naturalRebirthAt=reservedStart+100;w.rebirthMaturityStart=reservedStart;if(!planSailorRebirth(w)||w.naturalRebirthAt!==independentEnd||w.rebirthTimingVersion!==3)throw Error('old rebirth timing migration');const g=w.birthGrade;w.g=Math.min(17,g+3);w.faith={score:1000};inheritRebirthMemory(w);if(w.g!==g||w.birthGrade!==g)throw Error('rebirth grade rerolled');
@@ -1414,6 +1414,25 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   delete w.awakenAt;w.awakenedAt=s.age;w.reincarnations=0;if(birthNoticeText(w).includes(phrase))throw Error('awakening wording changed');
   results.push({i:'first-birth-intro',title:'최초 탄생 문구·전사명 보존·환생 및 각성 분리',ok:true})
  }catch(err){results.push({i:'first-birth-intro',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
+
+ try{
+  debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();s.solarEasterEgg=false;
+  const w=s.warriors.find(x=>sharedSeedWarrior(x)&&sharedSeedBody(x)),b=sharedSeedBody(w);if(!w||!b)throw Error('fixture');
+  w.alive=true;w.born=s.age;w.awakenAt=s.age+16;delete w.awakenedAt;
+  const v=s.cultureAccumulation[b.id]={unconscious:1000,namingProgress:51,worshipProgress:200,symbolism:30,at:s.age};
+  delete s.birthMaturityResetVersion;migrateBirthMaturityReset();
+  if(v.unconscious!==0||v.namingProgress!==51||v.worshipProgress!==200||v.symbolism!==30||celestialMaturity(b)!==null||culturalScoreMarkup(b).includes('seed-maturity-track'))throw Error('legacy reset');
+  accumulateCulture(s.age+5);s.age+=5;
+  if(v.unconscious!==0||celestialMaturity(b)!==null||culturalScoreMarkup(b).includes('seed-maturity-track'))throw Error('childhood accumulation');
+  w.alive=false;w.diedAt=s.age;w.rebirthMaturityStart=s.age;w.naturalRebirthAt=s.age+100;w.seedIntact=true;setSharedWarriorSeed(w,true);
+  s.age+=50;if(celestialMaturity(b)!==50||!culturalScoreMarkup(b).includes('seed-maturity-track'))throw Error('death maturity');
+  s.age=w.naturalRebirthAt;v.unconscious=1000;
+  completeSailorRebirth(w);
+  if(!w.alive||!awakeningPending(w)||v.unconscious!==0||celestialMaturity(b)!==null||culturalScoreMarkup(b).includes('seed-maturity-track'))throw Error('rebirth maturity reset');
+  accumulateCulture(s.age+5);s.age+=5;if(v.unconscious!==0||celestialMaturity(b)!==null)throw Error('rebirth childhood accumulation');
+  s.age=w.awakenAt;if(!completeAdolescentAwakening(w)||celestialMaturity(b)!==null||v.unconscious!==0)throw Error('awakening maturity');
+  results.push({i:'maturity-stop-on-birth',title:'탄생·환생 즉시 숙성 초기화 및 생존 중 숨김·누적 중단',ok:true})
+ }catch(err){results.push({i:'maturity-stop-on-birth',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
