@@ -971,7 +971,7 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   delete SC_EDITOR_PREFS.values[prefix+'WorshipMin'];delete SC_EDITOR_PREFS.values[prefix+'WorshipBaseRate'];
   SC_EDITOR_PREFS.values[prefix+'SymbolismMin']=999;SC_EDITOR_PREFS.values[prefix+'SymbolismBaseRate']=999;
   if(cultureMinimum(body)[1]!==200)throw Error('legacy minimum leaked');
-  const rate=cultureRates(body);if(Math.abs(cultureWorshipRate(body,rate)-rate.worshipAutoBase*.1*celestialSymbolProfile(body)*symbolismCivilizationFactor())>1e-12)throw Error('default worship rate');
+  const rate=cultureRates(body);if(Math.abs(cultureWorshipRate(body,rate)-rate.worshipAutoBase*.5*celestialSymbolProfile(body)*symbolismCivilizationFactor())>1e-12)throw Error('default worship rate');
   SC_EDITOR_PREFS.values[prefix+'WorshipMin']=350;
   if(cultureMinimum(body)[1]!==350)throw Error('custom worship threshold');
   s.cultureAccumulation[body.id]={unconscious:999,symbolism:0,worshipProgress:349,at:s.age};
@@ -1123,10 +1123,11 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   const body=s.stars[0],prefix='culture'+cultureType(body);
   SC_EDITOR_PREFS.values={cultureTechnologyMode:1};for(let i=4;i<=11;i++)SC_EDITOR_PREFS.values['cultureGlobalTechnologyStage'+i]=.1;
   const low=cultureRates(body),auto=cultureWorshipRate(body,low);
-  if(!(auto>0)||Math.abs(auto-low.worshipAutoBase*.1*celestialSymbolProfile(body)*1.5)>1e-12)throw Error('auto base or primitive factor');
+  if(!(auto>0)||Math.abs(auto-low.worshipAutoBase*.5*celestialSymbolProfile(body)*.75)>1e-12)throw Error('auto base or primitive factor');
   SC_EDITOR_PREFS.values[prefix+'WorshipBaseRate']=40;SC_EDITOR_PREFS.values[prefix+'WorshipBaseYears']=100;
   const manual=cultureWorshipRate(body,low);
-  if(Math.abs(manual-low.worshipBase*.4*1.5)>1e-12)throw Error('manual base incorrectly reduced');
+  SC_EDITOR_PREFS.values.cultureWorshipAutoRate=10;if(Math.abs(cultureWorshipRate(body,low)-manual)>1e-12)throw Error('manual rate affected by auto multiplier');delete SC_EDITOR_PREFS.values[prefix+'WorshipBaseRate'];if(Math.abs(cultureWorshipRate(body,low)-auto/5)>1e-12)throw Error('legacy auto rate override');delete SC_EDITOR_PREFS.values.cultureWorshipAutoRate;SC_EDITOR_PREFS.values[prefix+'WorshipBaseRate']=40;
+  if(Math.abs(manual-low.worshipBase*.4*.75)>1e-12)throw Error('manual base incorrectly reduced');
   for(let i=4;i<=11;i++)SC_EDITOR_PREFS.values['cultureGlobalTechnologyStage'+i]=3;
   const high=cultureRates(body);
   if(Math.abs(high.unconscious/low.unconscious-1)>1e-9)throw Error('maturity depends on technology');
@@ -1135,7 +1136,7 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   if(Math.abs(cultureWorshipRate(body,high)-auto)>1e-12)throw Error('automatic symbolism still technology-dependent');
   if(Math.abs(high.worshipAutoBase-low.worshipAutoBase)>1e-12||Math.abs(high.worshipBase-low.worshipBase)>1e-12)throw Error('base not independent');
   const expected=[.55,.75,.6,.5,.25,.15,.1,.05,.025];
-  for(let i=3;i<=11;i++){s.civ=i===3?0:1;s.stage=i;if(Math.abs(cultureWorshipRate(body,high)-high.worshipAutoBase*.1*celestialSymbolProfile(body)*expected[i-3])>1e-12)throw Error('symbolism stage '+i)}
+  for(let i=3;i<=11;i++){s.civ=i===3?0:1;s.stage=i;if(Math.abs(cultureWorshipRate(body,high)-high.worshipAutoBase*.5*celestialSymbolProfile(body)*expected[i-3])>1e-12)throw Error('symbolism stage '+i)}
   results.push({i:'symbolism-independent-technology',title:'숙성도 관측 기술 유지·상징도 자동 및 직접 축적 분리',ok:true})
   for(let n=0;n<=10;n++){if(maturityStackMultiplier(n*100)!==1+n*.5||Math.abs(maturityStackMultiplier(n*100,true)-(1+n*.1))>1e-10)throw Error('stack bonus '+n)}
   {const originalPlanets=s.planets,originalStage=s.stage,originalSolar=s.solarEasterEgg,originalValues=SC_EDITOR_PREFS.values;try{
