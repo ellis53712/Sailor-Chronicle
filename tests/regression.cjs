@@ -1378,6 +1378,21 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
  if(!replay.includes('>성격</dt>')||!inline.includes('성격: ')||[replay,inline].some(x=>/주요 성격|보조 성격/.test(x)||!x.includes(PERSONALITY_HELP.mercy)||!x.includes(PERSONALITY_HELP.devotion)))throw Error('legacy replay label or tooltip');
  results.push({i:'personality-label-compatibility',title:'성격 통합 표시·기존 연대기 호환·개별 툴팁',ok:true});
  }catch(err){results.push({i:'personality-label-compatibility',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
+
+ try{
+  debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();
+  s.civ=0;s.stage=11;s.formerCiv=8;s.habitable=false;s.hasLife=false;s.recoveryAt=0;s.civAttemptAt=null;s.warriors=[];s.rep=null;s.planets=[];s.planetPlan=[];s.minorBodies=[];s.minorFormationPlan=[];s.crystalIdentities={};s.civilizationCatastrophe=null;s.natureNext=s.age+100000000;s.starLife=s.age+1000000000;
+  for(const b of s.stars){b.seedIntact=false;b.guarded=true;b.life=s.starLife}
+  const start=s.age,events=s.events,research=s.artResearch,history=s.history.length,energy=s.energy;
+  if(civilizationlessGuardianEventsAvailable())throw Error('ghost guardian actions');
+  peacefulGrowth();if(s.history.length!==history)throw Error('ghost peaceful growth');
+  schedule();if(s.next!==s.natureNext)throw Error('synthetic civil event scheduled '+(s.next-start));
+  s.next=start+1000000;nextEventCore();
+  if(s.events!==events||s.artResearch!==research||s.energy!==energy||s.history.slice(history).some(h=>/문명 및 성계 에너지 성장|스타 시드 및 크리스탈 연구/.test(h.text)))throw Error('ghost civil tick');
+  if(s.next!==s.natureNext||s.age!==start+1000000)throw Error('stale event not repaired');
+  const due=s.next;nextEventCore();if(s.age!==due||s.events!==events||s.artResearch!==research)throw Error('real natural event not reached');
+  results.push({i:'civilizationless-real-events',title:'문명 소멸 후 가짜 성장·연구 차단 및 실제 천체 일정 이동',ok:true})
+ }catch(err){results.push({i:'civilizationless-real-events',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
