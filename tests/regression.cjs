@@ -1230,6 +1230,7 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
  if(!personalityValid(id)||ensurePersonality(w)!==id||s.rng!==rng)throw Error('assignment');
  if(PERSONALITY_TRAITS.length!==16||new Set(PERSONALITY_TRAITS.map(r=>r[0])).size!==16)throw Error('roster');
  for(const a of PERSONALITY_TRAITS)for(const b of PERSONALITY_TRAITS)if(personalityAffinity(a[0],b[0])!==personalityAffinity(b[0],a[0]))throw Error('symmetry');
+ for(const [id] of PERSONALITY_TRAITS){const counts={friendly:0,strained:0,neutral:0};for(const [other] of PERSONALITY_TRAITS)counts[personalityAffinity(id,other)]++;if(counts.friendly!==4||counts.strained!==4||counts.neutral!==8||personalityAffinity(id,id)!=='neutral')throw Error('unbalanced affinity '+id);}
  for(const [v,theme,id] of [['카나메 마도카','마마마','mercy'],['Madoka Kaname','마마마','mercy'],['슈퍼맨','DC','justice'],['Clark Kent','DC','justice'],['사랑','감정','mercy'],['지혜','개념','intellect']])if(personalityMotif(v,theme)!==id)throw Error('motif '+v);
  const a={...w,id:'personality-a',personality:'mercy',alive:true},b={...w,id:'personality-b',personality:'devotion',alive:true};
  for(const x of [a,b]){delete x.awakenAt;delete x.saturnInfant;delete x.missionReturnAt;delete x.seedStolenBy;x.foreign=false;x.artificial=false;x.nonSailor=false;x.exiled=false;x.detached=false;x.supplyLost=false;x.seedIntact=true}
