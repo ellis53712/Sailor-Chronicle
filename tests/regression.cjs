@@ -199,10 +199,10 @@ if(STRESS_CONFIG){
   if(bodyObserved(p)||!unnamedObservationMarkup(p).includes('미발견'))throw Error('undiscovered label');
   const due=rawNamingDue({body:p,type:'planet'});if(!Number.isFinite(due)||due>s.age)throw Error('space survey overdue');
   if(nextSurveyCandidate()?.e.body.id!==p.id)throw Error('major observation starved');
-  nameObservedBodies();if(!bodyObserved(p)||p.namedAt!==s.age||!p.concept||p.name===p.id||!planetarySurveyComplete())throw Error('major body not named on discovery');
+  nameObservedBodies();if(!bodyObserved(p)||Number.isFinite(p.namedAt)||p.concept||p.name!==p.id||!planetarySurveyComplete())throw Error('major discovery without theme candidate');if(namingCandidates().some(e=>e.body.id===p.id))throw Error('blocked discovery rescheduled');s.aiConcepts=['회귀모티브가'];nameObservedBodies();if(p.namedAt!==s.age||p.concept!=='회귀모티브가'||p.name===p.id)throw Error('major naming after valid candidate');
   if(!culturalScores(p).observed)throw Error('culture does not accrue on discovery');
-  if(s.namingNotices.filter(n=>n.bodyId===p.id).length!==1)throw Error('missing or duplicate naming notice');
-  const preserved=p.name;s.age+=5;nameObservedBodies();if(p.name!==preserved||s.namingNotices.filter(n=>n.bodyId===p.id).length!==1)throw Error('duplicate naming');
+  if(s.namingNotices.filter(n=>n.bodyId===p.id&&n.kind!=='minorEvent').length!==1)throw Error('missing or duplicate naming notice');
+  const preserved=p.name;s.age+=5;nameObservedBodies();if(p.name!==preserved||s.namingNotices.filter(n=>n.bodyId===p.id&&n.kind!=='minorEvent').length!==1)throw Error('duplicate naming');
   s.nextSurveyAge=s.age+10000;s.spaceSurveyVersion=1;migrateSpaceSurvey();if(s.nextSurveyAge>s.age+4)throw Error('legacy cooldown not shortened');
   results.push({i:'space-survey',title:'우주 문명 행성 관측·명명 분리',ok:true});
  }catch(err){results.push({i:'space-survey',title:'우주 문명 행성 관측·명명 분리',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
@@ -220,7 +220,7 @@ if(STRESS_CONFIG){
   if(namingDue({body:small,type:namingType(small)},false)!==s.age||Number.isFinite(discoveryNamingAge(nonhome,false)))throw Error('legacy moon due');
   const star=s.stars[0];delete star.namedAt;delete star.concept;star.name=star.id;registerCelestialDiscovery(star,true);
   const previousCulture={unconscious:11,symbolism:11,at:s.age};s.cultureAccumulation[star.id]=previousCulture;
-  const age=s.age;for(let j=0;j<3;j++)nameObservedBodies();
+  const age=s.age;for(let j=0;j<3;j++)nameObservedBodies();if(Number.isFinite(star.namedAt)||satellites(home).some(m=>Number.isFinite(m.namedAt))||namingCandidates().some(e=>[star.id,large.id,small.id].includes(e.body.id)))throw Error('fallback theme violation');s.aiConcepts=['회귀모티브가','회귀모티브나','회귀모티브다'];for(let j=0;j<3;j++)nameObservedBodies();
   const moons=satellites(home);if(star.namedAt!==age||moons.some(m=>m.namedAt!==age||!m.concept||m.name===m.id)||!star.concept||star.name===star.id)throw Error('immediate names missing');
   if(new Set([star,...moons].map(b=>b.concept)).size!==3||new Set([star,...moons].map(b=>b.name)).size!==3)throw Error('fallback collision');
   if(s.cultureAccumulation[star.id]!==previousCulture||previousCulture.unconscious!==11||previousCulture.symbolism!==11)throw Error('discovery culture reset');
@@ -269,7 +269,8 @@ if(STRESS_CONFIG){
   for(const b of targets)if(namingDue({body:b,type:b.type?'star':'planet'})!==a)throw Error('modern observation not due');
   if(observationProfile(near).distance>8||observationProfile(far).distance<=8||modernMajorSurveyRequired(far)||Number.isFinite(rawNamingDue({body:far,type:'planet'})))throw Error('distant visibility bypassed');
   const count=completeModernMajorSurvey().length;
-  if(count!==targets.length||targets.some(b=>b.namedAt!==a||!b.concept||b.name===b.id)||bodyObserved(far))throw Error('incorrect modern survey');
+  if(count!==0||targets.some(b=>!bodyObserved(b)||Number.isFinite(b.namedAt)||b.concept||b.name!==b.id)||bodyObserved(far))throw Error('incorrect modern discovery');
+  s.aiConcepts=['회귀모티브가','회귀모티브나','회귀모티브다'];if(completeModernMajorSurvey().length!==targets.length||targets.some(b=>b.namedAt!==a||!s.aiConcepts.includes(b.concept)||b.name===b.id))throw Error('incorrect modern naming');
   if(s.nextSurveyAge!==cooldown||s.nextMinorDiscoveryAge!==minorCooldown)throw Error('minor cooldown changed');
   if(moon&&bodyObserved(smallBodies().find(b=>b.id===moon.id)))throw Error('minor body incorrectly observed');
   const names=targets.map(b=>b.name).join('|'),notices=s.namingNotices.length;
@@ -397,6 +398,12 @@ if(STRESS_CONFIG){
   }
   s.theme='감정 + 원소';if(!themeKeywordAllowed('산소',s.theme)||!themeKeywordAllowed('슬픔',s.theme)||themeKeywordAllowed('파동',s.theme))throw Error('mixed emotion theme');
   results.push({i:'strict-emotion-naming',title:'감정 테마·복합 테마 검증 및 소진 시 무관 키워드 차단',ok:true});
+  for(const theme of ['꽃','원소','동물','보석','숫자','도형','직업','감정 + 원소','색상','회귀검사용 미등록 테마']){
+   s.theme=theme;s.aiConcepts=['푸른 행성의 상징','회귀모티브가'];const pool=themedConceptPool(),body={id:'P-CATEGORY',name:'P-CATEGORY',formed:true,seedIntact:true,kind:'암석',color:'#d4b0e9'};
+   if(pool.some(genericCelestialFallbackKeyword)||cleanAIConcepts(['푸른 행성의 상징'],theme).length)throw Error('synthetic keyword '+theme);
+   if(immediateNamingConcept(body,new Set([...pool,...colorKeywordRows().map(r=>r[0])]))!==null)throw Error('exhausted theme leaked '+theme);
+  }
+  results.push({i:'strict-all-theme-naming',title:'전 테마 후보 소진·범용 키워드 금지·AI 필터 검증',ok:true});
  }catch(err){results.push({i:'strict-color-naming',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null;debugSession={state:null}}
 
  debugSession={state:null};debugBuilding=true;running=false;job=null;
