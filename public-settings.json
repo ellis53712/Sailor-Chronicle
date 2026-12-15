@@ -1,7 +1,7 @@
 {
   "format": "sc-public-settings-v1",
-  "revision": 12,
-  "updatedAt": "2026-12-15T17:18:00.000Z",
+  "revision": 13,
+  "updatedAt": "2026-12-15T17:59:03.000Z",
   "data": {
     "sc-probability-runtime-v1": {
       "format": "sc-runtime-v1",
@@ -369,6 +369,7 @@
         "base:[\"세일러 크리스탈\",\"Sailor Crystal\"]",
         "base:[\"인공 크리스탈\",\"Artificial Crystal\"]",
         "base:[\"인공 전사\",\"Artificial Soldier\"]",
+        "base:[\"세일러 전사 육성 학원\",\"Sailor Guardian Academy\"]",
         "base:[\"카오스\",\"Chaos\"]",
         "base:[\"그릇화\",\"Vesselization\"]",
         "base:[\"카오스 오염\",\"Chaos Corruption\"]",
