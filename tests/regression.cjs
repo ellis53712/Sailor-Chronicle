@@ -904,7 +904,7 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   const a=s.stars[0],p=s.planets[0];s.warriors=[];s.stage=3;s.civ=0;delete s.intelligentLifeAppeared;
   for(const b of s.planets){b.lifeOutcome='life';delete b.intelligenceDevelopment;delete b.civilizationFoundedAt}
   s.cultureAccumulation[a.id]={unconscious:0,symbolism:123,at:s.age};
-  accumulateCulture(s.age+100);if(Math.abs(s.cultureAccumulation[a.id].unconscious-100*maturityRate(0))>1e-8||!celestialSymbolismMarkup(a).includes('상징도 0/10'))throw Error('pre-intelligence culture');
+  accumulateCulture(s.age+100);if(Math.abs(s.cultureAccumulation[a.id].unconscious-100*maturityRate(0,a))>1e-8||!celestialSymbolismMarkup(a).includes('상징도 0/10'))throw Error('pre-intelligence culture');
   s.age+=100;beginIntelligenceDevelopment(p);
   const v=s.cultureAccumulation[a.id],rates=cultureRates(a),rate=rates.unconscious;
   if(cultureAccumulationFactor()!==.1||!Number.isFinite(rate)||rate<=0)throw Error('early rate unavailable');
@@ -913,7 +913,7 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   if(!culturalScoreMarkup(a).includes('상징도 0/10')||!planetCultureMarkup(p).includes('symbolism-light'))throw Error('celestial indicators absent');
   const before=v.unconscious,previous=v.worshipProgress;accumulateCulture(s.age);if(v.unconscious!==before||v.worshipProgress!==previous)throw Error('double accumulation');
   s.civ=1;s.stage=4;p.lifeOutcome='civilization';
-  const expectedProgress=maturityAdvance(before,v.worshipProgress,cultureWorshipRate(a,cultureRates(a)),1000,1000).progress;accumulateCulture(s.age+1000);s.age+=1000;
+  const expectedProgress=maturityAdvance(before,v.worshipProgress,cultureWorshipRate(a,cultureRates(a)),1000,1000,a).progress;accumulateCulture(s.age+1000);s.age+=1000;
   if(Math.abs(v.unconscious-expectedProgress)>1e-7)throw Error('civilization rate');
   s.stage=5;s.civ=2;v.worshipProgress=350;const w=makeWarrior(a);
   if(!w||guardianSymbolismStacks(w)!==3||!culturalScoreMarkup(a).includes('상징도 3/10'))throw Error('birth transfer or shared display');
