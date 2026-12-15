@@ -942,6 +942,7 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   }
   results.push({i:'symbolism-lights-only',title:'상징도 0~10 표시등만 표시 및 접근성 유지',ok:true})
   if(visualFrameDelay(0,0,true)<83||visualFrameDelay(0,150,false)<150||visualFrameDelay(40,0,false)<240||visualFrameDelay(0,0,false)!==33)throw Error('adaptive visual pacing');
+  const savedPerf=perfSession;try{perfSession={metrics:{},lastFrame:null,frames:0,frameMs:0,worstFrame:0,slow:0,stalls:0};if(perfTimed('diagnostic-test',()=>42)!==42||perfSession.metrics['diagnostic-test'].count!==1)throw Error('diagnostic wrapper');}finally{perfSession=savedPerf}
   const oldScroll=visualScrollUntil;try{visualScrollUntil=250;if(!progressRenderShouldDefer({pending:null,dead:false},100)||progressRenderShouldDefer({pending:null,dead:false},250)||progressRenderShouldDefer({pending:{},dead:false},100)||progressRenderShouldDefer({dead:true},100)||progressRenderShouldDefer({},100,true))throw Error('scroll render priority')}finally{visualScrollUntil=oldScroll}
   let writes=0;const fake={set innerHTML(x){writes++}};
   const tooltipA='<button aria-describedby="memory-help-5">긍지</button><span id="memory-help-5">설명</span>',tooltipB=tooltipA.replaceAll('memory-help-5','memory-help-6');
