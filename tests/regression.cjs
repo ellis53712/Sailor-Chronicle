@@ -1110,7 +1110,7 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   const w=s.warriors.find(w=>w.bodyId===body.id);if(!w||awakeningPending(w)||culturalScoreMarkup(body).includes('seed-maturity-track')||!culturalScoreMarkup(body).includes('상징도'))throw Error('gauge not hidden after awakening');
   w.alive=false;w.diedAt=s.age;w.naturalRebirthAt=s.age+100;w.rebirthTimingVersion=2;s.age+=50;
   if(celestialMaturity(body)!==50||!culturalScoreMarkup(body).includes('seed-maturity-track'))throw Error('death gauge');
-  const g=w.birthGrade;w.g=Math.min(17,g+3);w.faith={score:1000};inheritRebirthMemory(w);if(w.g!==g||w.birthGrade!==g)throw Error('rebirth grade rerolled');
+  const reservedStart=w.diedAt;delete w.naturalRebirthAt;delete w.rebirthTimingVersion;w.faith={score:0};if(!planSailorRebirth(w,reservedStart))throw Error('rebirth schedule failed');const independentEnd=w.naturalRebirthAt,independentAge=warriorAwakeningAge(w);for(const score of [200,1000]){w.faith.score=score;delete w.naturalRebirthAt;delete w.rebirthTimingVersion;if(!planSailorRebirth(w,reservedStart)||w.naturalRebirthAt!==independentEnd||warriorAwakeningAge(w)!==independentAge)throw Error('symbolism affected rebirth or awakening')}w.rebirthTimingVersion=2;w.naturalRebirthAt=reservedStart+100;w.rebirthMaturityStart=reservedStart;if(!planSailorRebirth(w)||w.naturalRebirthAt!==independentEnd||w.rebirthTimingVersion!==3)throw Error('old rebirth timing migration');const g=w.birthGrade;w.g=Math.min(17,g+3);w.faith={score:1000};inheritRebirthMemory(w);if(w.g!==g||w.birthGrade!==g)throw Error('rebirth grade rerolled');
   results.push({i:'culture-cumulative-awakening',title:'숙성도 100% 확정 각성·한 줄 표시·사망 후 게이지·등급 고정',ok:true})
  }catch(err){results.push({i:'culture-cumulative-awakening',error:String(err.message)})}finally{SC_EDITOR_PREFS.values=savedNaturalCurve;debugSession={state:null};debugBuilding=false;running=false;job=null}
  try{
@@ -1196,7 +1196,7 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   const expected=[.55,.75,.6,.5,.25,.15,.1,.05,.025];
   for(let i=3;i<=11;i++){s.civ=i===3?0:1;s.stage=i;if(Math.abs(cultureWorshipRate(body,high)-high.worshipAutoBase*.3*celestialSymbolProfile(body)*expected[i-3])>1e-12)throw Error('symbolism stage '+i)}
   results.push({i:'symbolism-independent-technology',title:'숙성도 관측 기술 유지·상징도 자동 및 직접 축적 분리',ok:true})
-  for(let n=0;n<=10;n++){if(maturityStackMultiplier(n*100)!==1+n*.5||Math.abs(maturityStackMultiplier(n*100,true)-(1+n*.1))>1e-10)throw Error('stack bonus '+n)}
+  for(let n=0;n<=10;n++){if(maturityRate(n*100)!==maturityRate(0)||maturityAdvance(0,n*100,1,1000).progress!==maturityAdvance(0,0,0,1000).progress)throw Error('symbolism timing dependency '+n)}
   {const originalPlanets=s.planets,originalStage=s.stage,originalSolar=s.solarEasterEgg,originalValues=SC_EDITOR_PREFS.values;try{
    s.solarEasterEgg=false;s.stage=4;SC_EDITOR_PREFS.values={};
    const home={id:'P-home-test',kind:'생명 후보'},remote={id:'P-remote-test',kind:'암석'};s.planets=[home,remote];
@@ -1208,7 +1208,7 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
    s.stage=3;if(maturityAdvance(0,0,0,Infinity,1000,dwarf).years!==20000000000)throw Error('remote prehistory ETA');
    s.solarEasterEgg=true;if(maturityMinorRateFactor(dwarf)!==1)throw Error('solar exception');
   }finally{s.planets=originalPlanets;s.stage=originalStage;s.solarEasterEgg=originalSolar;SC_EDITOR_PREFS.values=originalValues}}
-  const cross=maturityAdvance(0,99,1,2);if(Math.abs(cross.progress-maturityRate(0)*2.5)>1e-12)throw Error('stack crossing');
+  const cross=maturityAdvance(0,99,1,2);if(Math.abs(cross.progress-maturityRate(0)*2)>1e-12)throw Error('stack crossing');
   const remaining=maturityAdvance(990,99,1,Infinity,1000);if(remaining.progress!==1000||!(remaining.years>0))throw Error('maturity estimate');
   s.warriors=[];s.civ=0;s.stage=1;s.celestialDiscoveries={};
   const star=s.stars[0],planet=s.planets[0];
@@ -1231,12 +1231,12 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
    planet.formed=false;planet.seedIntact=false;accumulateCulture(s.age+1e7);s.age+=1e7;
    if(Math.abs(sv.unconscious-2)>1e-8||Math.abs(pv.unconscious-1)>1e-8)throw Error('stellar maturation stopped after planet loss');
    planet.formed=true;planet.seedIntact=true;
-   if(Math.abs(maturityAdvance(0,1000,0,1e7,1000).progress-6)>1e-8)throw Error('maximum stack acceleration');
+   if(Math.abs(maturityAdvance(0,1000,0,1e7,1000).progress-1)>1e-8)throw Error('maximum stack acceleration');
   }finally{if(savedYears!==undefined)SC_EDITOR_PREFS.values.cultureMaturityPrehistoryYears=savedYears}
-  const oldStage=s.stage,oldValues=SC_EDITOR_PREFS.values;try{SC_EDITOR_PREFS.values={};s.stage=3;const ancient=maturityAdvance(0,0,0,4e9,1000).progress;if(Math.abs(ancient-400)>1e-8)throw Error('prehistory prematurely full');s.stage=4;if(Math.abs(maturityAdvance(ancient,0,0,48000,1000).progress-1000)>1e-8)throw Error('post formation maturity');if(Math.abs(maturityAdvance(400,0,0,1000,1000).progress-412.5)>1e-8||Math.abs(maturityAdvance(400,1000,0,1000,1000).progress-475)>1e-8)throw Error('post civilization 1000-year maturity');s.stage=11;if(Math.abs(maturityRate(0)-.0125)>1e-12)throw Error('technology stage changed maturity')}finally{s.stage=oldStage;SC_EDITOR_PREFS.values=oldValues}
-  results.push({i:'maturity-early-formation-balance',title:'첫 행성 형성 전 숙성 금지·형성 이후 동일 기울기·소실 후 유지·10스택 6배',ok:true});
+  const oldStage=s.stage,oldValues=SC_EDITOR_PREFS.values;try{SC_EDITOR_PREFS.values={};s.stage=3;const ancient=maturityAdvance(0,0,0,4e9,1000).progress;if(Math.abs(ancient-400)>1e-8)throw Error('prehistory prematurely full');s.stage=4;if(Math.abs(maturityAdvance(ancient,0,0,48000,1000).progress-1000)>1e-8)throw Error('post formation maturity');if(Math.abs(maturityAdvance(400,0,0,1000,1000).progress-412.5)>1e-8||Math.abs(maturityAdvance(400,1000,0,1000,1000).progress-412.5)>1e-8)throw Error('post civilization 1000-year maturity');s.stage=11;if(Math.abs(maturityRate(0)-.0125)>1e-12)throw Error('technology stage changed maturity')}finally{s.stage=oldStage;SC_EDITOR_PREFS.values=oldValues}
+  results.push({i:'maturity-early-formation-balance',title:'첫 행성 형성 전 숙성 금지·형성 이후 동일 기울기·소실 후 유지·상징도 독립',ok:true});
   planet.seedIntact=false;const old=pv.unconscious;accumulateCulture(s.age+1000);s.age+=1000;if(pv.unconscious!==old)throw Error('unpreserved seed accumulation');
-    results.push({i:'formation-maturity-priority',title:'공통 숙성 속도·스택별 가속·경계 적분·환생 배율',ok:true});
+    results.push({i:'formation-maturity-priority',title:'공통 숙성 속도·상징도 독립·천체 유형별 배율',ok:true});
  }finally{SC_EDITOR_PREFS.values=saved;debugSession={state:null};debugBuilding=false;running=false;job=null}
  }catch(err){results.push({i:'symbolism-independent-technology',error:String(err.message)})}
  try{
