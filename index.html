@@ -4562,6 +4562,15 @@ function maturityMinorRateFactor(b){
  return scEditorValue('cultureMaturityRemoteMinorRate',50)/100
 }
 function maturityRate(points,b=null){const years=s.stage<4?scEditorValue('cultureMaturityPrehistoryYears',10000000000):scEditorValue('cultureMaturityBaseYears',80000);return 1000/years*maturityStackMultiplier(points)*maturityMinorRateFactor(b)}
+// The first completed planet permanently opens stellar seed maturation, even if it is later lost.
+function firstPlanetMaturityAge(){
+ if(Number.isFinite(s.firstPlanetMaturityAt))return s.firstPlanetMaturityAt;
+ const ages=(s.planets||[]).filter(p=>p.formed).map(p=>Number.isFinite(p.seedBorn)?p.seedBorn:Number.isFinite(p.formedAt)?p.formedAt:s.age);
+ for(const p of s.lostBodies||[])if(p.bodyType==='planet'&&p.seed!=='미형성'&&Number.isFinite(p.age))ages.push(p.age);
+ const first=Math.min(Infinity,...ages);if(Number.isFinite(first))s.firstPlanetMaturityAt=Math.min(s.age,first);
+ return Number.isFinite(first)?s.firstPlanetMaturityAt:Infinity
+}
+function maturityStartAge(b){return !s.solarEasterEgg&&!b?.smallType&&(b?.type||String(b?.id||'').startsWith('S-'))?firstPlanetMaturityAge():0}
 function maturitySeedPreserved(b){return !!(b?.formed&&!b.lost&&b.seedIntact&&!b.seedStolenBy&&!(b.parent&&moonSlot(b)?.moonSeedStolenBy))}
 function maturityAdvance(value,points,worship,elapsed,target=Infinity,b=null){
  let progress=cultureReserve(value),symbol=symbolismPoints(points),years=0;
@@ -4576,6 +4585,7 @@ function maturityAdvance(value,points,worship,elapsed,target=Infinity,b=null){
  return {progress:Math.min(target,progress),years}
 }
 function maturityYearsRemaining(b,v){
+ if(maturityStartAge(b)>s.age)return Infinity;
  if(cultureReserve(v.unconscious)>=1000-1e-9)return 0;
  if(!maturitySeedPreserved(b))return Infinity;
  const factor=cultureAccumulationFactor(),worship=bodyObserved(b)&&factor>0?cultureWorshipRate(b,cultureRates(b))*factor:0;
@@ -4722,10 +4732,11 @@ function accumulateCulture(until){
   v.unconscious=cultureReserve(v.unconscious);v.symbolism=cultureReserve(v.symbolism);
   if(!Number.isFinite(v.namingProgress))v.namingProgress=observed?v.unconscious:0;
   const rate=observed&&factor&&cultureElapsed&&b.formed&&!b.lost?cultureRates(b):null,worship=rate&&!hasGuardian?cultureWorshipRate(b,rate)*factor:0,points=symbolismPoints(v.worshipProgress);
-  if(elapsed&&!hasGuardian&&maturitySeedPreserved(b)&&v.unconscious<1000){
-   const before=Math.max(0,elapsed-cultureElapsed);
+  const maturityFrom=Math.max(from,maturityStartAge(b)),maturityElapsed=Math.max(0,until-maturityFrom),observedMaturityElapsed=observed?Math.max(0,until-Math.max(maturityFrom,observedBodyAge(b))):0;
+  if(maturityElapsed&&!hasGuardian&&maturitySeedPreserved(b)&&v.unconscious<1000){
+   const before=Math.max(0,maturityElapsed-observedMaturityElapsed);
    const progress=Math.min(1000,v.unconscious+before*maturityRate(points,b));
-   v.unconscious=maturityAdvance(progress,points,worship,Math.min(elapsed,cultureElapsed),1000,b).progress;
+   v.unconscious=maturityAdvance(progress,points,worship,Math.min(maturityElapsed,observedMaturityElapsed),1000,b).progress;
   }
   if(rate){v.namingProgress+=cultureElapsed*rate.naming*factor;if(!hasGuardian)v.worshipProgress=symbolismPoints(points+cultureElapsed*worship)}
   v.at=Math.max(from,until)
@@ -4777,7 +4788,7 @@ function cultureNaturalCandidates(){
  return [...s.stars,...s.planets,...smallBodies()].filter(b=>maturitySeedPreserved(b)&&!b.guarded&&!celestialGuardians(b).length&&(preObservationAwakeningEligible(b)||(cultureAccumulationFactor()>0||Number.isFinite(s.awakeningRevelations?.[b.id]))&&bodyObserved(b)&&Number.isFinite(b.namedAt)&&typeof b.concept==='string'&&b.concept.trim()&&!used.has(b.concept)));
 }
 function cultureNaturalReady(b){
- return cultureNaturalAvailable()&&maturitySeedPreserved(b)&&cultureMeets(seedMaturity(b),100)&&(namedGuardian(b)&&bodyObserved(b)||preObservationAwakeningEligible(b)&&!!preObservationNamingPreview(b).concept);
+ return cultureNaturalAvailable()&&maturitySeedPreserved(b)&&maturityStartAge(b)<=s.age&&cultureMeets(seedMaturity(b),100)&&(namedGuardian(b)&&bodyObserved(b)||preObservationAwakeningEligible(b)&&!!preObservationNamingPreview(b).concept);
 }
 function nextNaturalCultureReviewAge(){
  let next=Infinity;
@@ -9212,7 +9223,7 @@ function completeMoon(p){
  return true
 }
 function formPlanet(){let p=s.planetPlan.shift();if(!p)return;beginIceGiantFormation(p);p.formed=false;p.formedAt=s.age+3e6;planMoon(p,p.formedAt);p.seedIntact=false;p.moonSeedIntact=false;s.planets.push(p);log(p.id+' 원시 행성 형성 시작 — '+p.kind+' · 스타 시드 미형성');minorBodyNotice(p,p.id+' 원시 행성 생성','성계 연령: '+agefmt(s.age)+'\n종류: '+planetKindLabel(p)+'\n공전 대상: '+orbitLabel(p)+orbitInfo(p)+'\n크기: '+diameterLabel(p)+'\n현재 천체: '+s.planets.length+'개','planetBirth')}
-function finishPlanet(p){finishIceGiantFormation(p);p.formed=true;p.seedIntact=true;p.seedBorn=s.age;formExtraMoons(p);planMoon(p,s.age);if(p.moonPlan?.kind==='disk'&&p.moonPlan.at<=s.age&&completeMoon(p))minorBodyNotice(satelliteBody(p,p),p.id+' 위성 형성','성계 연령: '+agefmt(s.age)+'\n형성 경로: '+p.moonOrigin+'\n크기: '+moonDiameterLabel(p));log(p.id+' 행성 형성 완료 — 천체 스타 시드 탄생'+(satelliteCount(p)?' · 위성 '+satelliteCount(p)+'개 스타 시드 탄생':''));minorBodyNotice(p,p.id+' 행성 형성 완료','성계 연령: '+agefmt(s.age)+'\n천체 스타 시드가 탄생했습니다'+(p.iceFormation?.snowLineAU>0&&Number.isFinite(p.orbitAU)?'\n현재 공전 거리: '+iceGiantAU(p.orbitAU):'')+(satelliteCount(p)?'\n현재 형성된 위성: '+satelliteCount(p)+'개':''))}
+function finishPlanet(p){finishIceGiantFormation(p);p.formed=true;p.seedIntact=true;p.seedBorn=s.age;firstPlanetMaturityAge();formExtraMoons(p);planMoon(p,s.age);if(p.moonPlan?.kind==='disk'&&p.moonPlan.at<=s.age&&completeMoon(p))minorBodyNotice(satelliteBody(p,p),p.id+' 위성 형성','성계 연령: '+agefmt(s.age)+'\n형성 경로: '+p.moonOrigin+'\n크기: '+moonDiameterLabel(p));log(p.id+' 행성 형성 완료 — 천체 스타 시드 탄생'+(satelliteCount(p)?' · 위성 '+satelliteCount(p)+'개 스타 시드 탄생':''));minorBodyNotice(p,p.id+' 행성 형성 완료','성계 연령: '+agefmt(s.age)+'\n천체 스타 시드가 탄생했습니다'+(p.iceFormation?.snowLineAU>0&&Number.isFinite(p.orbitAU)?'\n현재 공전 거리: '+iceGiantAU(p.orbitAU):'')+(satelliteCount(p)?'\n현재 형성된 위성: '+satelliteCount(p)+'개':''))}
 // v0.5.3: simplified giant/terrestrial gravitational encounters on the natural-event clock.
 function giantPlanetPairs(){
  const planets=s.planets.filter(p=>p.formed&&Number.isFinite(p.orbitAU)&&p.orbitAU>0&&orbitHosts(p).length);
@@ -9306,7 +9317,7 @@ function captureRoguePlanet(){
  if(!options.length)return false;
  const before=s.planets.length,id=nextCapturedPlanetId(),kind=pick(['암석','가스 거대','얼음 거대','해양','사막']),orbit=pick(options);
  const p={id,name:id,kind,physicalKind:kind,concept:'',color:choosePlanetColor(id,occupiedCelestialColors(id)),...orbit,formed:true,formedAt:s.age,seedIntact:true,seedBorn:s.age,moon:false,moonSeedIntact:false,guarded:false,capturedAt:s.age,origin:'떠돌이 행성 포획'};
- p.diameterKm=bodyDiameter(p);formExtraMoons(p);s.planets.push(p);s.lastRogueCaptureAt=s.age;
+ p.diameterKm=bodyDiameter(p);formExtraMoons(p);s.planets.push(p);firstPlanetMaturityAge();s.lastRogueCaptureAt=s.age;
  completeModernMajorSurvey();
  if(s.stage===2&&lifeCandidatePool([p]).length&&roll(scLocalProb('L7454C54',.1))){p.kind='생명 후보';refreshHabitable()}
  log(id+' 떠돌이 행성 포획: 안정된 공전 궤도에 편입');
@@ -10831,7 +10842,7 @@ function sandboxOrbitTick(){const p=s.planets.find(p=>p.sandboxOrbitReviewAt<=s.
 function sandboxAutoOrbit(hosts,kind){const z=habitableZone(hosts),lim=stableOrbitLimits(hosts),lo=Math.max(.001,lim.min,z.center*.15),hi=Math.min(100000,lim.max,z.center*7);let low=lo,high=hi;if(kind==='생명 후보'&&Math.min(hi,z.outer)>=Math.max(lo,z.inner)){low=Math.max(lo,z.inner);high=Math.min(hi,z.outer)}else if(kind==='얼음 거대'&&hi>=Math.max(lo,iceGiantSnowLine(hosts))){low=Math.max(lo,iceGiantSnowLine(hosts))}if(!(high>=low)){low=Math.max(.001,lim.min);high=Math.min(100000,lim.max);if(!(high>=low))return Math.min(100000,Math.max(.001,z.center))}const neighbors=s.planets.filter(p=>p.formed&&!p.lost&&orbitHosts(p).some(a=>hosts.some(h=>h.id===a.id)));let candidate=low;for(let i=0;i<32;i++){candidate=low*(high/low)**rnd();if(neighbors.every(p=>Math.max(p.orbitAU,candidate)/Math.min(p.orbitAU,candidate)>=1.3))break}return Number(candidate.toPrecision(6))}
 function sandboxCreateBody(o){sandboxRequire();if(s.stage<2)throw Error('행성 안정화 단계 이후에 편집할 수 있습니다');const kind=o.kind;if(sandboxAwaitingStar()&&kind!=='star')throw Error('먼저 항성을 생성하세요');const diam=String(o.diameter||'').trim()?sandboxNumber(o.diameter,1,30000000,'지름'):null,color=String(o.color||'#a09dfe').trim().toLowerCase();if(!validCelestialHex(color))throw Error('테마 색상은 #RRGGBB 형식으로 입력하세요');let b;
  if(kind==='star'){if(s.stars.length>=4)throw Error('항성 최대 4개');if(!Object.hasOwn(STAR_LIFETIMES,o.starType))throw Error('분광형 오류');const first=s.stars.length===0,gap=first?0:String(o.separation??'').trim()?sandboxNumber(o.separation,.01,100000,'항성 간격'):Math.round(50+rnd()*450);b=createStar(s.stars.length,o.starType,s.age+STAR_LIFETIMES[o.starType]);b.id=sandboxId('S');Object.assign(b,{name:b.id,formed:true,seedIntact:true,formedAt:s.age,color,colorAssigned:true,sandboxCreated:true});s.stars.push(b);s.starSeparation=gap;s.systemLayout=first?'single':s.stars.length===2?(gap>=50?'wide':'unstableBinary'):(gap>=50?'hierarchical':'unstableMultiple');syncStars();if(first)s.natureNext=s.age+naturalInterval()}
- else if(kind==='planet'){if(s.planets.length+s.planetPlan.length>=15)throw Error('행성 최대 15개');const star=s.stars.find(a=>(o.parent?a.id===o.parent:true)&&a.formed&&!a.lost);if(!star)throw Error('모항성을 선택하세요');if(!['암석','해양','사막','가스 거대','얼음 거대','생명 후보'].includes(o.planetKind))throw Error('행성 종류 오류');const hosts=SYSTEM_LAYOUTS[s.systemLayout].orbit==='common'?s.stars.filter(a=>!a.lost):[star],au=String(o.orbit??'').trim()?sandboxNumber(o.orbit,.001,100000,'공전 거리'):sandboxAutoOrbit(hosts,o.planetKind),id=sandboxId('P');b={id,name:id,kind:o.planetKind,physicalKind:o.planetKind==='생명 후보'?pick(['암석','해양','사막']):o.planetKind,concept:'',color,colorAssigned:true,hostIds:SYSTEM_LAYOUTS[s.systemLayout].orbit==='common'?s.stars.filter(a=>!a.lost).map(a=>a.id):[star.id],orbitAU:au,formed:true,formedAt:s.age,seedIntact:true,seedBorn:s.age,moon:false,moonSeedIntact:false,guarded:false,moonPlanVersion:1,extraMoonVersion:2,extraMoons:[],extraMoonPlans:[]};if(o.planetKind==='생명 후보'&&!inGoldilocks(b))b.orbitalClimateBlocked=true;s.planets.push(b)}
+ else if(kind==='planet'){if(s.planets.length+s.planetPlan.length>=15)throw Error('행성 최대 15개');const star=s.stars.find(a=>(o.parent?a.id===o.parent:true)&&a.formed&&!a.lost);if(!star)throw Error('모항성을 선택하세요');if(!['암석','해양','사막','가스 거대','얼음 거대','생명 후보'].includes(o.planetKind))throw Error('행성 종류 오류');const hosts=SYSTEM_LAYOUTS[s.systemLayout].orbit==='common'?s.stars.filter(a=>!a.lost):[star],au=String(o.orbit??'').trim()?sandboxNumber(o.orbit,.001,100000,'공전 거리'):sandboxAutoOrbit(hosts,o.planetKind),id=sandboxId('P');b={id,name:id,kind:o.planetKind,physicalKind:o.planetKind==='생명 후보'?pick(['암석','해양','사막']):o.planetKind,concept:'',color,colorAssigned:true,hostIds:SYSTEM_LAYOUTS[s.systemLayout].orbit==='common'?s.stars.filter(a=>!a.lost).map(a=>a.id):[star.id],orbitAU:au,formed:true,formedAt:s.age,seedIntact:true,seedBorn:s.age,moon:false,moonSeedIntact:false,guarded:false,moonPlanVersion:1,extraMoonVersion:2,extraMoons:[],extraMoonPlans:[]};if(o.planetKind==='생명 후보'&&!inGoldilocks(b))b.orbitalClimateBlocked=true;s.planets.push(b);firstPlanetMaturityAge()}
  else if(kind==='moon'){const p=[...s.planets,...s.minorBodies].find(v=>v.id===o.parent&&v.formed&&!v.lost);if(!p)throw Error('모행성 또는 왜행성을 선택하세요');const id=sandboxId('M'),d=diam??Math.min(1000,Math.max(1,Math.floor(bodyDiameter(p)*.1)));if(d>=bodyDiameter(p))throw Error('위성 지름은 모천체보다 작아야 합니다');const slot={moon:true,moonBodyId:id,moonSize:d>=1000?'largeMoon':'smallMoon',moonDiameterKm:d,moonBorn:s.age,moonSeedIntact:true,moonName:id,moonColor:color,moonColorAssigned:true,moonConcept:'',moonOrigin:'샌드박스 생성'};p.extraMoons=p.extraMoons||[];p.extraMoons.push(slot);b=satelliteBody(p,slot)}
  else if(['dwarf','asteroid','comet'].includes(kind)){const id=sandboxId({dwarf:'D',asteroid:'A',comet:'C'}[kind]);b={id,name:id,concept:'',color,colorAssigned:true,smallType:kind,formed:true,formedAt:s.age,seedIntact:true,extraMoonVersion:2,extraMoons:[],extraMoonPlans:[],...(kind==='comet'?{orbitClass:'단주기'}:{belt:kind==='dwarf'?'outer':'asteroid'})};s.minorBodies.push(b)}
  else throw Error('천체 종류 오류');
