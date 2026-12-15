@@ -1206,15 +1206,21 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   delete SC_EDITOR_PREFS.values.cultureMaturityPrehistoryYears;
   try{
    sv.unconscious=0;pv.unconscious=0;sv.at=pv.at=s.age;planet.formed=false;planet.seedIntact=false;
+   s.planets=[planet];s.lostBodies=[];delete s.firstPlanetMaturityAt;
+   if(maturityYearsRemaining(star,sv)!==Infinity)throw Error('stellar maturity scheduled before planet');
    accumulateCulture(s.age+1e7);s.age+=1e7;
-   if(Math.abs(sv.unconscious-1)>1e-8||pv.unconscious!==0)throw Error('stellar head start at ten million years');
+   if(sv.unconscious!==0||pv.unconscious!==0)throw Error('stellar maturation before first planet');
+   planet.formed=true;planet.seedIntact=true;planet.seedBorn=s.age;planet.formedAt=s.age;
+   if(firstPlanetMaturityAge()!==s.age)throw Error('first planet maturity start');
+   accumulateCulture(s.age+1e7);s.age+=1e7;
+   if(Math.abs(sv.unconscious-1)>1e-8||Math.abs(pv.unconscious-1)>1e-8)throw Error('equal post-formation slopes');
+   planet.formed=false;planet.seedIntact=false;accumulateCulture(s.age+1e7);s.age+=1e7;
+   if(Math.abs(sv.unconscious-2)>1e-8||Math.abs(pv.unconscious-1)>1e-8)throw Error('stellar maturation stopped after planet loss');
    planet.formed=true;planet.seedIntact=true;
-   accumulateCulture(s.age+1e7);s.age+=1e7;
-   if(Math.abs(sv.unconscious-2)>1e-8||Math.abs(pv.unconscious-1)>1e-8)throw Error('equal post-formation slopes');
    if(Math.abs(maturityAdvance(0,1000,0,1e7,1000).progress-6)>1e-8)throw Error('maximum stack acceleration');
   }finally{if(savedYears!==undefined)SC_EDITOR_PREFS.values.cultureMaturityPrehistoryYears=savedYears}
   const oldStage=s.stage,oldValues=SC_EDITOR_PREFS.values;try{SC_EDITOR_PREFS.values={};s.stage=3;const ancient=maturityAdvance(0,0,0,4e9,1000).progress;if(Math.abs(ancient-400)>1e-8)throw Error('prehistory prematurely full');s.stage=4;if(Math.abs(maturityAdvance(ancient,0,0,48000,1000).progress-1000)>1e-8)throw Error('post formation maturity');if(Math.abs(maturityAdvance(400,0,0,1000,1000).progress-412.5)>1e-8||Math.abs(maturityAdvance(400,1000,0,1000,1000).progress-475)>1e-8)throw Error('post civilization 1000-year maturity');s.stage=11;if(Math.abs(maturityRate(0)-.0125)>1e-12)throw Error('technology stage changed maturity')}finally{s.stage=oldStage;SC_EDITOR_PREFS.values=oldValues}
-  results.push({i:'maturity-early-formation-balance',title:'항성 선행 1천만 년 0.1%·행성 형성 이후 동일 기울기·10스택 6배',ok:true});
+  results.push({i:'maturity-early-formation-balance',title:'첫 행성 형성 전 숙성 금지·형성 이후 동일 기울기·소실 후 유지·10스택 6배',ok:true});
   planet.seedIntact=false;const old=pv.unconscious;accumulateCulture(s.age+1000);s.age+=1000;if(pv.unconscious!==old)throw Error('unpreserved seed accumulation');
     results.push({i:'formation-maturity-priority',title:'공통 숙성 속도·스택별 가속·경계 적분·환생 배율',ok:true});
  }finally{SC_EDITOR_PREFS.values=saved;debugSession={state:null};debugBuilding=false;running=false;job=null}
