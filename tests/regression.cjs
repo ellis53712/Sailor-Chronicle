@@ -1393,6 +1393,18 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   const due=s.next;nextEventCore();if(s.age!==due||s.events!==events||s.artResearch!==research)throw Error('real natural event not reached');
   results.push({i:'civilizationless-real-events',title:'문명 소멸 후 가짜 성장·연구 차단 및 실제 천체 일정 이동',ok:true})
  }catch(err){results.push({i:'civilizationless-real-events',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
+
+ try{
+  debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();
+  const p=s.planets[0];s.civ=0;s.stage=11;s.formerCiv=3;s.habitable=true;s.hasLife=true;s.warriors=[];s.rep=null;s.planets=[p];s.planetPlan=[];s.minorBodies=[];s.minorFormationPlan=[];s.crystalIdentities={};s.civilizationCatastrophe=null;s.natureNext=s.age+100000000;s.recoveryAt=s.age+2000000;
+  Object.assign(p,{kind:'생명 후보',formed:true,seedIntact:true,guarded:true,lifeOutcome:'life',orbitalClimateBlocked:false});delete p.intelligenceDevelopment;delete p.lifeRebirthAt;delete p.moonPlan;delete p.extraMoonPlans;
+  for(const b of s.stars)b.guarded=true;
+  if(!civilizationRecoveryViable())throw Error('recovery fixture');
+  const due=s.recoveryAt;
+  schedule();if(s.next!==due)throw Error('recovery schedule '+(s.next-s.age));
+  nextEventCore();if(s.age!==due||!s.civ||s.recoveryAt!==0)throw Error('recovery not executed');
+  results.push({i:'civilizationless-recovery-schedule',title:'문명 소멸 뒤 실제 재건 일정과 문명 성장 재개',ok:true})
+ }catch(err){results.push({i:'civilizationless-recovery-schedule',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
