@@ -1064,6 +1064,21 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   s.solarEasterEgg=true;if(preObservationAwakeningEligible(planet))throw Error('solar exception');
   results.push({i:'pre-observation-natural-awakening',title:'미관측 항성·행성·생명권 위성 자연 각성·테마 명명·중복 및 제외 검증',ok:true});
  }catch(err){results.push({i:'pre-observation-natural-awakening',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
+ try{
+  debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();
+  s.solarEasterEgg=false;s.sandbox=false;
+  if(WARRIOR_COLORS.length!==500||new Set(WARRIOR_COLORS.map(r=>r[2])).size!==500||new Set(WARRIOR_COLORS.map(r=>r[0])).size!==500)throw Error('palette count or duplicates');
+  const oldSeed=s.seed,oldRng=s.rng,colors=new Set();
+  for(let i=0;i<2000;i++){s.seed='stellar-color-test-'+i;const c=chooseStellarThemeColor('S-001',new Set());colors.add(c);if(c!==chooseStellarThemeColor('S-001',new Set()))throw Error('non-deterministic color')}
+  if(colors.size<450||s.rng!==oldRng)throw Error('color concentration or RNG consumption');
+  s.seed=oldSeed;s.stars=[];
+  for(let i=0;i<4;i++)s.stars.push(createStar(i,'M',STAR_LIFETIMES.M,true));
+  if(new Set(s.stars.map(a=>a.color)).size!==4||s.stars.some(a=>a.type!=='M'||a.life!==STAR_LIFETIMES.M||!a.colorAssigned))throw Error('spectral type or uniqueness');
+  const planets=[{id:'P-test-1'},{id:'P-test-2'}];assignUniquePlanetColors(planets,true);
+  if(new Set([...s.stars,...planets].map(a=>a.color)).size!==6)throw Error('star planet duplicate');
+  s.solarEasterEgg=true;if(createStar(0,'G',STAR_LIFETIMES.G,true).color!==STAR_COLORS.G)throw Error('solar fixed color');
+  results.push({i:'stellar-theme-palette-500',title:'500색 팔레트·항성 색상 분산·분광형 유지·천체 중복 방지',ok:true});
+ }catch(err){results.push({i:'stellar-theme-palette-500',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
  const savedNaturalCurve={...SC_EDITOR_PREFS.values};
  try{
   debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();s.solarEasterEgg=false;s.warriors=[];s.everWarrior=false;s.smallAwakenUnlocked=false;s.stage=3;s.civ=0;
