@@ -941,6 +941,7 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
    if(visible!=='상징도'||!html.includes('aria-label="상징도 '+n+'/10"')||(html.match(/class="symbolism-light(?: lit)?"/g)||[]).length!==10||(html.match(/class="symbolism-light lit"/g)||[]).length!==n)throw Error('symbolism display '+n)
   }
   results.push({i:'symbolism-lights-only',title:'상징도 0~10 표시등만 표시 및 접근성 유지',ok:true})
+  if(visualFrameDelay(0,0,true)<83||visualFrameDelay(0,150,false)<150||visualFrameDelay(40,0,false)<240||visualFrameDelay(0,0,false)!==33)throw Error('adaptive visual pacing');
   const oldScroll=visualScrollUntil;try{visualScrollUntil=250;if(!progressRenderShouldDefer({pending:null,dead:false},100)||progressRenderShouldDefer({pending:null,dead:false},250)||progressRenderShouldDefer({pending:{},dead:false},100)||progressRenderShouldDefer({dead:true},100)||progressRenderShouldDefer({},100,true))throw Error('scroll render priority')}finally{visualScrollUntil=oldScroll}
   let writes=0;const fake={set innerHTML(x){writes++}};
   const tooltipA='<button aria-describedby="memory-help-5">긍지</button><span id="memory-help-5">설명</span>',tooltipB=tooltipA.replaceAll('memory-help-5','memory-help-6');
@@ -1250,7 +1251,7 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   const savedYears=SC_EDITOR_PREFS.values.cultureMaturityPrehistoryYears;
   delete SC_EDITOR_PREFS.values.cultureMaturityPrehistoryYears;
   try{
-   sv.unconscious=0;pv.unconscious=0;sv.at=pv.at=s.age;planet.formed=false;planet.seedIntact=false;
+   sv.unconscious=0;pv.unconscious=0;delete sv.firstMaturityFloor;delete pv.firstMaturityFloor;sv.at=pv.at=s.age;planet.formed=false;planet.seedIntact=false;
    s.planets=[planet];s.lostBodies=[];delete s.firstPlanetMaturityAt;
    if(maturityYearsRemaining(star,sv)!==Infinity)throw Error('stellar maturity scheduled before planet');
    accumulateCulture(s.age+1e7);s.age+=1e7;
