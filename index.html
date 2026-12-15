@@ -6504,12 +6504,12 @@ function renderRepresentativeReveal(p,seed,body){
 }
 function constellationAwakeningPreludeEligible(p,w){return !!(w?.constellation===true&&birthRevealMode(p,w)==='glyph')}
 function constellationPreludeSeeds(w){
- const key=(s?.seed||'')+'|'+w.id+'|'+w.born+'|constellation-visual-v1',n=4+Math.floor(smallHash(key,'count')*3);
+ const key=(s?.seed||'')+'|'+w.id+'|'+w.born+'|constellation-visual-v1',n=2;
  const palette=['#ff616b','#ff9d47','#f7dc55','#a5e653','#50d58a','#39d6d5','#48a4f2','#686bf5','#a978f5','#e26ad9','#f46ba1','#e3e9ff'],used=[warriorHex(w.color)],firstSide=smallHash(key,'side')<.5?-1:1;
  return Array.from({length:n},(_,i)=>{
-  const side=i%2?-firstSide:firstSide,depth=Math.floor(i/2),scale=.60-depth*.075;
+  const side=i%2?-firstSide:firstSide,scale=.60;
   const color=palette.filter(c=>!used.includes(c)).map(c=>({c,d:Math.min(...used.map(v=>planetColorDistance(c,v))),tie:smallHash(key,c)})).sort((a,b)=>b.d-a.d||a.tie-b.tie)[0].c;used.push(color);
-  return {x:160+side*(43+depth*34),y:105,scale,z:1-depth*.4,color,angle:smallHash(key,'turn'+i)*Math.PI*2,delay:.32+i*.12}
+  return {x:160+side*82,y:105,scale,z:.5,color,angle:smallHash(key,'turn'+i)*Math.PI*2,delay:.32+i*.12}
  }).sort((a,b)=>a.z-b.z)
 }
 function constellationPreludeMarkup(w){
