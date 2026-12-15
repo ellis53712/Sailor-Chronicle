@@ -200,7 +200,7 @@ if(STRESS_CONFIG){
  debugSession={state:null};debugBuilding=true;running=false;job=null;
  try{
   for(const id of [20,21,22,23,208,209]){
-   debugStartEvent(DEBUG_EVENTS[id]);const w=s.warriors.find(v=>v.id===s.pending.extra?.warriorId);if(!w)throw Error('missing awakening warrior');
+   if(id<=23){debugFixture(false);debugClearQueues();if(id===21||id===22){s.artPowerSource=id===21?'seed':'crystal';newArt(null,'초월 문명',null,s.planets[0].id)}else newArt(s.warriors[0],'우주급 전사','bracelet')}else debugStartEvent(DEBUG_EVENTS[id]);const w=s.warriors.find(v=>v.id===s.pending.extra?.warriorId);if(!w)throw Error('missing awakening warrior');
    const expected=['수호성','전투 타입','전사 유형','전사 등급','키워드','수호 상징',...(personalityEligible(w)?['성격']:[]),'전사 속성','공격 속성'];const itemRows=birthItems(w).length?['아이템']:[];w.attackElement='光';
    const check=(text,want)=>{const keys=text.split('\\n').slice(1).filter(line=>line.includes(': ')).map(line=>line.split(': ')[0]);if(JSON.stringify(keys)!==JSON.stringify(want)||/성계 연령:|동력원:|동력 상태:|탄생 경로:|유지비:|핵심 키워드:/.test(text))throw Error('awakening rows: '+keys.join(','))};
    w.rare='없음';check(birthNoticeText(w,true),[...expected,...itemRows,'테마 컬러']);
@@ -1480,6 +1480,30 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   }
   results.push({i:'concise-motif-origin',title:'작명 유래 간결화 및 기존 어원 데이터 보존',ok:true})
  }catch(err){results.push({i:'concise-motif-origin',error:String(err.message)})}
+
+ debugSession={state:null};debugBuilding=true;
+ try{
+  debugFixture(false);debugClearQueues();
+  const saved={...SC_EDITOR_PREFS.values};const parent=s.planets[0],dwarf={id:'D-ACADEMY-1',smallType:'dwarf',name:'아카데미',concept:'바람',color:'#99aabb',formed:true,seedIntact:true,namedAt:s.age-1},asteroid={...dwarf,id:'A-ACADEMY-1',smallType:'asteroid',name:'아카데미스',concept:'물'},comet={...dwarf,id:'C-ACADEMY-1',smallType:'comet',name:'코메티스',concept:'얼음'};
+  s.minorBodies=[dwarf,asteroid,comet];Object.assign(parent,{moon:true,moonBodyId:'M-ACADEMY-1',moonName:'셀레스티아',moonConcept:'화염',moonNamedAt:s.age-1,moonSize:'smallMoon',moonSeedIntact:true,moonBorn:s.age-1000,moonColor:'#99aabb'});
+  const moon=smallBodies().find(b=>b.id==='M-ACADEMY-1');if(!moon)throw Error('academy moon fixture');
+  const guardian=celestialGuardians(parent)[0];
+  try{
+   s.stage=8;s.civ=5;if(academyUnlocked()||academyCapacity()!==0)throw Error('early unlock');s.stage=9;s.civ=6;if(!academyUnlocked()||academyCapacity()!==2||academyCapacity(10)!==5||academyCapacity(11)!==8)throw Error('capacity');
+   SC_EDITOR_PREFS.values.academyCandidateChance=50;if(academyRecruitCount(8,()=>.99)!==0||academyRecruitCount(8,()=>.01)!==8)throw Error('random candidate bounds');
+   if(naturalGuardianBirthAllowed(dwarf)||naturalGuardianBirthAllowed(asteroid)||!naturalGuardianBirthAllowed(comet)||!naturalGuardianBirthAllowed(moon)||makeWarrior(dwarf)||!guardianDevelopmentLocked(dwarf))throw Error('natural lock');
+   parent.lifeOutcome='noLife';delete parent.settlement;if(naturalGuardianBirthAllowed(moon)||!guardianDevelopmentLocked(moon)||!culturalScoreMarkup(moon).includes('숙성도')||!culturalScoreMarkup(moon).includes('상징도'))throw Error('remote moon lock');
+   const record=s.cultureAccumulation[dwarf.id]={unconscious:20,worshipProgress:40,namingProgress:1,symbolism:0,at:s.age};accumulateCulture(s.age+100);if(record.unconscious!==20||record.worshipProgress!==40)throw Error('locked accumulation');
+   SC_EDITOR_PREFS.values.academyMoonChance=65;SC_EDITOR_PREFS.values.academyMotherBonus=20;SC_EDITOR_PREFS.values.academyDwarfChance=10;SC_EDITOR_PREFS.values.academyAsteroidChance=5;
+   if(academyChance(moon)!==.85||academyChance(dwarf)!==.1||academyChance(asteroid)!==.05)throw Error('success defaults');guardian.alive=false;if(academyChance(moon)!==.65)throw Error('mother bonus');guardian.alive=true;
+   SC_EDITOR_PREFS.values.academyCandidateChance=100;SC_EDITOR_PREFS.values.academyCost=1000;SC_EDITOR_PREFS.values.academyMoonChance=100;SC_EDITOR_PREFS.values.academyDwarfChance=0;
+   const energy=s.energy;requestAcademy();if(s.pending?.type!=='academyRecruit')throw Error('recruit menu');resolve('recruit');if(s.pending?.type!=='academyAssign'||s.pending.extra.count!==2||s.energy!==energy-1000)throw Error('recruit count or cost');
+   resolve('body:'+moon.id);if(s.pending?.type!=='academyAssign'||s.pending.options.some(o=>o[0]==='body:'+moon.id))throw Error('duplicate guardian target');const w=celestialGuardians(moon)[0];if(!w||!w.academyTrained||w.artificial||awakeningPending(w)||warriorAttackLabel(w)!==warriorAttackLabel(guardian)||guardianSymbolName(w)!==guardianSymbolName(guardian)||w.attackElement!==attackElementFor(guardian))throw Error('moon inheritance or awakening');
+   resolve('body:'+dwarf.id);if(s.pending?.type!=='academyResult'||!s.pending.text.includes('각성 성공: 1명')||!s.pending.text.includes('각성 실패: 1명')||celestialGuardians(dwarf).length)throw Error('result count');
+   resolve('ok');if(s.pending?.type!=='warriorBirth')throw Error('awakening notice');
+  }finally{SC_EDITOR_PREFS.values=saved}
+  results.push({i:'academy-guardian-recruitment',title:'학원 모집·정원·수호성 지정·잠금·위성 상속·성공 실패 결과',ok:true})
+ }catch(err){results.push({i:'academy-guardian-recruitment',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
