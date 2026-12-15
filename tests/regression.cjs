@@ -1565,6 +1565,11 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   const other=bodies[1];resetGuardianMaturity(w,other);if(seedMaturity(other)!==64)throw Error('mismatched guardian reset');delete s.cultureAccumulation[other.id];s.checkpoints=[];if(repairFirstMaturityProgress()!==1||seedMaturity(other)!==64)throw Error('independent maturity archive repair');
   results.push({i:'first-awakening-unrelated-maturity',title:'최초 전사 탄생·각성 시 다른 천체 숙성값 및 화면 표시 유지',ok:true})
  }catch(err){results.push({i:'first-awakening-unrelated-maturity',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
+ debugSession={state:null};debugBuilding=true;
+ try{
+  const e=DEBUG_EVENTS.find(e=>e.title==='성좌 전사 각성');debugStartEvent(e);const p=s.pending,w=s.warriors.find(v=>v.id===p.extra?.warriorId),rng=s.rng;if(!constellationAwakeningPreludeEligible(p,w))throw Error('constellation awakening gate');const seeds=constellationPreludeSeeds(w),markup=constellationPreludeMarkup(w);if(seeds.length<4||seeds.length>6||seeds.some(v=>v.scale>=.65||v.scale<=.3)||!markup.includes('constellation-core-glow')||!markup.includes('x2="160" y2="105"')||(markup.match(/class="constellation-beam"/g)||[]).length!==seeds.length||s.rng!==rng)throw Error('constellation visual geometry or RNG');if(constellationAwakeningPreludeEligible({...p,extra:{...p.extra,guardianEvent:'birth'}},w))throw Error('birth should not animate constellation');delete w.constellation;w.g=10;for(const other of s.warriors)delete other.constellation;if(constellationLocked()||constellationAwakeningPreludeEligible(p,w))throw Error('constellation grade is not constellation type');
+  results.push({i:'constellation-awakening-prelude',title:'성좌 유형 전용 공명 연출·일반 성좌급 분리·난수 보존',ok:true})
+ }catch(err){results.push({i:'constellation-awakening-prelude',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
