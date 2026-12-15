@@ -410,6 +410,7 @@ if(STRESS_CONFIG){
   }
   for(const theme of ['버튜버 방송 장비','버튜버 콘텐츠 종류','버튜버 업계 용어','아이돌 의상','아이돌 그룹명','VTuber equipment'])if(creatorPersonThemePart(theme))throw Error('explicit category misclassified '+theme);
   s.theme='버튜버';s.aiConcepts=['호시마치 스이세이','시라카미 후부키','토키노 소라','스트리밍 졸업','팬덤'];
+  s.aiNamingRoots=[];if(groundedNamingRoots('마이','버튜버').length||groundedNamingRoots('시라누이 마이','버튜버').length||characterCombatProfile('시라누이 마이','버튜버')||personalityMotif('마이','버튜버'))throw Error('creator cross-theme identity');if(!groundedNamingRoots('마이','킹오파').some(r=>r.word==='Flame'))throw Error('KOF root lost');
   if(cleanAIConcepts(s.aiConcepts,s.theme).join(',')!=='호시마치 스이세이,시라카미 후부키,토키노 소라'||themedConceptPool().some(creatorNonPersonKeyword))throw Error('creator candidate filtering');
   if(!themeKeywordAllowed('산소','버튜버 + 원소')||themeKeywordAllowed('스트리밍 졸업','버튜버 + 원소'))throw Error('mixed creator theme');
   results.push({i:'creator-person-naming',title:'인물 중심 활동명·업계 용어 차단·명시 범주 보존',ok:true});
