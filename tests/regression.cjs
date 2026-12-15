@@ -1167,8 +1167,8 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
  try{
  const original='천체와 연결된 특별한 생명이 태어났습니다. 이 아이는 세일러 전사로 각성할 잠재력을 지니고 있습니다.'+String.fromCharCode(10);
  const saved=scValidateEditorPrefs({format:'sc-editor-preferences-v1',popupRules:[{scope:'modal',match:'축하합니다! 세일러 전사 탄생',title:'',body:'',parts:[{target:'title',from:'세일러 전사',to:'수호자의'},{target:'body',from:'세일러 엘리스가 새로운 생명으로 태어났습니다',to:original}]}]});
- const rule=saved.popupRules[0];if(rule.intro!==original||rule.parts.length!==1||rule.parts[0].target!=='title')throw Error('legacy introduction migration');
- for(const name of ['세일러 루나','세일러 아르테미스','세일러 머큐리'])if(scBirthIntroText(rule.intro,{name})!==original)throw Error('intro depends on preview name');
+ const rule=saved.popupRules[0];const corrected=original.replace('세일러 전사로','수호 전사로');if(rule.intro!==corrected||rule.parts.length!==1||rule.parts[0].target!=='title')throw Error('legacy introduction migration');
+ for(const name of ['세일러 루나','세일러 아르테미스','세일러 머큐리'])if(scBirthIntroText(rule.intro,{name})!==corrected)throw Error('intro depends on preview name');
  const explicit=scValidateEditorPrefs({format:'sc-editor-preferences-v1',popupRules:[{...rule,intro:'{전사명}{조사} 태어났습니다'}]}).popupRules[0];
  if(!scBirthIntroText(explicit.intro,{name:'세일러 루나'}).includes('세일러 루나가'))throw Error('dynamic name substitution');
  results.push({i:'popup-birth-intro-migration',title:'구버전 탄생 첫 문장 실명 치환 및 사용자 문구 보존',ok:true})
@@ -1454,6 +1454,20 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   if(guardianSymbolismStacks(w)!==5||!celestialSymbolismMarkup(b).includes('상징도 5/10')||render.toString().includes('guardianFaithMarkup(w)')||birthNoticeMarkup(w).includes('symbolism-stat'))throw Error('symbolism display scope');
   results.push({i:'hide-warrior-symbolism',title:'전사 소개 상징도 미표시·천체 표시 및 수치 유지',ok:true})
  }catch(err){results.push({i:'hide-warrior-symbolism',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
+
+ try{
+  const old='천체와 연결된 특별한 생명이 태어났습니다. 이 아이는 세일러 전사로 각성할 잠재력을 지니고 있습니다.',expected=old.replace('세일러 전사로','수호 전사로'),match='축하합니다! 세일러 전사 탄생',title='축하합니다! 수호자의 탄생';
+  const base={scope:'modal',match,title,body:'',parts:[]};
+  const saved=scValidateEditorPrefs({format:'sc-editor-preferences-v1',popupRules:[{...base,intro:old}]});
+  const rule=saved.popupRules[0];
+  if(rule.intro!==expected||rule.title!==title||scBirthIntroText(old,{name:'세일러 라벤더리스'})!==expected)throw Error('stored intro override');
+  const other=scValidateEditorPrefs({format:'sc-editor-preferences-v1',popupRules:[{...base,intro:'{전사명}{조사} 태어났습니다',body:old,parts:[{target:'body',from:'원문',to:old}]}],textRules:[{from:expected,to:old}]} );
+  if(other.popupRules[0].intro!=='{전사명}{조사} 태어났습니다'||other.popupRules[0].body!==expected||other.popupRules[0].parts[0].to!==expected||other.textRules[0].to!==expected)throw Error('customization migration');
+  const titleNode={textContent:match},introNode={textContent:expected},bodyNode={querySelector:q=>q==='.birth-intro'?introNode:null};
+  const prev=SC_EDITOR_PREFS.popupRules;
+  try{SC_EDITOR_PREFS.popupRules=[rule];scApplyPopup('modal',titleNode,bodyNode,true,{name:'세일러 라벤더리스'},'warriorBirth');if(titleNode.textContent!==title||introNode.textContent!==expected)throw Error('popup rendering');}finally{SC_EDITOR_PREFS.popupRules=prev}
+  results.push({i:'birth-popup-saved-wording',title:'저장된 이전 탄생 문구 교정 및 제목 보존',ok:true})
+ }catch(err){results.push({i:'birth-popup-saved-wording',error:String(err.message)})}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
