@@ -1079,6 +1079,20 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   s.solarEasterEgg=true;if(createStar(0,'G',STAR_LIFETIMES.G,true).color!==STAR_COLORS.G)throw Error('solar fixed color');
   results.push({i:'stellar-theme-palette-500',title:'500색 팔레트·항성 색상 분산·분광형 유지·천체 중복 방지',ok:true});
  }catch(err){results.push({i:'stellar-theme-palette-500',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
+ try{
+  debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();s.solarEasterEgg=false;
+  const home={formed:true,lifeOutcome:'life'},other={formed:true,lifeOutcome:'noLife'};
+  const large={id:'M-test-large',smallType:'largeMoon',parent:home},small={id:'M-test-small',smallType:'smallMoon',parent:home};
+  for(const b of [large,small])if(minorNoticeBodyClass(b)!=='homeMoon')throw Error('living moon classification');
+  if(minorNoticeBodyClass({...large,parent:other})!=='largeMoon'||minorNoticeBodyClass({...small,parent:other})!=='smallMoon')throw Error('ordinary moon classification');
+  const n=queueMinorEvent('위성 형성','test',large),m=queueMinorEvent('위성 형성','test',small);
+  if(n.minorType!=='homeMoon'||m.minorType!=='homeMoon'||minorNoticeType(n,large)!=='homeMoon')throw Error('event snapshot');
+  if(minorNoticeType({minorType:'largeMoon'},large)!=='homeMoon')throw Error('legacy classification');
+  home.lifeOutcome='extinct';if(minorNoticeType(n,large)!=='homeMoon'||minorNoticeBodyClass(large)!=='largeMoon')throw Error('classification at event age');
+  const saved={...minorNoticeSettings},oldDebug=debugSession;
+  try{debugSession=null;minorNoticeSettings={...saved,homeMoon:false,largeMoon:true,smallMoon:true};s.namingNotices=[n,m,queueMinorEvent('위성 형성','ordinary',large)];reconcileMinorNotices();if(s.namingNotices.length!==1||s.namingNotices[0].minorType!=='largeMoon')throw Error('independent switches')}finally{minorNoticeSettings=saved;debugSession=oldDebug}
+  results.push({i:'home-moon-notice-category',title:'생명권 대소형 위성 단일 카테고리·기존 알림 이관·독립 필터',ok:true});
+ }catch(err){results.push({i:'home-moon-notice-category',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
  const savedNaturalCurve={...SC_EDITOR_PREFS.values};
  try{
   debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();s.solarEasterEgg=false;s.warriors=[];s.everWarrior=false;s.smallAwakenUnlocked=false;s.stage=3;s.civ=0;
