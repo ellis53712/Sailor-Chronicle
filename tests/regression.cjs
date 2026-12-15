@@ -1203,14 +1203,14 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   for(let n=0;n<=10;n++){if(maturityRate(n*100)!==maturityRate(0)||maturityAdvance(0,n*100,1,1000).progress!==maturityAdvance(0,0,0,1000).progress)throw Error('symbolism timing dependency '+n)}
   {const originalPlanets=s.planets,originalStage=s.stage,originalSolar=s.solarEasterEgg,originalValues=SC_EDITOR_PREFS.values;try{
    s.solarEasterEgg=false;s.stage=4;SC_EDITOR_PREFS.values={};
-   const home={id:'P-home-test',kind:'생명 후보'},remote={id:'P-remote-test',kind:'암석'};s.planets=[home,remote];
+   const home={id:'P-home-test',kind:'생명 후보',formed:true,lifeOutcome:'life'},remote={id:'P-remote-test',kind:'암석',formed:true,lifeOutcome:'noLife'};s.planets=[home,remote];
    const local={smallType:'largeMoon',parent:home},far={smallType:'smallMoon',parent:remote},dwarf={smallType:'dwarf'};
    for(const b of [far,dwarf,{smallType:'largeMoon',parent:remote}]){for(let n=0;n<=10;n++)if(Math.abs(maturityRate(n*100,b)-maturityRate(n*100)/2)>1e-12)throw Error('remote minor rate');if(maturityAdvance(0,0,0,Infinity,1000,b).years!==160000)throw Error('remote minor ETA')}
-   for(const b of [local,{type:'G'},{kind:'암석'},{smallType:'asteroid'},{smallType:'comet'}])if(maturityRate(0,b)!==maturityRate(0))throw Error('normal body rate');
+   for(const [b,m] of [[local,1.1],[{smallType:'smallMoon',parent:home},1.1],[{type:'G'},1.2],[home,1],[remote,.9],[{smallType:'asteroid'},.5],[{smallType:'comet'},.5]])for(let n=0;n<=10;n++)if(Math.abs(maturityRate(n*100,b)/maturityRate(0)-m)>1e-12)throw Error('category rate '+m);
    if(Math.abs(maturityAdvance(0,99,1,2,1000,far).progress-maturityAdvance(0,99,1,2,1000).progress/2)>1e-12)throw Error('remote stack crossing');
-   home.lifeOutcome='extinct';if(maturityMinorRateFactor(local)!==.5)throw Error('extinct home rate');home.lifeOutcome='civilization';if(maturityMinorRateFactor(local)!==1)throw Error('inhabited home rate');
+   home.lifeOutcome='extinct';if(maturityMinorRateFactor(local)!==.5)throw Error('extinct home rate');home.lifeOutcome='civilization';if(maturityMinorRateFactor(local)!==1.1)throw Error('inhabited home rate');
    s.stage=3;if(maturityAdvance(0,0,0,Infinity,1000,dwarf).years!==20000000000)throw Error('remote prehistory ETA');
-   s.solarEasterEgg=true;if(maturityMinorRateFactor(dwarf)!==1)throw Error('solar exception');
+   SC_EDITOR_PREFS.values.cultureFirstBirthStarRate=150;if(maturityMinorRateFactor({type:'G'})!==1.5)throw Error('editor rate');delete SC_EDITOR_PREFS.values.cultureFirstBirthStarRate;SC_EDITOR_PREFS.values.cultureFirstBirthVariance=20;const sample={id:'P-var-test',formed:true,lifeOutcome:'life'},rate=maturityRate(0,sample);if(rate!==maturityRate(1000,sample)||rate<maturityRate(0)/1.2||rate>maturityRate(0)/.8)throw Error('variance');delete SC_EDITOR_PREFS.values.cultureFirstBirthVariance;s.solarEasterEgg=true;if(maturityMinorRateFactor(dwarf)!==1)throw Error('solar exception');
   }finally{s.planets=originalPlanets;s.stage=originalStage;s.solarEasterEgg=originalSolar;SC_EDITOR_PREFS.values=originalValues}}
   const cross=maturityAdvance(0,99,1,2);if(Math.abs(cross.progress-maturityRate(0)*2)>1e-12)throw Error('stack crossing');
   const remaining=maturityAdvance(990,99,1,Infinity,1000);if(remaining.progress!==1000||!(remaining.years>0))throw Error('maturity estimate');
@@ -1219,7 +1219,7 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   for(const b of [star,planet]){b.formed=true;b.lost=false;b.seedIntact=true;delete b.namedAt;delete b.seedStolenBy;s.cultureAccumulation[b.id]={unconscious:0,namingProgress:0,worshipProgress:0,at:s.age}}
   const start=s.age;accumulateCulture(start+1000);s.age+=1000;
   const sv=s.cultureAccumulation[star.id],pv=s.cultureAccumulation[planet.id];
-  if(Math.abs(sv.unconscious-1000*maturityRate(0))>1e-9||Math.abs(sv.unconscious-pv.unconscious)>1e-9||sv.worshipProgress||pv.worshipProgress)throw Error('unobserved equal rates');
+  if(Math.abs(sv.unconscious-1000*maturityRate(0,star))>1e-9||Math.abs(pv.unconscious-1000*maturityRate(0,planet))>1e-9||sv.worshipProgress||pv.worshipProgress)throw Error('unobserved category rates');
   const savedYears=SC_EDITOR_PREFS.values.cultureMaturityPrehistoryYears;
   delete SC_EDITOR_PREFS.values.cultureMaturityPrehistoryYears;
   try{
@@ -1231,14 +1231,14 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
    planet.formed=true;planet.seedIntact=true;planet.seedBorn=s.age;planet.formedAt=s.age;
    if(firstPlanetMaturityAge()!==s.age)throw Error('first planet maturity start');
    accumulateCulture(s.age+1e7);s.age+=1e7;
-   if(Math.abs(sv.unconscious-1)>1e-8||Math.abs(pv.unconscious-1)>1e-8)throw Error('equal post-formation slopes');
+   const planetProgress=maturityMinorRateFactor(planet);if(Math.abs(sv.unconscious-1.2)>1e-8||Math.abs(pv.unconscious-planetProgress)>1e-8)throw Error('category post-formation slopes');
    planet.formed=false;planet.seedIntact=false;accumulateCulture(s.age+1e7);s.age+=1e7;
-   if(Math.abs(sv.unconscious-2)>1e-8||Math.abs(pv.unconscious-1)>1e-8)throw Error('stellar maturation stopped after planet loss');
+   if(Math.abs(sv.unconscious-2.4)>1e-8||Math.abs(pv.unconscious-planetProgress)>1e-8)throw Error('stellar maturation stopped after planet loss');
    planet.formed=true;planet.seedIntact=true;
    if(Math.abs(maturityAdvance(0,1000,0,1e7,1000).progress-1)>1e-8)throw Error('maximum stack acceleration');
   }finally{if(savedYears!==undefined)SC_EDITOR_PREFS.values.cultureMaturityPrehistoryYears=savedYears}
   const oldStage=s.stage,oldValues=SC_EDITOR_PREFS.values;try{SC_EDITOR_PREFS.values={};s.stage=3;const ancient=maturityAdvance(0,0,0,4e9,1000).progress;if(Math.abs(ancient-400)>1e-8)throw Error('prehistory prematurely full');s.stage=4;if(Math.abs(maturityAdvance(ancient,0,0,48000,1000).progress-1000)>1e-8)throw Error('post formation maturity');if(Math.abs(maturityAdvance(400,0,0,1000,1000).progress-412.5)>1e-8||Math.abs(maturityAdvance(400,1000,0,1000,1000).progress-412.5)>1e-8)throw Error('post civilization 1000-year maturity');s.stage=11;if(Math.abs(maturityRate(0)-.0125)>1e-12)throw Error('technology stage changed maturity')}finally{s.stage=oldStage;SC_EDITOR_PREFS.values=oldValues}
-  results.push({i:'maturity-early-formation-balance',title:'첫 행성 형성 전 숙성 금지·형성 이후 동일 기울기·소실 후 유지·상징도 독립',ok:true});
+  results.push({i:'maturity-early-formation-balance',title:'첫 행성 형성 전 숙성 금지·유형별 기울기·소실 후 유지·상징도 독립',ok:true});
   planet.seedIntact=false;const old=pv.unconscious;accumulateCulture(s.age+1000);s.age+=1000;if(pv.unconscious!==old)throw Error('unpreserved seed accumulation');
     results.push({i:'formation-maturity-priority',title:'공통 숙성 속도·상징도 독립·천체 유형별 배율',ok:true});
  }finally{SC_EDITOR_PREFS.values=saved;debugSession={state:null};debugBuilding=false;running=false;job=null}
