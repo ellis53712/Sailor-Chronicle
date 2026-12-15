@@ -1,7 +1,7 @@
 {
   "format": "sc-public-settings-v1",
-  "revision": 11,
-  "updatedAt": "2026-12-14T16:21:44.000Z",
+  "revision": 12,
+  "updatedAt": "2026-12-15T17:18:00.000Z",
   "data": {
     "sc-probability-runtime-v1": {
       "format": "sc-runtime-v1",
@@ -160,7 +160,7 @@
             {
               "target": "body",
               "from": "세일러 엘리스가 새로운 생명으로 태어났습니다",
-              "to": "천체와 연결된 특별한 생명이 태어났습니다. 이 아이는 세일러 전사로 각성할 잠재력을 지니고 있습니다.\n"
+              "to": "천체와 연결된 특별한 생명이 태어났습니다. 이 아이는 수호 전사로 각성할 잠재력을 지니고 있습니다.\n"
             }
           ]
         },
