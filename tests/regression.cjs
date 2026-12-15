@@ -1547,6 +1547,11 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   }finally{SC_EDITOR_PREFS.values=oldValues}
   results.push({i:'rare-duty-seal-dimension',title:'차원 방어·전투 제한·파멸 봉인·유대 악화·건국 불이익',ok:true})
  }catch(err){results.push({i:'rare-duty-seal-dimension',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
+ debugSession={state:null};debugBuilding=true;
+ try{
+  debugFixture(false);debugClearQueues();s.warriors=[];s.checkpoints=[];const b=s.stars[0];b.guarded=false;b.formed=true;b.lost=false;b.seedIntact=true;delete b.seedStolenBy;s.cultureAccumulation={};const v=s.cultureAccumulation[b.id]={unconscious:640,at:s.age};preserveFirstMaturity(b,v);v.unconscious=0;if(seedMaturity(b)!==64)throw Error('stored maturity floor');preserveFirstMaturity(b,v);if(v.unconscious!==640)throw Error('repair floor');checkpoint();s.age+=1;delete s.cultureAccumulation[b.id];if(repairFirstMaturityProgress()!==1||seedMaturity(b)!==64)throw Error('recover checkpoint');delete s.cultureAccumulation[b.id];b.rebuiltAt=s.age;if(repairFirstMaturityProgress()!==0||seedMaturity(b)!==0)throw Error('do not inherit former seed');
+  results.push({i:'first-maturity-loss-protection',title:'미탄생 숙성도 감소 방지·체크포인트 복구·재건 시 새 시드 분리',ok:true})
+ }catch(err){results.push({i:'first-maturity-loss-protection',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
