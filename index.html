@@ -6310,7 +6310,7 @@ function combatTypeHelpMarkup(role,w){
 function compactBirthEquipmentRows(text){return String(text??'').split('\n').filter(line=>!/^\s*장비 (?:유형|효과)\s*:/.test(line)).join('\n')}
 function birthNoteMarkup(notes){return notes.map((note,i)=>'<div class="birth-note'+(i>0&&/^(?:스타 시드|크리스탈)의 힘은 아직 잠들어 있습니다[.]?$/.test(notes[i-1].trim())&&/^(?:14~18세 사이에|[0-9]+세에) 각성합니다[.]?$/.test(note.trim())?' birth-note-awakening-continuation':'')+'">'+note+'</div>').join('')}
 function birthNoticeMarkup(w,reveal='legacy'){
- const [intro,...lines]=displayProse(compactBirthEquipmentRows(birthNoticeText(w,true))).split('\n'),rows=[],notes=[];let memoryRow='';
+ const source=compactBirthEquipmentRows(birthNoticeText(w,true)),first=source.split('\n')[0],parts=first==='천체와 연결된 특별한 생명이 태어났습니다. 이 아이는 수호 전사로 각성할 잠재력을 지니고 있습니다.'?[first,...displayProse(source.slice(first.length+1)).split('\n')]:displayProse(source).split('\n'),[intro,...lines]=parts,rows=[],notes=[];let memoryRow='';
  for(const line of lines){
   const sep=line.indexOf(': ');
   if(sep<0){notes.push(esc(line));continue}
