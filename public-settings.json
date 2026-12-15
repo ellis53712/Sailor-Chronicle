@@ -1,7 +1,7 @@
 {
   "format": "sc-public-settings-v1",
-  "revision": 14,
-  "updatedAt": "2026-12-15T18:23:20.000Z",
+  "revision": 15,
+  "updatedAt": "2026-12-15T18:30:30.000Z",
   "data": {
     "sc-probability-runtime-v1": {
       "format": "sc-runtime-v1",
@@ -141,7 +141,7 @@
         "cultureGlobalDistanceD10": 0.1,
         "cultureGlobalDistanceD11": 0.01,
         "cultureAsteroidUnconsciousBaseYears": 500,
-        "cultureFirstBirthExtraStarPenalty": 100
+        "cultureFirstBirthExtraStarPenalty": 25
       },
       "defaultSpeed": 1,
       "textRules": [],
