@@ -404,6 +404,15 @@ if(STRESS_CONFIG){
    if(immediateNamingConcept(body,new Set([...pool,...colorKeywordRows().map(r=>r[0])]))!==null)throw Error('exhausted theme leaked '+theme);
   }
   results.push({i:'strict-all-theme-naming',title:'전 테마 후보 소진·범용 키워드 금지·AI 필터 검증',ok:true});
+  for(const theme of ['버튜버','버추얼 유튜버','VTuber','홀로라이브','니지산지','스트리머','유튜버','아이돌','가수','배우','성우','프로게이머','축구선수']){
+   if(!namedBeingTheme(theme))throw Error('person theme not recognized '+theme);
+   for(const k of ['스트리밍 졸업','방송 데뷔','졸업 방송','합방','팬덤','아바타','홀로라이브','기획사'])if(themeKeywordAllowed(k,theme))throw Error('generic creator keyword '+theme+' '+k);
+  }
+  for(const theme of ['버튜버 방송 장비','버튜버 콘텐츠 종류','버튜버 업계 용어','아이돌 의상','아이돌 그룹명','VTuber equipment'])if(creatorPersonThemePart(theme))throw Error('explicit category misclassified '+theme);
+  s.theme='버튜버';s.aiConcepts=['호시마치 스이세이','시라카미 후부키','토키노 소라','스트리밍 졸업','팬덤'];
+  if(cleanAIConcepts(s.aiConcepts,s.theme).join(',')!=='호시마치 스이세이,시라카미 후부키,토키노 소라'||themedConceptPool().some(creatorNonPersonKeyword))throw Error('creator candidate filtering');
+  if(!themeKeywordAllowed('산소','버튜버 + 원소')||themeKeywordAllowed('스트리밍 졸업','버튜버 + 원소'))throw Error('mixed creator theme');
+  results.push({i:'creator-person-naming',title:'인물 중심 활동명·업계 용어 차단·명시 범주 보존',ok:true});
  }catch(err){results.push({i:'strict-color-naming',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null;debugSession={state:null}}
 
  debugSession={state:null};debugBuilding=true;running=false;job=null;
