@@ -1045,6 +1045,25 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   results.push({i:'technology-defaults-v0729',title:'문명 기술 88개 기본값·실제 배율·기존 사용자 설정 검증',ok:true})
  }catch(err){results.push({i:'technology-defaults-v0729',error:String(err.message)})}finally{SC_EDITOR_PREFS.values=savedTechDefaults;debugSession={state:null};debugBuilding=false;running=false;job=null}
 
+ try{
+  debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();
+  s.solarEasterEgg=false;s.warriors=[];s.everWarrior=false;s.smallAwakenUnlocked=false;s.stage=3;s.civ=0;s.theme='색상';s.aiConcepts=null;s.celestialDiscoveries={};s.awakeningRevelations={};delete s.namedAt;
+  const star=s.stars[0],planet=s.planets[0];
+  for(const b of [star,planet]){b.formed=true;b.lost=false;b.seedIntact=true;b.guarded=false;delete b.namedAt;delete b.seedStolenBy;b.concept='';b.name=b.id;s.cultureAccumulation[b.id]={unconscious:999,worshipProgress:0,at:s.age}}
+  planet.lifeOutcome='life';
+  const moon={id:'M-test-pre',smallType:'largeMoon',formed:true,seedIntact:true,parent:planet,moonSlot:{},color:UNOBSERVED_BODY_COLOR};
+  const remote={...planet,id:'P-no-life',lifeOutcome:'noLife'};
+  if(!preObservationAwakeningEligible(star)||!preObservationAwakeningEligible(planet)||!preObservationAwakeningEligible(moon)||!preObservationAwakeningEligible({...moon,smallType:'smallMoon'}))throw Error('allowed celestial types');
+  for(const b of [{...moon,parent:remote},{...moon,smallType:'dwarf'},{...moon,smallType:'asteroid'},{...moon,smallType:'comet'},{...moon,seedIntact:false}])if(preObservationAwakeningEligible(b))throw Error('excluded celestial type or seed');
+  if(cultureNaturalReady(star))throw Error('premature awakening');
+  s.cultureAccumulation[star.id].unconscious=1000;
+  if(nextNaturalCultureReviewAge()!==s.age||!cultureNaturalReady(star))throw Error('unobserved maturity scheduling');
+  if(!cultureNaturalAttempt(star,new Set()))throw Error('unobserved awakening failed');
+  const w=s.warriors.find(w=>w.bodyId===star.id);
+  if(!w||awakeningPending(w)||w.birthOrigin!=='preObservation'||!star.concept||star.name===star.id||s.celestialDiscoveries[star.id]||s.awakeningRevelations[star.id]!==s.age||cultureNaturalAttempt(star,new Set()))throw Error('revelation identity or duplicate');
+  s.solarEasterEgg=true;if(preObservationAwakeningEligible(planet))throw Error('solar exception');
+  results.push({i:'pre-observation-natural-awakening',title:'미관측 항성·행성·생명권 위성 자연 각성·테마 명명·중복 및 제외 검증',ok:true});
+ }catch(err){results.push({i:'pre-observation-natural-awakening',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
  const savedNaturalCurve={...SC_EDITOR_PREFS.values};
  try{
   debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();s.solarEasterEgg=false;s.warriors=[];s.everWarrior=false;s.smallAwakenUnlocked=false;s.stage=3;s.civ=0;
