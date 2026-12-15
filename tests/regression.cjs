@@ -1434,17 +1434,19 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   results.push({i:'maturity-stop-on-birth',title:'탄생·환생 즉시 숙성 초기화 및 생존 중 숨김·누적 중단',ok:true})
  }catch(err){results.push({i:'maturity-stop-on-birth',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
 
+
  try{
   debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();s.solarEasterEgg=false;s.theme='색상';s.debugEllisFixture=false;
   for(const [ko,en,hex] of WARRIOR_COLORS){
-   const b={color:hex,concept:ko},w={color:hex,concept:ko};
-   if(celestialColorLabel(b)!==en||themeColorLabel(hex,w)!==en||/[가-힣]/.test(en))throw Error('English color label '+ko);
+   const b={color:hex,concept:ko},w={color:hex,concept:ko},expected=englishColorHangul(en);
+   if(en.split(' ').some(word=>!Object.hasOwn(COLOR_ENGLISH_READINGS,word.toLowerCase()))||!/^[가-힣 ]+$/.test(expected)||celestialColorLabel(b)!==expected||themeColorLabel(hex,w)!==expected)throw Error('Hangul color label '+en+' '+expected);
   }
-  const b={color:'#f88379',concept:'산호 핑크'};if(celestialColorKeyword(b)!==colorConceptRow(b.concept)[0]||celestialColorLabel(b)!=='Coral Pink')throw Error('internal naming keyword changed');
-  s.theme='허브';if(celestialColorLabel(b)!=='Coral Pink'||themeColorLabel(b.color,{concept:'쑥'})!=='Coral Pink')throw Error('ordinary theme color label');
-  if(Object.values(SOLAR_THEME_LABELS).some(v=>/[가-힣]/.test(v)))throw Error('solar color labels');
-  results.push({i:'english-color-labels',title:'1000색 영문 표시 및 내부 명명 키워드 유지',ok:true})
- }catch(err){results.push({i:'english-color-labels',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
+  for(const [en,ko] of [['Coral Pink','코랄 핑크'],['Pomegranate','포머그래닛'],['Mugwort','머그워트'],['Sakura Milk','사쿠라 밀크'],['Daffodil','대퍼딜']])if(englishColorHangul(en)!==ko)throw Error('semantic translation '+en);
+  const b={color:'#f88379',concept:'산호 핑크'};if(celestialColorKeyword(b)!==colorConceptRow(b.concept)[0]||celestialColorLabel(b)!=='코랄 핑크')throw Error('internal naming keyword changed');
+  s.theme='허브';if(celestialColorLabel(b)!=='코랄 핑크'||themeColorLabel(b.color,{concept:'쑥'})!=='코랄 핑크')throw Error('ordinary theme color label');
+  if(Object.values(SOLAR_THEME_LABELS).some(v=>!/^[가-힣 ]+$/.test(englishColorHangul(v))))throw Error('solar color labels');
+  results.push({i:'english-color-labels-hangul',title:'1000색 영어 원어 한글 음역 및 내부 명명 키워드 유지',ok:true})
+ }catch(err){results.push({i:'english-color-labels-hangul',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
