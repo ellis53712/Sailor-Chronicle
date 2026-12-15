@@ -1530,6 +1530,23 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   }finally{SC_EDITOR_PREFS.values=oldValues;s.stars=oldStars;s.solarEasterEgg=oldSolar;s.stage=oldStage}
   results.push({i:'multi-star-maturity-rate',title:'다중성계 최초 숙성 배율·예상 기간·기존 누적값 보존',ok:true})
  }catch(err){results.push({i:'multi-star-maturity-rate',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
+
+ debugSession={state:null};debugBuilding=true;
+ try{
+  debugFixture(false);debugClearQueues();const oldValues=SC_EDITOR_PREFS.values;SC_EDITOR_PREFS.values={};
+  try{
+   const [w,a,b]=s.warriors;for(const v of s.warriors)v.rare='없음';w.rare='시공';
+   if(!dimensionGuardian(w)||battleSlotEligible(w)||battleCombatants().includes(w)||revoltDefenders('not-found').includes(w)||!dimensionGuardians().includes(w))throw Error('time duty exclusion');
+   SC_EDITOR_PREFS.values.rareTimeDefenseChance=100;const damage=s.damage;if(!temporalInvasion('past',()=>0)||s.pending?.title!=='시간선 침입 차단'||s.damage!==damage)throw Error('time defense');
+   debugClearQueues();SC_EDITOR_PREFS.values.rareTimeDefenseChance=0;if(!temporalInvasion('future',()=>0)||s.pending?.type!=='battle'||s.pending.extra.special!=='temporalInvasion'||battleCombatants().includes(w))throw Error('time breach');
+   debugClearQueues();w.rare='파멸';a.personality='resolve';a.personalitySub='prudence';b.personality='valor';b.personalitySub='passion';s.guardianBonds={[bondKey(w,a)]:40,[bondKey(w,b)]:80};const domain=royalDomain(w);if(!domain)throw Error('domain fixture');const before=royalBaseProsperity(domain);
+   if(!showDestructionSealChoice()||s.pending?.type!=='destructionSeal')throw Error('seal menu');resolve('unsealed');
+   if(!destructionUnsealed(w)||destructionPowerSealed(w)||bondValue(w,a)!==30||bondValue(w,b)!==70||destructionFearPenalty(domain)!==15||royalBaseProsperity(domain)!==Math.max(0,before-15))throw Error('unsealed effects');
+   bondGrow([w,a,b],10);if(bondValue(w,a)!==25||bondValue(w,b)!==65)throw Error('ongoing concern');if(showDestructionSealChoice())throw Error('repeated decision');
+   delete w.destructionSealLife;debugClearQueues();showDestructionSealChoice();resolve('seal');if(!destructionPowerSealed(w)||destructionUnsealed(w)||destructionFearPenalty(domain)!==0||rare('파멸')||!battleSlotEligible(w)||destructionCaster({faction:'test',kind:'카오스'}))throw Error('sealed authority');const prev=bondValue(w,a);bondGrow([w,a],10);if(bondValue(w,a)<prev)throw Error('seal stops deterioration');
+  }finally{SC_EDITOR_PREFS.values=oldValues}
+  results.push({i:'rare-duty-seal-dimension',title:'차원 방어·전투 제한·파멸 봉인·유대 악화·건국 불이익',ok:true})
+ }catch(err){results.push({i:'rare-duty-seal-dimension',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
  return {total:out.length,pass:out.filter(x=>x.ok).length,fail:out.filter(x=>!x.ok),catalog:catalog.entries.length,settings:spec(html).length,...(stress?{scenarios:out}: {})};
 }
