@@ -1511,6 +1511,8 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
    if(conciseNameLore(lore,row)!=='창작 표기: '+row.en+'\\n작명 유래: '+expected+'\\n문화적 해석: 상징'||JSON.stringify(row)!==original)throw Error('lore or evidence changed '+concept);
    if(!nameOriginSentence([origin],{...row,en:'Other'}).includes('미확정'))throw Error('unverified root displayed as verified');
   }
+  const legacy='창작 표기: Garlicia\\n작명 유래: 마늘에서 유래\\n  창작 표기：Old\\n핵심 능력: 보호';
+  if(hideCreativeSpelling(legacy)!=='작명 유래: 마늘에서 유래\\n핵심 능력: 보호'||hideCreativeSpelling('창작 표기: Only')!==''||hideCreativeSpelling('원어 표기: Latin')!=='원어 표기: Latin')throw Error('creative spelling visibility');
   results.push({i:'concise-motif-origin',title:'작명 유래 간결화 및 기존 어원 데이터 보존',ok:true})
  }catch(err){results.push({i:'concise-motif-origin',error:String(err.message)})}
 
