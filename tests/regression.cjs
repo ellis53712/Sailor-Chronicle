@@ -245,6 +245,17 @@ if(STRESS_CONFIG){
   v.rare='창생';s.birthQueue=[v.id];if(!showNextBirth()||s.pending?.type!=='warriorBirth')throw Error('rare reawakening must block');
   s.pending=null;planetResume=null;v.reincarnations=0;s.birthQueue=[v.id];if(!showNextBirth()||s.pending?.type!=='warriorBirth')throw Error('initial awakening must block');
   s.pending=null;planetResume=null;v.reincarnations=1;v.rare='없음';v.firstAwakeningNoticeAt=v.awakenedAt;s.birthQueue=[v.id];if(!showNextBirth()||s.pending?.title!=='세일러 전사 최초 각성')throw Error('first actual awakening after childhood death must block');
+  const savedLifePrefs=warriorLifeNoticeSettings,savedDebug=debugSession;try{
+   debugSession=null;s.pending=null;planetResume=null;s.history=[];s.namingNotices=[];s.lifeNotices=[];s.solarEasterEgg=false;s.firstNaturalDeathNoticeSeen=true;s.firstRebirthNoticeSeen=true;s.rep=w.id;
+   warriorLifeNoticeSettings=normalizeWarriorLifeNoticeSettings({representative:false});
+   if(warriorLifeNoticeAllowed({warriorId:w.id})||!warriorLifeNoticeAllowed({warriorId:v.id})||!warriorLifeNoticeAllowed({warriorId:w.id,representative:false}))throw Error('life notice category');
+   const hidden={...death(w,base+20),representative:true};s.lifeNotices=[hidden];if(showNextLifeNotice()||s.pending||s.namingNotices.length||s.history.length!==1)throw Error('disabled representative death or archive');
+   warriorLifeNoticeSettings={representative:true,regular:true};queueRoutineLifeToast({...death(w,base+21),representative:true},'natural');queueRoutineLifeToast({...death(v,base+22),representative:false},'natural');
+   warriorLifeNoticeSettings={representative:false,regular:true};reconcileWarriorLifeToasts();if(s.namingNotices.length!==1||s.namingNotices[0].lifeRows.length!==1||s.namingNotices[0].lifeRows[0].warriorId!==v.id||s.history.length!==3)throw Error('mixed batch filtering');
+   warriorLifeNoticeSettings={representative:false,regular:false};reconcileWarriorLifeToasts();if(s.namingNotices.length||s.history.length!==3)throw Error('all off archive');
+   v.rare='없음';delete v.firstAwakeningNoticeAt;s.lifeNotices=[{...rebirth(v),representative:false}];if(showNextLifeNotice()||s.pending||s.namingNotices.length||s.history.length!==4)throw Error('disabled repeated rebirth');
+   s.firstNaturalDeathNoticeSeen=false;s.lifeNotices=[death(v,base+24)];if(!showNextLifeNotice()||s.pending?.type!=='warriorLife')throw Error('first death remains visible');
+  }finally{warriorLifeNoticeSettings=savedLifePrefs;debugSession=savedDebug}
   results.push({i:'repeat-natural-death',title:'성계 최초 자연사·환생 확인 및 주요 전사 예외·통합 자동 알림',ok:true});
  }catch(err){results.push({i:'repeat-natural-death',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null;debugSession={state:null}}
 
