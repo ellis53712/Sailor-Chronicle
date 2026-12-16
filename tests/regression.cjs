@@ -244,6 +244,7 @@ if(STRESS_CONFIG){
   s.pending=null;planetResume=null;s.birthQueue=[];v.reincarnations=1;v.rare='없음';v.awakenedOnce=true;v.awakenedAt=s.age;delete v.awakenAt;delete v.regenerationMatureAt;delete v.saturnInfant;s.birthQueue=[v.id];if(showNextBirth()||!s.namingNotices.some(n=>n.lifeBatch==='awakening'))throw Error('routine reawakening must not block');
   v.rare='창생';s.birthQueue=[v.id];if(!showNextBirth()||s.pending?.type!=='warriorBirth')throw Error('rare reawakening must block');
   s.pending=null;planetResume=null;v.reincarnations=0;s.birthQueue=[v.id];if(!showNextBirth()||s.pending?.type!=='warriorBirth')throw Error('initial awakening must block');
+  s.pending=null;planetResume=null;v.reincarnations=1;v.rare='없음';v.firstAwakeningNoticeAt=v.awakenedAt;s.birthQueue=[v.id];if(!showNextBirth()||s.pending?.title!=='세일러 전사 최초 각성')throw Error('first actual awakening after childhood death must block');
   results.push({i:'repeat-natural-death',title:'성계 최초 자연사·환생 확인 및 주요 전사 예외·통합 자동 알림',ok:true});
  }catch(err){results.push({i:'repeat-natural-death',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null;debugSession={state:null}}
 
