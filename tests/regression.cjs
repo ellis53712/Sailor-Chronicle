@@ -173,9 +173,11 @@ if(STRESS_CONFIG){
     const counts={};for(let i=0;i<700;i++){const p=diverseMotifCombat(concept,theme,'case-'+i);if(!p||!ATTACK_ELEMENT_MAP[p.element]||!ATTACK_ATTRIBUTES.has(p.attack))throw Error('motif assignment '+concept);counts[p.element]=(counts[p.element]||0)+1;const w={concept,attribute:'코스모스',attack:p.attack,motifPrimaryElement:p.element};if(warriorAttackLabel(w)!==p.attack||attackElementFor(w,theme,.99)!==p.element)throw Error('motif persistence '+concept)}
     if(Object.keys(counts).length<5||favored&&Object.entries(counts).some(([k,v])=>k!==favored&&v>counts[favored]))throw Error('motif variety '+concept+' '+JSON.stringify(counts))
    }
-   {const flowers=Object.keys(FLOWER_HUES),distribution={};let total=0;
-    for(let seed=0;seed<64;seed++){const roster=[];for(let n=0;n<18;n++){const concept=flowers[(seed+n)%flowers.length],p=diverseMotifCombat(concept,'꽃','flower-'+seed+'|P-'+n,roster);if(!p)throw Error('flower motif missing '+concept);roster.push({attackElement:p.element});distribution[p.element]=(distribution[p.element]||0)+1;total++}}
-    if(Object.keys(distribution).length!==7||distribution['木']/total>.25||Math.max(...Object.values(distribution))/total>.35)throw Error('flower roster distribution '+JSON.stringify(distribution));
+   {const flowers=Object.keys(FLOWER_HUES),sets=[['꽃',flowers],['꽃',['장미']],['꽃',['은방울꽃']],['꽃',['해바라기']],['꽃',['수국']],['색깔',['빨강','파랑','초록','흰색','노랑','보라']],['암석',['화강암','현무암','석회암','사암']],['임의 테마',['미등록 개념','미등록 이름','알 수 없는 물체']]];
+    for(const [theme,concepts] of sets){const distribution={};let total=0;
+     for(let seed=0;seed<256;seed++){const roster=[];for(let n=0;n<18;n++){const concept=concepts[(seed+n)%concepts.length],p=diverseMotifCombat(concept,theme,'flower-'+seed+'|P-'+n,roster);if(!p)throw Error('ordinary motif missing '+concept);roster.push({attackElement:p.element});distribution[p.element]=(distribution[p.element]||0)+1;total++}}
+     if(Object.keys(distribution).length!==7||Math.max(...Object.values(distribution))/total>.18||Math.min(...Object.values(distribution))/total<.10)throw Error('ordinary roster distribution '+theme+' '+concepts[0]+' '+JSON.stringify(distribution));
+    }
     const oldTheme=s.theme;try{s.theme='꽃';const parent={id:'flower-parent-regression',name:'테스트 모행성',concept:'해바라기',color:'#ffdf00'},moon={smallType:'largeMoon',parent},basis=moonGuardianBasis(moon),p=diverseMotifCombat(parent.concept,s.theme,s.seed+'|'+parent.id,[],parent.color);if(!basis||basis.element!==p.element||basis.attack!==p.attack||moonGuardianBasis(moon).element!==basis.element)throw Error('unguarded parent motif fallback')}finally{s.theme=oldTheme}
    }
    for(const concept of ['불','얼음','금속','번개'])if(diverseMotifCombat(concept,'자연','fixed'))throw Error('fixed element changed');
