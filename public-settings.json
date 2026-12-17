@@ -1,7 +1,7 @@
 {
   "format": "sc-public-settings-v1",
-  "revision": 16,
-  "updatedAt": "2026-12-15T18:43:31.000Z",
+  "revision": 17,
+  "updatedAt": "2026-12-17T02:37:00.000Z",
   "data": {
     "sc-probability-runtime-v1": {
       "format": "sc-runtime-v1",
@@ -148,7 +148,20 @@
         "rareDestructionConcernLoss": 10,
         "rareDestructionDeepBond": 70,
         "rareDestructionBondDecay": 0.5,
-        "rareDestructionFear": 15
+        "rareDestructionFear": 15,
+        "cultureWorshipAutoRate": 100,
+        "cultureProfile0": 35,
+        "cultureProfile1": 30,
+        "cultureProfile2": 20,
+        "cultureProfile3": 10,
+        "cultureProfile4": 5,
+        "cultureSecularStage7": 60,
+        "cultureSecularStage8": 50,
+        "cultureSecularStage9": 50,
+        "cultureSecularStage10": 60,
+        "cultureSecularStage11": 75,
+        "guardianActivityYears": 25,
+        "guardianActivitySymbolism": 100
       },
       "defaultSpeed": 1,
       "textRules": [],

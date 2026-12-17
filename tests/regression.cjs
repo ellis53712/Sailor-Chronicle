@@ -1045,7 +1045,7 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   delete SC_EDITOR_PREFS.values[prefix+'WorshipMin'];delete SC_EDITOR_PREFS.values[prefix+'WorshipBaseRate'];
   SC_EDITOR_PREFS.values[prefix+'SymbolismMin']=999;SC_EDITOR_PREFS.values[prefix+'SymbolismBaseRate']=999;
   if(cultureMinimum(body)[1]!==200)throw Error('legacy minimum leaked');
-  const rate=cultureRates(body);if(Math.abs(cultureWorshipRate(body,rate)-rate.worshipAutoBase*.3*celestialSymbolProfile(body)*symbolismCivilizationFactor())>1e-12)throw Error('default worship rate');
+  const rate=cultureRates(body);if(Math.abs(cultureWorshipRate(body,rate)-rate.worshipAutoBase*celestialSymbolProfile(body)*symbolismCivilizationFactor())>1e-12)throw Error('default worship rate');
   SC_EDITOR_PREFS.values[prefix+'WorshipMin']=350;
   if(cultureMinimum(body)[1]!==350)throw Error('custom worship threshold');
   s.cultureAccumulation[body.id]={unconscious:999,symbolism:0,worshipProgress:349,at:s.age};
@@ -1197,7 +1197,7 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
  }catch(err){results.push({i:'culture-cumulative-awakening',error:String(err.message)})}finally{SC_EDITOR_PREFS.values=savedNaturalCurve;debugSession={state:null};debugBuilding=false;running=false;job=null}
  try{
   debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();s.solarEasterEgg=false;
-  const expected=[.55,.75,.6,.5,.25,.15,.1,.05,.025];
+  const expected=[.55,.75,.6,.5,.6,.5,.5,.6,.75];
   for(let i=3;i<=11;i++)if(symbolismCivilizationFactor(i)!==expected[i-3])throw Error('secularization stage '+i);
   const body=s.stars[0];s.stage=6;const rate={unconscious:10,worshipAutoBase:10,worshipBase:1};const before=cultureWorshipRate(body,rate);s.stage=7;
   if(Math.abs(cultureWorshipRate(body,rate)-before*.5)>1e-10)throw Error('natural symbolism slowdown');
@@ -1244,7 +1244,7 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
    debugSession={state:null};debugBuilding=true;debugFixture(false);debugClearQueues();s.solarEasterEgg=false;s.stage=6;SC_EDITOR_PREFS.values={};
    const counts=[0,0,0,0,0],N=10000;
    for(let i=0;i<N;i++){const rate=symbolProfileRate((i+.5)/N,.5),st=Math.min(10,Math.floor(rate*10)),group=st<=2?0:st<=4?1:st<=6?2:st<=8?3:4;counts[group]++}
-   if(counts.join(',')!=='5900,2500,1000,500,100')throw Error('profile probabilities '+counts);
+   if(counts.join(',')!=='3500,3000,2000,1000,500')throw Error('profile probabilities '+counts);
    const body=s.stars[0],rate=celestialSymbolProfile(body);
    if(rate!==celestialSymbolProfile(body)||rate<.03||rate>=1.1)throw Error('stable profile');
    const actual=[0,0,0,0,0];for(let i=0;i<N;i++){const bb={id:'profile-test-'+i},x=celestialSymbolProfile(bb),st=Math.min(10,Math.floor(x*10)),g=st<=2?0:st<=4?1:st<=6?2:st<=8?3:4;actual[g]++}
@@ -1253,7 +1253,7 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
    SC_EDITOR_PREFS.values=custom.values;if(celestialSymbolProfile(body)<.9)throw Error('profile preference ignored');
    const bad=scValidateEditorPrefs({format:'sc-editor-preferences-v1',values:{cultureProfile0:58,cultureSecularStage7:24}});
    if(Object.hasOwn(bad.values,'cultureProfile0')||bad.values.cultureSecularStage7!==24)throw Error('invalid profile settings not isolated');
-   results.push({i:'symbolism-profile-distribution',title:'자동 축적 유형 59:25:10:5:1 및 유효성 검증',ok:true,counts:actual})
+   results.push({i:'symbolism-profile-distribution',title:'자동 축적 유형 35:30:20:10:5 및 유효성 검증',ok:true,counts:actual})
   }finally{SC_EDITOR_PREFS.values=saved;debugSession={state:null};debugBuilding=false;running=false;job=null}
  }catch(err){results.push({i:'symbolism-profile-distribution',error:String(err.message)})}
  try{
@@ -1263,10 +1263,10 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   const body=s.stars[0],prefix='culture'+cultureType(body);
   SC_EDITOR_PREFS.values={cultureTechnologyMode:1};for(let i=4;i<=11;i++)SC_EDITOR_PREFS.values['cultureGlobalTechnologyStage'+i]=.1;
   const low=cultureRates(body),auto=cultureWorshipRate(body,low);
-  if(!(auto>0)||Math.abs(auto-low.worshipAutoBase*.3*celestialSymbolProfile(body)*.75)>1e-12)throw Error('auto base or primitive factor');
+  if(!(auto>0)||Math.abs(auto-low.worshipAutoBase*celestialSymbolProfile(body)*.75)>1e-12)throw Error('auto base or primitive factor');
   SC_EDITOR_PREFS.values[prefix+'WorshipBaseRate']=40;SC_EDITOR_PREFS.values[prefix+'WorshipBaseYears']=100;
   const manual=cultureWorshipRate(body,low);
-  SC_EDITOR_PREFS.values.cultureWorshipAutoRate=10;if(Math.abs(cultureWorshipRate(body,low)-manual)>1e-12)throw Error('manual rate affected by auto multiplier');delete SC_EDITOR_PREFS.values[prefix+'WorshipBaseRate'];if(Math.abs(cultureWorshipRate(body,low)-auto/3)>1e-12)throw Error('legacy auto rate override');delete SC_EDITOR_PREFS.values.cultureWorshipAutoRate;SC_EDITOR_PREFS.values[prefix+'WorshipBaseRate']=40;
+  SC_EDITOR_PREFS.values.cultureWorshipAutoRate=10;if(Math.abs(cultureWorshipRate(body,low)-manual)>1e-12)throw Error('manual rate affected by auto multiplier');delete SC_EDITOR_PREFS.values[prefix+'WorshipBaseRate'];if(Math.abs(cultureWorshipRate(body,low)-auto/10)>1e-12)throw Error('legacy auto rate override');delete SC_EDITOR_PREFS.values.cultureWorshipAutoRate;SC_EDITOR_PREFS.values[prefix+'WorshipBaseRate']=40;
   if(Math.abs(manual-low.worshipBase*.4*.75)>1e-12)throw Error('manual base incorrectly reduced');
   for(let i=4;i<=11;i++)SC_EDITOR_PREFS.values['cultureGlobalTechnologyStage'+i]=3;
   const high=cultureRates(body);
@@ -1275,8 +1275,8 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   delete SC_EDITOR_PREFS.values[prefix+'WorshipBaseRate'];
   if(Math.abs(cultureWorshipRate(body,high)-auto)>1e-12)throw Error('automatic symbolism still technology-dependent');
   if(Math.abs(high.worshipAutoBase-low.worshipAutoBase)>1e-12||Math.abs(high.worshipBase-low.worshipBase)>1e-12)throw Error('base not independent');
-  const expected=[.55,.75,.6,.5,.25,.15,.1,.05,.025];
-  for(let i=3;i<=11;i++){s.civ=i===3?0:1;s.stage=i;if(Math.abs(cultureWorshipRate(body,high)-high.worshipAutoBase*.3*celestialSymbolProfile(body)*expected[i-3])>1e-12)throw Error('symbolism stage '+i)}
+  const expected=[.55,.75,.6,.5,.6,.5,.5,.6,.75];
+  for(let i=3;i<=11;i++){s.civ=i===3?0:1;s.stage=i;if(Math.abs(cultureWorshipRate(body,high)-high.worshipAutoBase*celestialSymbolProfile(body)*expected[i-3])>1e-12)throw Error('symbolism stage '+i)}
   results.push({i:'symbolism-independent-technology',title:'숙성도 관측 기술 유지·상징도 자동 및 직접 축적 분리',ok:true})
   for(let n=0;n<=10;n++){if(maturityRate(n*100)!==maturityRate(0)||maturityAdvance(0,n*100,1,1000).progress!==maturityAdvance(0,0,0,1000).progress)throw Error('symbolism timing dependency '+n)}
   {const originalPlanets=s.planets,originalStage=s.stage,originalSolar=s.solarEasterEgg,originalValues=SC_EDITOR_PREFS.values;try{
@@ -1621,6 +1621,12 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   const e=DEBUG_EVENTS.find(e=>e.title==='성좌 전사 각성');debugStartEvent(e);const p=s.pending,w=s.warriors.find(v=>v.id===p.extra?.warriorId),rng=s.rng;if(!constellationAwakeningPreludeEligible(p,w))throw Error('constellation awakening gate');const seeds=constellationPreludeSeeds(w),markup=constellationPreludeMarkup(w);if(seeds.length!==2||seeds.some(v=>v.scale!==54/46)||!markup.includes('constellation-core-glow')||!markup.includes('x2="160" y2="105"')||(markup.match(/class="constellation-beam"/g)||[]).length!==seeds.length||s.rng!==rng)throw Error('constellation visual geometry or RNG');if(seeds.some(v=>v.y!==105||Math.abs(v.x-160)!==66)||seeds.filter(v=>v.x<160).length!==1||seeds.filter(v=>v.x>160).length!==1||seeds[0].x+seeds[1].x!==320)throw Error('constellation seeds must appear on left and right only');if(!birthNoticeText(w,true).includes('수호 성좌: ')||birthNoticeText(w,true).includes('수호성: ')||!birthNoticeMarkup(w,'glyph').includes('수호 성좌')||!markup.includes('constellation-center')||!markup.includes('constellation-solid')||!markup.includes('viewBox="44 53 232 104"'))throw Error('constellation label or center animation markup');if(new Set([warriorHex(w.color),...seeds.map(v=>v.color)]).size!==seeds.length+1)throw Error('constellation seed color collision');for(const [j,c] of [warriorHex(w.color),...seeds.map(v=>v.color)].entries())for(const d of [warriorHex(w.color),...seeds.map(v=>v.color)].slice(j+1))if(planetColorDistance(c,d)<10000)throw Error('constellation seed colors too similar');if(constellationAwakeningPreludeEligible({...p,extra:{...p.extra,guardianEvent:'birth'}},w))throw Error('birth should not animate constellation');delete w.constellation;w.g=10;for(const other of s.warriors)delete other.constellation;if(constellationLocked()||constellationAwakeningPreludeEligible(p,w))throw Error('constellation grade is not constellation type');
   results.push({i:'constellation-awakening-prelude',title:'성좌 유형 전용 공명 연출·일반 성좌급 분리·난수 보존',ok:true})
  }catch(err){results.push({i:'constellation-awakening-prelude',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
+ try{
+  const counts=Array(16).fill(0),a={counts};
+  if(GUARDIAN_ACTIVITY_TYPES.length!==16||new Set(GUARDIAN_ACTIVITY_TYPES.map(x=>x[0])).size!==16||guardianActivityType(a)!==null)throw Error('initial activity type');
+  for(let j=0;j<16;j++){counts.fill(0);counts[j]=2;if(guardianActivityType(a)!==null)throw Error('type before third activity');counts[(j+1)%16]=1;if(guardianActivityType(a)?.[0]!==GUARDIAN_ACTIVITY_TYPES[j][0])throw Error('wrong experienced type');counts[(j+1)%16]=2;if(guardianActivityType(a)!==null)throw Error('tie type');counts[(j+1)%16]=3;if(guardianActivityType(a)?.[0]!==GUARDIAN_ACTIVITY_TYPES[(j+1)%16][0])throw Error('type cannot change')}
+  results.push({i:'guardian-life-activity-types',ok:true})
+ }catch(err){results.push({i:'guardian-life-activity-types',error:String(err.message)})}
  try{const used=new Set();for(let n=0;n<150;n++){const [ko,en]=distinctNamePair('하이드레인저','Hydrangea',(k,v)=>used.has(k)||used.has(v));if(/[0-9]/.test(ko+en)||used.has(ko)||used.has(en))throw Error('numeric or duplicate proper name');used.add(ko);used.add(en)}results.push({i:'no-numeric-name-fallback',ok:true})}catch(err){results.push({i:'no-numeric-name-fallback',error:String(err.message)})}
  debugSession={state:null};debugBuilding=true;try{debugFixture(false);s.solarEasterEgg=false;const b=s.planets[0],w=s.warriors.find(v=>v.bodyId===b.id),old='하이드레인저 2',before=b.id,rng=s.rng,color=b.color;const previous=b.name;b.name=old;s.bodyNameOrigins[old]={concept:b.concept,en:'Hydrangea 2',semanticSource:'grounded',celestialName:true};if(w){w.body=old;w.name='세일러 '+old}delete s.numericCelestialNameVersion;migrateNumericCelestialNames();if(/[0-9]/.test(b.name+s.bodyNameOrigins[b.name]?.en)||b.id!==before||b.color!==color||s.rng!==rng||w&&w.body!==b.name)throw Error('numeric name migration');const name=b.name;migrateNumericCelestialNames();if(b.name!==name)throw Error('repeat migration');results.push({i:'numeric-celestial-name-migration',ok:true})}catch(err){results.push({i:'numeric-celestial-name-migration',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
  return results;`)(doc,win,storage,()=>0,()=>{},()=>0,()=>{},()=>0,()=>{},{now:()=>0},()=>({top:"0",bottom:"0"}),{getRandomValues:a=>{a.fill(123);return a}});
