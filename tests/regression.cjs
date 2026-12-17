@@ -971,7 +971,7 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   const v=s.cultureAccumulation[a.id],rates=cultureRates(a),rate=rates.unconscious;
   if(cultureAccumulationFactor()!==.1||!Number.isFinite(rate)||rate<=0)throw Error('early rate unavailable');
   accumulateCulture(s.age+1000);s.age+=1000;
-  if(Math.abs(v.unconscious-rate*1100)>1e-7||Math.abs(v.worshipProgress-rates.worshipAutoBase*30*celestialSymbolProfile(a)*symbolismCivilizationFactor())>1e-7||v.symbolism!==123)throw Error('slow accumulation or legacy value');
+  if(Math.abs(v.unconscious-rate*1100)>1e-7||Math.abs(v.worshipProgress-rates.worshipAutoBase*100*celestialSymbolProfile(a)*symbolismCivilizationFactor())>1e-7||v.symbolism!==123)throw Error('slow accumulation or legacy value');
   if(!culturalScoreMarkup(a).includes('상징도 0/10')||!planetCultureMarkup(p).includes('symbolism-light'))throw Error('celestial indicators absent');
   const before=v.unconscious,previous=v.worshipProgress;accumulateCulture(s.age);if(v.unconscious!==before||v.worshipProgress!==previous)throw Error('double accumulation');
   s.civ=1;s.stage=4;p.lifeOutcome='civilization';
@@ -1200,10 +1200,10 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
   const expected=[.55,.75,.6,.5,.6,.5,.5,.6,.75];
   for(let i=3;i<=11;i++)if(symbolismCivilizationFactor(i)!==expected[i-3])throw Error('secularization stage '+i);
   const body=s.stars[0];s.stage=6;const rate={unconscious:10,worshipAutoBase:10,worshipBase:1};const before=cultureWorshipRate(body,rate);s.stage=7;
-  if(Math.abs(cultureWorshipRate(body,rate)-before*.5)>1e-10)throw Error('natural symbolism slowdown');
+  if(Math.abs(cultureWorshipRate(body,rate)-before*1.2)>1e-10)throw Error('modern natural symbolism multiplier');
   const saved=SC_EDITOR_PREFS.values,oldCiv=s.civ,oldStage=s.stage;try{const custom=scValidateEditorPrefs({format:'sc-editor-preferences-v1',values:{cultureSecularStage3:130,cultureSecularStage5:150,cultureSecularStage4:201}});if(custom.values.cultureSecularStage3!==130||custom.values.cultureSecularStage5!==150||Object.hasOwn(custom.values,'cultureSecularStage4'))throw Error('secular rate editor range');SC_EDITOR_PREFS.values=custom.values;if(symbolismCivilizationFactor(5)!==1.5)throw Error('above 100% rate ignored');s.civ=0;s.stage=4;if(symbolismCivilizationFactor()!==1.3)throw Error('pre-civilization independent rate');s.civ=1;if(symbolismCivilizationFactor()!==.75)throw Error('primitive independent rate')}finally{SC_EDITOR_PREFS.values=saved;s.civ=oldCiv;s.stage=oldStage}
   s.solarEasterEgg=true;if(symbolismCivilizationFactor(11)!==1)throw Error('solar exception');
-  results.push({i:'symbolism-secularization',title:'근대 이후 상징도 축적 감소 및 태양계 예외',ok:true})
+  results.push({i:'symbolism-secularization',title:'문명별 상징도 축적 배율 및 태양계 예외',ok:true})
  }catch(err){results.push({i:'symbolism-secularization',error:String(err.message)})}finally{debugSession={state:null};debugBuilding=false;running=false;job=null}
  try{
  const saved=SC_EDITOR_PREFS.values;
@@ -1623,7 +1623,7 @@ results.push({i:'typed-leader-skills',title:'전투 타입별 리더 스킬·효
  }catch(err){results.push({i:'constellation-awakening-prelude',error:String(err.message)})}finally{debugBuilding=false;running=false;job=null}
  try{
   const counts=Array(16).fill(0),a={counts};
-  if(GUARDIAN_ACTIVITY_TYPES.length!==16||new Set(GUARDIAN_ACTIVITY_TYPES.map(x=>x[0])).size!==16||guardianActivityType(a)!==null)throw Error('initial activity type');
+  if(GUARDIAN_ACTIVITY_TYPES.length!==16||new Set(GUARDIAN_ACTIVITY_TYPES.map(x=>x[0])).size!==16||new Set(GUARDIAN_ACTIVITY_TYPES.map(x=>x[1])).size!==16||GUARDIAN_ACTIVITY_TYPES.some(x=>!/^[가-힣]{2}형$/.test(x[1]))||guardianActivityType(a)!==null)throw Error('initial activity type');
   for(let j=0;j<16;j++){counts.fill(0);counts[j]=2;if(guardianActivityType(a)!==null)throw Error('type before third activity');counts[(j+1)%16]=1;if(guardianActivityType(a)?.[0]!==GUARDIAN_ACTIVITY_TYPES[j][0])throw Error('wrong experienced type');counts[(j+1)%16]=2;if(guardianActivityType(a)!==null)throw Error('tie type');counts[(j+1)%16]=3;if(guardianActivityType(a)?.[0]!==GUARDIAN_ACTIVITY_TYPES[(j+1)%16][0])throw Error('type cannot change')}
   results.push({i:'guardian-life-activity-types',ok:true})
  }catch(err){results.push({i:'guardian-life-activity-types',error:String(err.message)})}
